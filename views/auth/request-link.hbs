@@ -1,0 +1,16 @@
+<section class="ac-card mx-auto ac-register-complete" data-enter>
+  <a href="/" class="d-inline-flex align-items-center gap-2 mb-4"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20"> Volver al inicio de sesión</a>
+  <span class="ac-icon-tile d-flex"><img class="ac-icon" src="/assets/icons/mail.svg" alt="" width="24" height="24"></span>
+  <h1 class="h2">{{title}}</h1>
+  {{#if sent}}
+    <div class="alert alert-success" role="status">Si la cuenta existe y corresponde a esta solicitud, recibirás un enlace por correo. Revisa tu bandeja de entrada y spam.</div>
+    <a href="/" class="btn ac-btn">Volver al inicio de sesión</a>
+  {{else}}
+    <p class="ac-muted">Ingresa el correo o nombre de usuario asociado a tu cuenta.</p>
+    <form method="post" action="{{#if activation}}/resend-activation{{else}}/forgot-password{{/if}}" class="d-grid gap-3">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      {{> field id="identifier" name="identifier" type="text" label="Correo o nombre de usuario" value=identifier error=error required=true autocomplete="username"}}
+      <button class="btn ac-btn" type="submit">Enviar enlace</button>
+    </form>
+  {{/if}}
+</section>

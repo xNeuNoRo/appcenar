@@ -30,6 +30,12 @@ export class AccountLifecycleService {
   }
 
   /** @param {unknown} token */
+  static async canActivate(token) {
+    const hash = digestToken(token);
+    return !!hash && !!(await User.exists({ active: false, activationPending: true, activationHash: hash, activationExpiresAt: { $gt: new Date() } }));
+  }
+
+  /** @param {unknown} token */
   static async activate(token) {
     const hash = digestToken(token);
     if (!hash) return false;
