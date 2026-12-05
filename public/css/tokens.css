@@ -1,0 +1,22 @@
+:root {
+  --ac-ink: #172b25;
+  --ac-muted: #52655c;
+  --ac-brand: #20543d;
+  --ac-brand-hover: #163e2d;
+  --ac-brand-soft: #e7f1e8;
+  --ac-accent: #9c432b;
+  --ac-bg: #f7f6f0;
+  --ac-surface: #fff;
+  --ac-border: #dce3d9;
+  --ac-radius: 1rem;
+  --ac-radius-sm: 0.625rem;
+  --ac-shadow: 0 8px 28px rgb(23 43 37 / 6%);
+  --ac-fast: 160ms;
+  --ac-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --bs-body-color: var(--ac-ink);
+  --bs-body-bg: var(--ac-bg);
+  --bs-body-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --bs-border-color: var(--ac-border);
+  --bs-link-color: var(--ac-brand);
+  --bs-link-hover-color: var(--ac-brand-hover);
+}

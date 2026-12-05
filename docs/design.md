@@ -1,0 +1,30 @@
+# Sistema visual de AppCenar
+
+## Referencias
+
+- [DoorDash / Mobbin, storefront web](https://mobbin.com/explore/screens/3514a909-264b-44c5-b8b7-677a5a0423f1): descubrimiento de comercios y catálogo.
+- [Shopify / Mobbin, dashboard web](https://mobbin.com/explore/screens/f762e81b-05b8-431d-87ee-4447d33a4007): separación entre navegación operativa y contenido.
+- [Swiggy / Pixlpin](https://pixlpin.com/apps/swiggy?type=home): búsqueda, categorías y barra de carrito móvil.
+- [Uber Eats / Pixlpin](https://pixlpin.com/apps/uber-eats?type=home): categorías y descubrimiento de restaurantes en pantallas pequeñas.
+
+Las referencias públicas permiten consultar los patrones y las descripciones de las pantallas. No se han copiado capturas, marcas ni recursos privados. Los diseños de AppCenar son propios.
+
+## Identidad
+
+Verde bosque para acciones, crema cálida para el fondo y naranja terracota para acentos no interactivos. Tipografía del sistema (sin descargas de fuentes), títulos compactos, superficies blancas y bordes discretos. Las imágenes reales de comercios y productos pertenecen al catálogo, no a esta capa. Se evita inventar ratings, promociones o tiempos de entrega.
+
+## Uso
+
+- Bootstrap local aporta grid, formularios y controles interactivos; las clases de AppCenar definen la identidad.
+- Los tokens están en public/css/tokens.css. Base y componentes se mantienen separados de los layouts.
+- El documento común views/layout.hbs incluye cabecera, skip link, contenido y pie; la navegación operativa se activa con el contexto workspace.
+- Los componentes de campo, aviso, estado vacío y navegación son partials de hbs. El atributo id de cada campo debe ser único; usar errores de servidor con aria-describedby.
+- Lucide se sirve localmente como SVG decorativo (alt vacío). Un control de solo icono debe llevar un nombre accesible.
+- Motion se utiliza para entradas breves y no esenciales. Sin JavaScript el contenido sigue visible. Se respeta prefers-reduced-motion.
+- No se utiliza innerHTML con datos del usuario, estilos inline ni scripts inline. Se mantiene Helmet.
+- Los cuatro perfiles tienen una vista de referencia en /ui/client, /ui/commerce, /ui/delivery y /ui/admin, disponibles solo en development/qa. No son pantallas funcionales ni contienen información real. Se sustituyen por los módulos reales conforme avance el roadmap.
+- El inicio provisional permanece hasta AUTH-01, que implementará la pantalla de login exigida.
+
+## Criterios de diseño
+
+Cliente: navegación superior, búsqueda, categorías y catálogo; futuro carrito lateral y resumen móvil de una unidad por producto. Comercio/admin: navegación operativa lateral en escritorio, navegación colapsable en móvil. Delivery: contenido compacto, acciones accesibles y prioridad de entrega. Las reglas de pedidos, visibilidad de dirección y permisos se implementan en sus tareas de negocio, no en CSS.

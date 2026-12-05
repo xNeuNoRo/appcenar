@@ -1,0 +1,158 @@
+.ac-container {
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
+}
+
+.ac-header {
+  background: var(--ac-surface);
+  border-bottom: 1px solid var(--ac-border);
+}
+
+.ac-header-inner {
+  min-height: 4.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ac-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ac-ink);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ac-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  background: var(--ac-brand);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.8rem;
+}
+
+.ac-main {
+  flex: 1;
+  min-width: 0;
+  padding-block: clamp(1.5rem, 5vw, 4rem);
+}
+
+.ac-footer {
+  border-top: 1px solid var(--ac-border);
+  color: var(--ac-muted);
+  font-size: 0.86rem;
+  padding-block: 1rem;
+}
+
+.ac-hero {
+  background: var(--ac-brand);
+  color: #fff;
+  border-radius: 1.5rem;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  overflow: hidden;
+}
+
+.ac-hero h1, .ac-hero .ac-kicker {
+  color: #fff;
+}
+
+.ac-hero p {
+  max-width: 38rem;
+  color: #e1ede4;
+}
+
+.ac-hero-art {
+  display: grid;
+  place-items: center;
+  min-height: 11rem;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 1.2rem;
+  background: rgb(255 255 255 / 8%);
+}
+
+.ac-hero-art .ac-icon {
+  width: 5rem;
+  height: 5rem;
+  filter: invert(1);
+}
+
+.ac-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.ac-workspace {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.ac-side {
+  background: var(--ac-surface);
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  padding: 1rem;
+}
+
+.ac-side summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0.55rem;
+}
+
+.ac-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.ac-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--ac-radius-sm);
+  text-decoration: none;
+  color: var(--ac-ink);
+  min-height: 44px;
+}
+
+.ac-nav a:hover {
+  background: var(--ac-brand-soft);
+}
+
+.ac-side .ac-nav {
+  flex-direction: column;
+}
+
+.ac-preview-content {
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .ac-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .ac-header-inner {
+    min-height: 4rem;
+  }
+
+  .ac-hero-art {
+    min-height: 7rem;
+  }
+
+  .ac-hero-art .ac-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+}
