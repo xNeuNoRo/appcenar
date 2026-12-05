@@ -23,7 +23,16 @@ export default defineConfig({
   webServer: {
     command: 'npm run qa',
     url: baseURL + '/health/ready',
-    env: { PORT: '3101' },
+    env: {
+      PORT: '3101',
+      APP_BASE_URL: baseURL,
+      SMTP_HOST: '127.0.0.1',
+      SMTP_PORT: '1025',
+      SMTP_SECURE: 'false',
+      SMTP_USER: '',
+      SMTP_PASSWORD: '',
+      MAIL_FROM: 'appcenar@example.test',
+    },
     reuseExistingServer: false,
     timeout: 45_000,
   },

@@ -89,6 +89,7 @@ beforeAll(async () => {
   typeId = String(type._id);
   app = createApp({
     config,
+    accountMailer: { sendActivation: async () => {}, sendReset: async () => {} },
     logger: createLogger(config),
     sessionStore: createSessionStore(connection),
     isReady: async () => true,
@@ -117,6 +118,7 @@ test('registra clientes y deliveries inactivos y guarda una imagen WebP', async 
     assert.ok(user?.image);
     assert.equal(user.role, role);
     assert.equal(user.active, false);
+    assert.equal(user.activationPending, true);
     assert.equal(user.lastName, 'Prueba');
     assert.equal(user.phone, data.phone);
     assert.equal(await verifyPassword(password, user.passwordHash), true);
