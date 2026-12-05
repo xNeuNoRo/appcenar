@@ -6,8 +6,8 @@ El alcance académico se conserva en [requirements.md](requirements.md). Cada in
 | --- | --- | --- |
 | BASE-01 | Tooling JavaScript, JSDoc, lint, formato y unit tests | Integrado |
 | BASE-02 | Entornos, Express, MongoDB, sesiones, hbs y healthchecks | Integrado |
-| CI-01 | CI reproducible y smoke tests de navegador | Implementado; sujeto al CI del PR |
-| UI-01 | Referencias visuales, design tokens, layouts y componentes | Pendiente |
+| CI-01 | CI reproducible y smoke tests de navegador | Integrado |
+| UI-01 | Referencias visuales, design tokens, layouts y componentes | Integrado |
 | AUTH-01 | Login, logout, sesiones y roles | Pendiente |
 | AUTH-02 | Registro de cliente, delivery y comercio | Pendiente |
 | AUTH-03 | Activación por correo y recuperación | Pendiente |

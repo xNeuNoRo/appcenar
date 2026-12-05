@@ -22,7 +22,7 @@ docker compose up -d --wait
 npm run dev
 ```
 
-Abre http://localhost:3000. La pantalla inicial es provisional hasta implementar autenticación.
+Abre http://localhost:3000. La pantalla inicial es provisional hasta implementar autenticación. Desde ella se pueden abrir las cuatro referencias visuales de development/QA. Consulta [el sistema visual](docs/design.md).
 
 | Comando | Función |
 | --- | --- |
@@ -43,7 +43,7 @@ Los tests de integración y E2E necesitan MongoDB levantado. Para E2E, instala C
 - `src/infrastructure/`: conexión MongoDB, sesiones persistentes y logging.
 - `src/modules/`: MVC por funcionalidad; rutas, controladores, servicios y modelos según necesidad.
 - `src/shared/`: manejo transversal de errores.
-- `views/`: vistas hbs y layout común; Bootstrap local.
+- `views/`: vistas hbs y layout común; Bootstrap, Lucide y Motion locales.
 
 Las bases se seleccionan explícitamente por entorno: `appcenar_development`, `appcenar_qa` y `appcenar_production`. No se utiliza el nombre de base incluido en la URI. Las variables externas tienen precedencia sobre dotenv; QA lee primero .env.qa y luego .env.
 
