@@ -1,0 +1,45 @@
+<div class="{{#if workspace}}ac-workspace{{/if}}">
+  {{#if workspace}}
+    <aside class="ac-side">
+      <details data-responsive-nav open>
+        <summary>{{label}} · Navegación</summary>
+        {{> navigation}}
+      </details>
+    </aside>
+  {{/if}}
+  <div class="ac-preview-content">
+    <a href="/" class="d-inline-flex align-items-center gap-2 mb-4"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a las referencias</a>
+    <section id="overview" data-enter>
+      <p class="ac-kicker mb-2">{{label}}</p>
+      <h1>{{title}}</h1>
+      <p class="ac-muted fs-5">{{description}}</p>
+      {{> notice message="Vista de referencia. Los datos y las operaciones se incorporarán en sus módulos correspondientes."}}
+    </section>
+    {{#unless workspace}}
+      <div class="ac-card my-4">{{> navigation}}</div>
+    {{/unless}}
+    <section class="my-4 ac-grid" aria-label="Áreas del espacio">
+      {{#each cards}}
+        <article class="ac-card" data-enter>
+          <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span>
+          <h3 class="mb-0">{{label}}</h3>
+        </article>
+      {{/each}}
+    </section>
+    <section id="components" class="ac-card mb-4" aria-labelledby="components-title">
+      <p class="ac-kicker mb-2">Componentes</p>
+      <h2 id="components-title">Campos y acciones</h2>
+      <div class="row g-3 align-items-end">
+        <div class="col-md-8">
+          {{> field id="preview-search" name="search" type="search" label="Búsqueda de ejemplo" placeholder="Escribe para probar el campo"}}
+        </div>
+        <div class="col-md-4">
+          <a class="btn ac-btn w-100" href="#empty">Ver estado vacío <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>
+        </div>
+      </div>
+    </section>
+    <section id="empty" class="ac-card" aria-label="Estado vacío">
+      {{> empty heading="Todavía no hay resultados" message="Este espacio mostrará los registros cuando el módulo esté disponible."}}
+    </section>
+  </div>
+</div>

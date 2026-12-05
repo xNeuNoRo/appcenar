@@ -3,12 +3,32 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#20543d">
     <title>{{title}} · AppCenar</title>
     <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/css/tokens.css">
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/components.css">
+    <link rel="stylesheet" href="/assets/css/layout.css">
+    <script src="/assets/motion/motion.js" defer></script>
+    <script src="/assets/js/motion.js" defer></script>
+    <script src="/assets/js/navigation.js" defer></script>
   </head>
   <body>
-    <main class="container py-5">
+    <a class="ac-skip" href="#main-content">Saltar al contenido</a>
+    <header class="ac-header">
+      <div class="ac-container ac-header-inner">
+        {{> brand}}
+        {{#if preview}}<span class="ac-chip">Vista de diseño</span>{{else}}<span class="ac-muted small">Pedidos y entregas</span>{{/if}}
+      </div>
+    </header>
+    <main id="main-content" class="ac-container ac-main" tabindex="-1">
       {{{body}}}
     </main>
+    <footer class="ac-footer">
+      <div class="ac-container d-flex flex-wrap justify-content-between gap-2">
+        <span>AppCenar</span><span>Proyecto final · ITLA</span>
+      </div>
+    </footer>
   </body>
 </html>
