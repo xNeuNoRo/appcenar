@@ -121,3 +121,17 @@ test('los cuatro espacios requieren autenticación', async () => {
   }
   await request(app).post('/logout').expect(303).expect('Location', '/');
 });
+
+test('el login ofrece ambos registros y el registro personal es accesible', async () => {
+  const app = makeApp(true);
+  const login = await request(app).get('/').expect(200);
+  assert.match(login.text, /href="\/register"/);
+  assert.match(login.text, /href="\/register\/commerce"/);
+  const form = await request(app).get('/register').expect(200);
+  assert.match(form.text, /multipart\/form-data/);
+  assert.match(form.text, /name="lastName"/);
+  assert.match(form.text, /value="Delivery"/);
+  assert.doesNotMatch(form.text, /value="Admin"/);
+  assert.doesNotMatch(form.text, /value="Commerce"/);
+  await request(app).get('/account/image').expect(303).expect('Location', '/');
+});
