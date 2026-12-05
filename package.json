@@ -9,6 +9,21 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "test": "node --test"
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json",
+    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --project jsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "globals": "16.5.0",
+    "prettier": "3.10.2",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
   }
 }

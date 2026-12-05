@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test } from 'vitest';
 
 import { ORDER_STATUS } from '../../src/modules/orders/order.constants.js';
 import { USER_ROLE } from '../../src/modules/users/user.constants.js';
