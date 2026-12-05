@@ -1,0 +1,14 @@
+{
+  "name": "appcenar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma web de pedidos a comercios — Proyecto final ITLA.",
+  "type": "module",
+  "author": "Ángel González Muñoz (2025-1122)",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
