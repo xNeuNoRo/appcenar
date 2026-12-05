@@ -155,7 +155,15 @@ test('ofrece recuperación y reenvío, sin consumir tokens por GET inválido', a
 
 test('ningún directorio o mantenimiento administrativo es público', async () => {
   const app = makeApp(true);
-  for (const path of ['/admin/clients', '/admin/deliveries', '/admin/commerces', '/admin/administrators', '/admin/settings', '/admin/administrators/new', '/admin/settings/edit']) {
+  for (const path of [
+    '/admin/clients',
+    '/admin/deliveries',
+    '/admin/commerces',
+    '/admin/administrators',
+    '/admin/settings',
+    '/admin/administrators/new',
+    '/admin/settings/edit',
+  ]) {
     await request(app).get(path).expect(303).expect('Location', '/');
     await request(app).post(path).expect(303).expect('Location', '/');
   }

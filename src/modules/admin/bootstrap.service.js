@@ -6,9 +6,20 @@ import { AdminService } from './admin.service.js';
 const schema = z.object({
   ADMIN_NAME: z.string().trim().min(1).max(80),
   ADMIN_LAST_NAME: z.string().trim().min(1).max(80),
-  ADMIN_NATIONAL_ID: z.string().trim().regex(/^(?:\d{11}|\d{3}-\d{7}-\d)$/).transform((value) => value.replaceAll('-', '')),
-  ADMIN_EMAIL: z.email().max(254).transform((value) => value.toLowerCase()),
-  ADMIN_USERNAME: z.string().trim().toLowerCase().regex(/^[a-z0-9._-]{3,64}$/),
+  ADMIN_NATIONAL_ID: z
+    .string()
+    .trim()
+    .regex(/^(?:\d{11}|\d{3}-\d{7}-\d)$/)
+    .transform((value) => value.replaceAll('-', '')),
+  ADMIN_EMAIL: z
+    .email()
+    .max(254)
+    .transform((value) => value.toLowerCase()),
+  ADMIN_USERNAME: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9._-]{3,64}$/),
   ADMIN_PASSWORD: z.string().min(8).max(128),
 });
 
@@ -16,7 +27,10 @@ const schema = z.object({
 export function parseBootstrapAdmin(source) {
   const result = schema.safeParse(source);
   if (!result.success) {
-    throw new Error('Configuración inválida: ' + result.error.issues.map((issue) => issue.path.join('.')).join(', '));
+    throw new Error(
+      'Configuración inválida: ' +
+        result.error.issues.map((issue) => issue.path.join('.')).join(', '),
+    );
   }
   const env = result.data;
   return {

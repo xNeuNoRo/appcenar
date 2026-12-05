@@ -20,8 +20,18 @@ router.get('/:directory', AdminController.list);
 
 // Mutaciones.
 router.post('/settings/edit', requireCsrf, settingsValidation, SettingsController.update);
-router.post('/administrators/new', requireCsrf, administratorValidation, AdminController.saveAdministrator);
-router.post('/administrators/:id/edit', requireCsrf, administratorValidation, AdminController.saveAdministrator);
+router.post(
+  '/administrators/new',
+  requireCsrf,
+  administratorValidation,
+  AdminController.saveAdministrator,
+);
+router.post(
+  '/administrators/:id/edit',
+  requireCsrf,
+  administratorValidation,
+  AdminController.saveAdministrator,
+);
 router.post('/:directory/:id/state', requireCsrf, stateValidation, AdminController.changeState);
 
 export default router;

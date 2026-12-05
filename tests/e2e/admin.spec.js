@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test';
 import { connectQaDatabase } from './database.fixture.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 
-test('administración: navegación, creación, edición, confirmación y estado', async ({ page, isMobile }) => {
+test('administración: navegación, creación, edición, confirmación y estado', async ({
+  page,
+  isMobile,
+}) => {
   const suffix = randomUUID().slice(0, 12);
   const actor = 'admin-e2e-' + suffix;
   const target = 'target-e2e-' + suffix;
@@ -11,7 +14,15 @@ test('administración: navegación, creación, edición, confirmación y estado'
   const nationalId = String(randomInt(10000000000, 99999999999));
   const { users, close } = await connectQaDatabase();
   try {
-    await users.insertOne({ name: 'Administrador QA', username: actor, email: actor + '@example.test', passwordHash: await hashPassword(password), role: 'Admin', active: true, createdAt: new Date() });
+    await users.insertOne({
+      name: 'Administrador QA',
+      username: actor,
+      email: actor + '@example.test',
+      passwordHash: await hashPassword(password),
+      role: 'Admin',
+      active: true,
+      createdAt: new Date(),
+    });
     await page.goto('/');
     await page.getByLabel('Correo o nombre de usuario').fill(actor);
     await page.locator('#password').fill(password);
@@ -47,10 +58,15 @@ test('administración: navegación, creación, edición, confirmación y estado'
     await expect(row.getByRole('link', { name: 'Activar', exact: true })).toBeVisible();
     expect((await users.findOne({ username: target }))?.active).toBe(false);
 
-    const metrics = await page.locator('body').evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
+    const metrics = await page
+      .locator('body')
+      .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
     if (isMobile) await page.locator('details[data-responsive-nav] summary').click();
-    await page.getByRole('navigation', { name: 'Navegación del espacio' }).getByRole('link', { name: 'Configuración' }).click();
+    await page
+      .getByRole('navigation', { name: 'Navegación del espacio' })
+      .getByRole('link', { name: 'Configuración' })
+      .click();
     await page.getByRole('link', { name: 'Editar configuración' }).click();
     await expect(page.getByLabel('ITBIS (%)')).not.toHaveValue('');
   } finally {
