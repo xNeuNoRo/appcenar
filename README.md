@@ -22,12 +22,13 @@ docker compose up -d --wait
 npm run dev
 ```
 
-Abre http://localhost:3000. La pantalla inicial es provisional hasta implementar autenticación. Desde ella se pueden abrir las cuatro referencias visuales de development/QA. Consulta [el sistema visual](docs/design.md).
+Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios protegidos son /client, /commerce, /delivery y /admin. Sus funcionalidades se implementarán en los siguientes incrementos. Las referencias visuales están en /ui (solo development/QA). Consulta [el sistema visual](docs/design.md).
 
 | Comando | Función |
 | --- | --- |
 | npm run dev | Desarrollo con nodemon |
 | npm run qa | Servidor QA (puerto 3001 según el ejemplo) |
+| npm run demo:auth | Crear cuentas locales de demostración (sin sobrescribir usuarios) |
 | npm run debug | Desarrollo con inspector en 9229; adjuntar desde VS Code |
 | npm run check | Formato, lint, comprobación JSDoc y tests unitarios/HTTP |
 | npm run test:integration | Transacciones y sesiones contra MongoDB QA real |
@@ -36,6 +37,20 @@ Abre http://localhost:3000. La pantalla inicial es provisional hasta implementar
 | npm start | Producción |
 
 Los tests de integración y E2E necesitan MongoDB levantado. Para E2E, instala Chromium con npm run test:e2e:install; Playwright inicia un servidor QA propio en el puerto 3101. El servidor y las pruebas QA utilizan una base separada de development.
+
+## Autenticación
+
+Para probar los cuatro roles en development:
+
+```bash
+npm run demo:auth
+```
+
+Usuarios: `client.demo`, `commerce.demo`, `delivery.demo` y `admin.demo`. Las cuentas nuevas usan la contraseña `DemoCenar!2026`. Son datos ficticios exclusivamente locales; el script no sobrescribe usuarios existentes ni es el mecanismo de aprovisionamiento de administradores de producción.
+
+La autenticación acepta correo o nombre de usuario. Los identificadores se normalizan a minúsculas; el nombre de usuario no contiene @ para que la búsqueda sea inequívoca. Mongoose mantiene índices únicos. La contraseña se deriva con Scrypt asíncrono (N=32768, r=8, p=3) y sal aleatoria.
+
+Las sesiones guardan el ID del usuario y un token CSRF; se regeneran al iniciar sesión y se destruyen al salir. El estado activo y el rol se consultan en cada petición autenticada. El límite de login es de 15 intentos por IP en 15 minutos, con almacenamiento en memoria del proceso: adecuado para una instancia, no distribuido entre réplicas. Los enlaces de registro y recuperación se incorporarán en AUTH-02 y AUTH-03.
 
 ## Infraestructura
 

@@ -23,7 +23,7 @@ Verde bosque para acciones, crema cálida para el fondo y naranja terracota para
 - Motion se utiliza para entradas breves y no esenciales. Sin JavaScript el contenido sigue visible. Se respeta prefers-reduced-motion.
 - No se utiliza innerHTML con datos del usuario, estilos inline ni scripts inline. Se mantiene Helmet.
 - Los cuatro perfiles tienen una vista de referencia en /ui/client, /ui/commerce, /ui/delivery y /ui/admin, disponibles solo en development/qa. No son pantallas funcionales ni contienen información real. Se sustituyen por los módulos reales conforme avance el roadmap.
-- El inicio provisional permanece hasta AUTH-01, que implementará la pantalla de login exigida.
+- AUTH-01 sustituye el inicio provisional por el login; las referencias permanecen en /ui. El login reutiliza los campos y botones del sistema visual e incluye un control accesible de visibilidad de contraseña.
 
 ## Criterios de diseño
 
