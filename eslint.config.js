@@ -14,4 +14,8 @@ export default [
       globals: globals.node,
     },
   },
+  {
+    files: ['public/js/**/*.js'],
+    languageOptions: { globals: globals.browser },
+  },
 ];

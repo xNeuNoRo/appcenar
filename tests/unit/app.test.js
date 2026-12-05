@@ -15,9 +15,9 @@ const config = parseEnvironment({
 });
 
 /** @param {boolean} ready */
-function makeApp(ready) {
+function makeApp(ready, production = false) {
   return createApp({
-    config,
+    config: production ? { ...config, environment: 'production', secureCookies: true } : config,
     logger: createLogger(config),
     sessionStore: new session.MemoryStore(),
     isReady: async () => ready,
@@ -28,7 +28,7 @@ test('renderiza el home con el layout hbs y sirve Bootstrap local', async () => 
   const app = makeApp(true);
   const response = await request(app).get('/').expect(200);
   assert.match(response.text, /<html lang="es">/);
-  assert.match(response.text, /<h1>AppCenar<\/h1>/);
+  assert.match(response.text, /<h1[^>]*>AppCenar<\/h1>/);
   await request(app).get('/assets/bootstrap/css/bootstrap.min.css').expect(200);
 });
 
@@ -52,4 +52,32 @@ test('renderiza 404 y aplica cabeceras de seguridad', async () => {
   assert.match(response.text, /Página no encontrada/);
   assert.ok(response.headers['content-security-policy']);
   assert.equal(response.headers['x-powered-by'], undefined);
+});
+
+test('las referencias UI solo existen en development y QA', async () => {
+  const app = makeApp(true);
+  for (const role of ['client', 'commerce', 'delivery', 'admin']) {
+    const response = await request(app).get('/ui/' + role).expect(200);
+    assert.match(response.text, /Vista de referencia/);
+    assert.match(response.text, /<label for="preview-search">/);
+    assert.match(response.text, /id="preview-search"/);
+  }
+  await request(app).get('/ui/unknown').expect(404);
+  const production = makeApp(true, true);
+  const home = await request(production).get('/').expect(200);
+  assert.doesNotMatch(home.text, /href="\/ui\//);
+  await request(production).get('/ui/admin').expect(404);
+});
+
+test('sirve los recursos de diseño locales', async () => {
+  const app = makeApp(true);
+  for (const path of [
+    '/assets/css/tokens.css',
+    '/assets/icons/utensils.svg',
+    '/assets/icons/circle-alert.svg',
+    '/assets/motion/motion.js',
+    '/assets/js/navigation.js',
+  ]) {
+    await request(app).get(path).expect(200);
+  }
 });

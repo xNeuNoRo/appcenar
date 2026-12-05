@@ -1,0 +1,46 @@
+name: Prepare design system
+
+on:
+  push:
+    branches: [feat/design-system]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+      SESSION_SECRET: ci-only-secret-for-integration-tests-0000
+      LOG_LEVEL: silent
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm install --save-exact --no-audit --no-fund lucide-static motion
+      - run: npm install --save-dev --save-exact --no-audit --no-fund @types/hbs
+      - run: npm run format
+      - name: Export generated files
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
+          const paths = execFileSync('git', ['diff', '--name-only'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+          for (const path of paths) {
+            const encoded = readFileSync(path).toString('base64');
+            console.log('@@FILE ' + path);
+            for (let i = 0; i < encoded.length; i += 3000) console.log('@@DATA ' + encoded.slice(i, i + 3000));
+            console.log('@@END');
+          }
+          NODE
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: docker compose up -d --wait --wait-timeout 120
+      - run: npm run test:e2e
+      - name: Stop MongoDB
+        if: always()
+        run: docker compose down -v
