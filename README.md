@@ -56,6 +56,6 @@ Los logs no incluyen cuerpos, cookies, URL ni credenciales. La sesión utiliza u
 
 ## Alcance
 
-Consulta [la matriz de requisitos](docs/requirements.md). AppCenar es la web SSR; ApiCenar tendrá su propio contrato REST/JWT. No es una dependencia de la web.
+Consulta [la matriz de requisitos](docs/requirements.md) y [el roadmap](docs/roadmap.md). AppCenar es la web SSR; ApiCenar tendrá su propio contrato REST/JWT. No es una dependencia de la web.
 
 La aplicación aún está en construcción incremental; el deployment y la certificación académica se realizarán al completar los módulos.
