@@ -42,7 +42,10 @@ test('rechaza entornos, puertos, URIs y secretos inválidos sin filtrar valores'
   ]) {
     assert.throws(() => parseEnvironment({ ...valid, ...invalid }), /Configuración inválida/);
   }
-  assert.throws(() => parseEnvironment({ ...valid, SESSION_SECRET: 'private' }), (error) => {
-    return error instanceof Error && !error.message.includes('private');
-  });
+  assert.throws(
+    () => parseEnvironment({ ...valid, SESSION_SECRET: 'private' }),
+    (error) => {
+      return error instanceof Error && !error.message.includes('private');
+    },
+  );
 });

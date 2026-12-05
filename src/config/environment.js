@@ -4,10 +4,16 @@ import { z } from 'zod';
 const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'qa', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  MONGODB_URI: z.string().trim().regex(/^mongodb(?:\+srv)?:\/\//),
+  MONGODB_URI: z
+    .string()
+    .trim()
+    .regex(/^mongodb(?:\+srv)?:\/\//),
   SESSION_SECRET: z.string().min(32),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
-  TRUST_PROXY: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 const databaseNames = Object.freeze({

@@ -16,7 +16,10 @@ export function errorHandler(logger) {
     const clientError = Number.isInteger(status) && status >= 400 && status < 500;
 
     if (!clientError) {
-      logger.error({ errorType: error instanceof Error ? error.name : 'UnknownError' }, 'HTTP error');
+      logger.error(
+        { errorType: error instanceof Error ? error.name : 'UnknownError' },
+        'HTTP error',
+      );
     }
 
     res.status(clientError ? status : 500).render('shared/error', {
@@ -29,10 +32,10 @@ export function errorHandler(logger) {
 }
 
 /**
-   * @param {import('express').Request} _req
-   * @param {import('express').Response} res
-   * @returns {void}
-   */
+ * @param {import('express').Request} _req
+ * @param {import('express').Response} res
+ * @returns {void}
+ */
 export const notFound = (_req, res) => {
   res.status(404).render('shared/error', {
     title: 'Página no encontrada',

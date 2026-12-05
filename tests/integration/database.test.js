@@ -10,7 +10,10 @@ import {
   disconnectDatabase,
   isDatabaseReady,
 } from '../../src/infrastructure/database/mongoose.js';
-import { createSessionMiddleware, createSessionStore } from '../../src/infrastructure/session/session.js';
+import {
+  createSessionMiddleware,
+  createSessionStore,
+} from '../../src/infrastructure/session/session.js';
 
 const config = loadEnvironment();
 
