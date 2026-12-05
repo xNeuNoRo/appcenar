@@ -1,9 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
-import { disconnectDatabase } from '../../src/infrastructure/database/mongoose.js';
 import { connectQaDatabase } from './database.fixture.js';
-import { User } from '../../src/modules/users/user.model.js';
 import { USER_ROLE } from '../../src/modules/users/user.constants.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 
@@ -11,9 +9,9 @@ test('login real, visibilidad de contraseña y cierre de sesión', async ({ page
   const username = 'e2e-' + randomUUID().slice(0, 12);
   const password = 'Testing-Password-2026';
 
-  await connectQaDatabase();
+  const { users, close } = await connectQaDatabase();
   try {
-    await User.create({
+    await users.insertOne({
       username,
       email: username + '@example.test',
       name: 'Cliente QA',
@@ -46,9 +44,9 @@ test('login real, visibilidad de contraseña y cierre de sesión', async ({ page
     await expect(page).toHaveURL('/');
   } finally {
     try {
-      await User.deleteOne({ username });
+      await users.deleteOne({ username });
     } finally {
-      await disconnectDatabase();
+      await close();
     }
   }
 });

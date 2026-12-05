@@ -1,10 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
-import { disconnectDatabase } from '../../src/infrastructure/database/mongoose.js';
 import { connectQaDatabase } from './database.fixture.js';
-import { User } from '../../src/modules/users/user.model.js';
-import { CommerceType } from '../../src/modules/commerce-types/commerce-type.model.js';
 
 test('registro personal completo con foto y confirmación de cuenta inactiva', async ({ page }) => {
   const username = 'reg-e2e-' + randomUUID().slice(0, 12);
@@ -16,7 +13,7 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
     .png()
     .toBuffer();
 
-  await connectQaDatabase();
+  const { users, close } = await connectQaDatabase();
   try {
     await page.goto('/');
     await page.getByRole('link', { name: 'Crear cuenta personal' }).click();
@@ -39,7 +36,7 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page).toHaveURL('/register/complete');
     await expect(page.getByRole('heading', { name: 'Registro recibido' })).toBeVisible();
-    const user = await User.findOne({ email }).lean().exec();
+    const user = await users.findOne({ email });
     expect(user?.role).toBe('Delivery');
     expect(user?.active).toBe(false);
     await page.getByRole('link', { name: 'Volver al inicio de sesión' }).click();
@@ -49,9 +46,9 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
     await expect(page.getByRole('alert')).toContainText('Tu cuenta está inactiva');
   } finally {
     try {
-      await User.deleteOne({ email });
+      await users.deleteOne({ email });
     } finally {
-      await disconnectDatabase();
+      await close();
     }
   }
 });
@@ -67,9 +64,9 @@ test('registro comercial con tipo real, horario y logo', async ({ page }) => {
     .toBuffer();
   const typeName = 'Tipo E2E ' + suffix;
 
-  await connectQaDatabase();
+  const { users, commerceTypes, close } = await connectQaDatabase();
   try {
-    const type = await CommerceType.create({
+    const type = await commerceTypes.insertOne({
       name: typeName,
       description: 'Tipo de prueba',
       icon: await sharp(image).webp().toBuffer(),
@@ -96,18 +93,18 @@ test('registro comercial con tipo real, horario y logo', async ({ page }) => {
     await expect(page).toHaveURL('/register/complete');
     await expect(page.getByRole('heading', { name: 'Registro recibido' })).toBeVisible();
 
-    const user = await User.findOne({ email }).lean().exec();
+    const user = await users.findOne({ email });
     expect(user?.role).toBe('Commerce');
     expect(user?.active).toBe(false);
-    expect(String(user?.commerceType)).toBe(String(type._id));
+    expect(String(user?.commerceType)).toBe(String(type.insertedId));
     expect(user?.openingTime).toBe('08:00');
     expect(user?.closingTime).toBe('22:00');
   } finally {
     try {
-      await User.deleteOne({ email });
-      await CommerceType.deleteOne({ name: typeName });
+      await users.deleteOne({ email });
+      await commerceTypes.deleteOne({ name: typeName });
     } finally {
-      await disconnectDatabase();
+      await close();
     }
   }
 });

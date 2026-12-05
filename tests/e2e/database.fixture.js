@@ -1,11 +1,9 @@
+import { MongoClient } from 'mongodb';
 import { loadEnvironment } from '../../src/config/environment.js';
-import { connectDatabase, disconnectDatabase } from '../../src/infrastructure/database/mongoose.js';
-import { User } from '../../src/modules/users/user.model.js';
-import { CommerceType } from '../../src/modules/commerce-types/commerce-type.model.js';
 
 /**
- * Espera la inicialización de todos los modelos antes de que una prueba
- * pueda cerrar la conexión. Cada worker utiliza únicamente la base QA.
+ * Los fixtures usan el driver nativo: el servidor ya inicializa los modelos
+ * Mongoose. Cada prueba dispone de su propio cliente, sin estado global.
  */
 export async function connectQaDatabase() {
   const config = loadEnvironment();
@@ -14,11 +12,17 @@ export async function connectQaDatabase() {
     throw new Error('Las pruebas E2E requieren el entorno QA.');
   }
 
-  await connectDatabase(config);
+  const client = new MongoClient(config.mongodbUri, { serverSelectionTimeoutMS: 5000 });
   try {
-    await Promise.all([User.init(), CommerceType.init()]);
+    await client.connect();
+    const db = client.db(config.databaseName);
+    return {
+      users: db.collection('users'),
+      commerceTypes: db.collection('commercetypes'),
+      close: () => client.close(),
+    };
   } catch (error) {
-    await disconnectDatabase();
+    await client.close();
     throw error;
   }
 }
