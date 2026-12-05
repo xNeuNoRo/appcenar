@@ -1,0 +1,28 @@
+<section class="ac-card" data-enter>
+  <p class="ac-kicker mb-2">Tipos de comercio</p>
+  <h1 class="h2">{{title}}</h1>
+  {{#if formError}}<div class="alert alert-danger" role="alert">{{formError}}</div>{{/if}}
+  <form method="post" enctype="multipart/form-data" action="{{#if editing}}/admin/commerce-types/{{id}}/edit{{else}}/admin/commerce-types/new{{/if}}" class="d-grid gap-4">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    {{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true}}
+    <div class="ac-field">
+      <label for="description">Descripción</label>
+      <textarea class="form-control{{#if errors.description}} is-invalid{{/if}}" id="description" name="description" rows="3" maxlength="500" required {{#if errors.description}}aria-invalid="true" aria-describedby="description-error"{{/if}}>{{values.description}}</textarea>
+      {{#if errors.description}}<p id="description-error" class="invalid-feedback d-block mb-0">{{errors.description}}</p>{{/if}}
+    </div>
+    <div class="ac-field">
+      {{#if editing}}
+        <p class="ac-muted mb-2">Icono actual</p>
+        <img class="ac-directory-logo mb-3" src="/admin/commerce-types/{{id}}/icon" alt="Icono actual" width="40" height="40">
+      {{/if}}
+      <label for="icon">Icono{{#if editing}} (opcional){{/if}}</label>
+      <input class="form-control{{#if errors.icon}} is-invalid{{/if}}" id="icon" name="icon" type="file" accept="image/jpeg,image/png,image/webp" {{#unless editing}}required{{/unless}} aria-describedby="icon-help{{#if errors.icon}} icon-error{{/if}}" {{#if errors.icon}}aria-invalid="true"{{/if}}>
+      <p class="form-text mb-0" id="icon-help">JPEG, PNG o WebP de hasta 2 MB.{{#if editing}} Si no eliges otro archivo, se conservará el icono actual.{{/if}}</p>
+      {{#if errors.icon}}<p id="icon-error" class="invalid-feedback d-block mb-0">{{errors.icon}}</p>{{/if}}
+    </div>
+    <div class="d-flex flex-wrap justify-content-between gap-3">
+      <a class="btn btn-outline-secondary" href="/admin/commerce-types">Volver</a>
+      <button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear tipo de comercio{{/if}}</button>
+    </div>
+  </form>
+</section>

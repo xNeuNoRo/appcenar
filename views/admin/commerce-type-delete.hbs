@@ -1,0 +1,15 @@
+<section class="ac-card mx-auto ac-register-complete" data-enter>
+  <p class="ac-kicker mb-2">Tipos de comercio</p>
+  <h1 class="h2">{{title}}</h1>
+  <p>¿Estás seguro de que deseas eliminar este tipo de comercio y todos los comercios asociados?</p>
+  <div class="alert alert-warning">
+    <strong>{{name}}</strong> · {{commerceCount}} comercios asociados actualmente.
+    <p class="mb-0 mt-2">Esta acción es irreversible e incluye todos los comercios asociados al confirmar, aunque la cantidad haya cambiado.</p>
+  </div>
+  <form method="post" action="/admin/commerce-types/{{id}}/delete" class="d-flex flex-wrap justify-content-between gap-3">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    <input type="hidden" name="confirm" value="true">
+    <a class="btn btn-outline-secondary" href="/admin/commerce-types">Cancelar</a>
+    <button class="btn btn-danger" type="submit">Confirmar eliminación</button>
+  </form>
+</section>

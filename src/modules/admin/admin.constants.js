@@ -20,4 +20,5 @@ export const ADMIN_NAVIGATION = [
   { label: 'Comercios', href: '/admin/commerces', icon: 'store' },
   { label: 'Configuración', href: '/admin/settings', icon: 'settings' },
   { label: 'Administradores', href: '/admin/administrators', icon: 'shield-check' },
+  { label: 'Tipos de comercio', href: '/admin/commerce-types', icon: 'tags' },
 ];

@@ -4,9 +4,11 @@ import { USER_ROLE } from '../users/user.constants.js';
 import { AdminController } from './admin.controller.js';
 import { administratorValidation, settingsValidation, stateValidation } from './admin.validator.js';
 import { SettingsController } from '../settings/settings.controller.js';
+import commerceTypeRoutes from '../commerce-types/commerce-type.routes.js';
 
 const router = Router();
 router.use(requireAuthentication, requireRole(USER_ROLE.ADMIN));
+router.use('/commerce-types', commerceTypeRoutes);
 
 // Consultas.
 router.get('/', AdminController.home);
