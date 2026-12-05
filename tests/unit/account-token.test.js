@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { digestToken, issueToken, ACTIVATION_TTL_MS, RESET_TTL_MS } from '../../src/modules/auth/account-token.js';
+import {
+  digestToken,
+  issueToken,
+  ACTIVATION_TTL_MS,
+  RESET_TTL_MS,
+} from '../../src/modules/auth/account-token.js';
 
 test('los tokens tienen entropía, hash separado y caducidad', () => {
   const before = Date.now();

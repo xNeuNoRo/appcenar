@@ -49,8 +49,19 @@ export function parseEnvironment(source) {
 
   if (
     !['http:', 'https:'].includes(baseUrl.protocol) ||
-    baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash || baseUrl.pathname !== '/' ||
-    (production && (baseUrl.protocol !== 'https:' || !env.APP_BASE_URL || !env.SMTP_HOST || !env.SMTP_PORT || !env.SMTP_USER || !env.SMTP_PASSWORD || !env.MAIL_FROM))
+    baseUrl.username ||
+    baseUrl.password ||
+    baseUrl.search ||
+    baseUrl.hash ||
+    baseUrl.pathname !== '/' ||
+    (production &&
+      (baseUrl.protocol !== 'https:' ||
+        !env.APP_BASE_URL ||
+        !env.SMTP_HOST ||
+        !env.SMTP_PORT ||
+        !env.SMTP_USER ||
+        !env.SMTP_PASSWORD ||
+        !env.MAIL_FROM))
   ) {
     throw new Error('Configuración inválida: APP_BASE_URL o SMTP');
   }

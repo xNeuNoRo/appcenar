@@ -34,6 +34,7 @@
     "@types/hbs": "4.0.5",
     "@types/multer": "2.3.0",
     "@types/node": "24.19.4",
+    "@types/nodemailer": "8.0.2",
     "@types/supertest": "6.0.3",
     "eslint": "10.16.0",
     "globals": "16.5.0",
@@ -59,6 +60,7 @@
     "mongoose": "9.13.2",
     "motion": "15.0.1",
     "multer": "2.5.0",
+    "nodemailer": "10.6.3",
     "pino": "10.4.0",
     "sharp": "0.35.6",
     "zod": "4.6.7"

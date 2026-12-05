@@ -4,12 +4,19 @@ import sharp from 'sharp';
 import { connectQaDatabase } from './database.fixture.js';
 import { latestAccountLink } from '../support/mailpit.js';
 
-test('registro, activación por correo y restablecimiento real en navegador', async ({ page, baseURL }) => {
+test('registro, activación por correo y restablecimiento real en navegador', async ({
+  page,
+  baseURL,
+}) => {
   const username = 'lifecycle-e2e-' + randomUUID().slice(0, 12);
   const email = username + '@example.test';
   const password = 'Lifecycle-2026!';
   const newPassword = 'New-Lifecycle-2026!';
-  const image = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#20543d' } }).png().toBuffer();
+  const image = await sharp({
+    create: { width: 40, height: 40, channels: 3, background: '#20543d' },
+  })
+    .png()
+    .toBuffer();
   const { users, close } = await connectQaDatabase();
   try {
     await page.goto('/register');
@@ -17,7 +24,9 @@ test('registro, activación por correo y restablecimiento real en navegador', as
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
     await page.getByLabel('Apellido').fill('QA');
     await page.getByLabel('Teléfono').fill('8095550123');
-    await page.getByLabel('Foto de perfil').setInputFiles({ name: 'profile.png', mimeType: 'image/png', buffer: image });
+    await page
+      .getByLabel('Foto de perfil')
+      .setInputFiles({ name: 'profile.png', mimeType: 'image/png', buffer: image });
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Nombre de usuario').fill(username);
     await page.locator('#password').fill(password);

@@ -37,9 +37,13 @@ export function createAccountMailer(config, logger) {
       await transport.sendMail({
         from: settings.from,
         to: email,
-        subject: activation ? 'Activa tu cuenta de AppCenar' : 'Restablece tu contraseña de AppCenar',
+        subject: activation
+          ? 'Activa tu cuenta de AppCenar'
+          : 'Restablece tu contraseña de AppCenar',
         text: [
-          activation ? 'Activa tu cuenta con este enlace (válido por 24 horas):' : 'Cambia tu contraseña con este enlace (válido por 30 minutos):',
+          activation
+            ? 'Activa tu cuenta con este enlace (válido por 24 horas):'
+            : 'Cambia tu contraseña con este enlace (válido por 30 minutos):',
           link.toString(),
           'Si no solicitaste este mensaje, puedes ignorarlo.',
         ].join('\n\n'),

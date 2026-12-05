@@ -32,7 +32,12 @@ export class AuthService {
 
     return {
       status: 'authenticated',
-      user: { id: String(user._id), name: user.name, role: user.role, credentialVersion: user.credentialVersion ?? 0 },
+      user: {
+        id: String(user._id),
+        name: user.name,
+        role: user.role,
+        credentialVersion: user.credentialVersion ?? 0,
+      },
     };
   }
 
@@ -51,6 +56,11 @@ export class AuthService {
       .exec();
     if (!user) return null;
 
-    return { id: String(user._id), name: user.name, role: user.role, credentialVersion: user.credentialVersion ?? 0 };
+    return {
+      id: String(user._id),
+      name: user.name,
+      role: user.role,
+      credentialVersion: user.credentialVersion ?? 0,
+    };
   }
 }
