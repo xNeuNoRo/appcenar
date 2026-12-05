@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { SESSION_COOKIE_NAME } from '../../infrastructure/session/session.js';
 
-/** @typedef {import('express-session').Session & {userId?: string, csrfToken?: string}} AuthSession */
+/** @typedef {import('express-session').Session & {userId?: string, csrfToken?: string, registrationComplete?: boolean}} AuthSession */
 
 /** @param {import('express').Request} req @returns {AuthSession} */
 export function getSession(req) {

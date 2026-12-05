@@ -135,3 +135,7 @@ test('el login ofrece ambos registros y el registro personal es accesible', asyn
   assert.doesNotMatch(form.text, /value="Commerce"/);
   await request(app).get('/account/image').expect(303).expect('Location', '/');
 });
+
+test('la confirmación de registro no puede presentarse sin un registro previo', async () => {
+  await request(makeApp(true)).get('/register/complete').expect(303).expect('Location', '/');
+});
