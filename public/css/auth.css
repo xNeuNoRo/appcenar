@@ -1,0 +1,121 @@
+.ac-auth-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  max-width: 65rem;
+  margin-inline: auto;
+  border: 1px solid var(--ac-border);
+  border-radius: 1.5rem;
+  background: var(--ac-surface);
+  box-shadow: var(--ac-shadow);
+  overflow: hidden;
+}
+
+.ac-auth-story {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 31rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--ac-brand);
+  color: #e1ede4;
+  gap: 3rem;
+}
+
+.ac-auth-story h2 {
+  color: #fff;
+  font-size: clamp(2.3rem, 5vw, 4rem);
+}
+
+.ac-auth-story .ac-kicker {
+  color: #e1ede4;
+}
+
+.ac-auth-brand {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  background: rgb(255 255 255 / 14%);
+  border-radius: 1rem;
+}
+
+.ac-auth-brand img,
+.ac-auth-features img {
+  filter: invert(1);
+}
+
+.ac-auth-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.ac-auth-features div {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  background: rgb(255 255 255 / 9%);
+  border-radius: var(--ac-radius-sm);
+  color: #fff;
+  font-size: 0.85rem;
+}
+
+.ac-auth-panel {
+  display: grid;
+  align-items: center;
+  padding: clamp(1.4rem, 5vw, 3.2rem);
+  min-width: 0;
+}
+
+.ac-auth-form h1 {
+  font-size: clamp(2rem, 4vw, 2.7rem);
+}
+
+.ac-password-wrap {
+  position: relative;
+}
+
+.ac-password-wrap .form-control {
+  padding-right: 3rem;
+}
+
+.ac-password-wrap .is-invalid {
+  background-image: none;
+}
+
+.ac-password-toggle {
+  position: absolute;
+  top: 1.9rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  border-radius: var(--ac-radius-sm);
+}
+
+.ac-password-toggle[hidden] {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .ac-auth-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-auth-story {
+    min-height: auto;
+    gap: 1rem;
+  }
+
+  .ac-auth-story h2 {
+    font-size: 2rem;
+  }
+
+  .ac-auth-features {
+    display: none;
+  }
+}

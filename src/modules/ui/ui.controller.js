@@ -2,6 +2,14 @@ import { getUiPreview } from './ui.presenter.js';
 
 export class UiController {
   /**
+   * @param {import('express').Request} _req
+   * @param {import('express').Response} res
+   */
+  static index(_req, res) {
+    res.render('ui/index', { title: 'Referencias visuales', preview: true });
+  }
+
+  /**
    * @param {import('express').Request} req
    * @param {import('express').Response} res
    * @param {import('express').NextFunction} next
