@@ -11,7 +11,7 @@ export function getCurrentUser(res) {
 }
 
 /**
- * Resuelve la identidad en el servidor. La sesión guarda solo el ID,
+ * Resuelve la identidad en el servidor. La sesión guarda el ID y la versión de credenciales,
  * nunca una copia de los permisos ni datos sensibles.
  *
  * @param {import('express').Request} req
@@ -19,13 +19,14 @@ export function getCurrentUser(res) {
  * @param {import('express').NextFunction} next
  */
 export async function loadCurrentUser(req, res, next) {
-  const userId = getSession(req).userId;
+  const session = getSession(req);
+  const userId = session.userId;
 
   if (userId) {
     res.set('Cache-Control', 'no-store');
     const user = await AuthService.findActiveUser(userId);
 
-    if (!user) {
+    if (!user || session.credentialVersion !== user.credentialVersion) {
       await destroySession(req, res);
       res.redirect(303, '/');
       return;

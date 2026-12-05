@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { SESSION_COOKIE_NAME } from '../../infrastructure/session/session.js';
 
-/** @typedef {import('express-session').Session & {userId?: string, csrfToken?: string, registrationComplete?: boolean}} AuthSession */
+/** @typedef {import('express-session').Session & {userId?: string, credentialVersion?: number, csrfToken?: string, registrationComplete?: boolean}} AuthSession */
 
 /** @param {import('express').Request} req @returns {AuthSession} */
 export function getSession(req) {
@@ -20,8 +20,9 @@ export function getCsrfToken(req) {
  *
  * @param {import('express').Request} req
  * @param {string} userId
+ * @param {number} credentialVersion
  */
-export async function establishSession(req, userId) {
+export async function establishSession(req, userId, credentialVersion) {
   await new Promise((resolve, reject) => {
     req.session.regenerate((error) => {
       if (error) reject(error);
@@ -30,6 +31,7 @@ export async function establishSession(req, userId) {
   });
 
   getSession(req).userId = userId;
+  getSession(req).credentialVersion = credentialVersion;
   getCsrfToken(req);
 
   await new Promise((resolve, reject) => {

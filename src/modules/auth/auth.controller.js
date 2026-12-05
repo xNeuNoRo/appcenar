@@ -51,7 +51,7 @@ export class AuthController {
       return;
     }
 
-    await establishSession(req, result.user.id);
+    await establishSession(req, result.user.id, result.user.credentialVersion);
     res.redirect(303, getRoleHome(result.user.role).path);
   }
 
