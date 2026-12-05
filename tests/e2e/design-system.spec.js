@@ -14,6 +14,9 @@ test('las cuatro referencias son navegables, sin recursos fallidos ni desbordami
 
   for (const role of ['client', 'commerce', 'delivery', 'admin']) {
     await page.goto('/ui/' + role);
+    expect(await page.evaluate(() => typeof Reflect.get(window, 'Motion')?.animate)).toBe(
+      'function',
+    );
     await expect(page.getByText('Vista de diseño', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByLabel('Búsqueda de ejemplo')).toBeVisible();

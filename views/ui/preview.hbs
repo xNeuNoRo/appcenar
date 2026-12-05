@@ -1,11 +1,6 @@
 <div class="{{#if workspace}}ac-workspace{{/if}}">
   {{#if workspace}}
-    <aside class="ac-side">
-      <details data-responsive-nav open>
-        <summary>{{label}} · Navegación</summary>
-        {{> navigation}}
-      </details>
-    </aside>
+    {{> workspace-navigation}}
   {{/if}}
   <div class="ac-preview-content">
     <a href="/" class="d-inline-flex align-items-center gap-2 mb-4"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a las referencias</a>

@@ -17,7 +17,7 @@ Verde bosque para acciones, crema cálida para el fondo y naranja terracota para
 
 - Bootstrap local aporta grid, formularios y controles interactivos; las clases de AppCenar definen la identidad.
 - Los tokens están en public/css/tokens.css. Base y componentes se mantienen separados de los layouts.
-- El documento común views/layout.hbs incluye cabecera, skip link, contenido y pie; la navegación operativa se activa con el contexto workspace.
+- El documento común views/layout.hbs incluye cabecera, skip link, contenido y pie; la navegación operativa se activa con el contexto workspace y el partial workspace-navigation.
 - Los componentes de campo, aviso, estado vacío y navegación son partials de hbs. El atributo id de cada campo debe ser único; usar errores de servidor con aria-describedby.
 - Lucide se sirve localmente como SVG decorativo (alt vacío). Un control de solo icono debe llevar un nombre accesible.
 - Motion se utiliza para entradas breves y no esenciales. Sin JavaScript el contenido sigue visible. Se respeta prefers-reduced-motion.
