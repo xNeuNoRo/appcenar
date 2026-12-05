@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { hashPassword, verifyPassword, DUMMY_PASSWORD_HASH } from '../../src/modules/auth/password.js';
+import {
+  hashPassword,
+  verifyPassword,
+  DUMMY_PASSWORD_HASH,
+} from '../../src/modules/auth/password.js';
 
 test('utiliza sal aleatoria y verifica la contraseña sin almacenar texto plano', async () => {
   const first = await hashPassword('Clave de prueba 2026');

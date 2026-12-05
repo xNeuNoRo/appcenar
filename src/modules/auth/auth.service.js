@@ -44,7 +44,10 @@ export class AuthService {
   static async findActiveUser(userId) {
     if (!/^[a-f0-9]{24}$/i.test(userId)) return null;
 
-    const user = await User.findOne({ _id: userId, active: true }).select('name role').lean().exec();
+    const user = await User.findOne({ _id: userId, active: true })
+      .select('name role')
+      .lean()
+      .exec();
     if (!user) return null;
 
     return { id: String(user._id), name: user.name, role: user.role };

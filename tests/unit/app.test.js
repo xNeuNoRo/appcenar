@@ -85,10 +85,14 @@ test('sirve los recursos de diseño locales', async () => {
 });
 
 test('rechaza un POST sin CSRF antes de consultar la base', async () => {
-  const response = await request(makeApp(true)).post('/login').type('form').send({
-    identifier: 'user',
-    password: 'password',
-  }).expect(403);
+  const response = await request(makeApp(true))
+    .post('/login')
+    .type('form')
+    .send({
+      identifier: 'user',
+      password: 'password',
+    })
+    .expect(403);
   assert.match(response.text, /Formulario expirado/);
 });
 
@@ -97,11 +101,15 @@ test('valida ambos campos de login sin acceder a MongoDB', async () => {
   const page = await agent.get('/').expect(200);
   const match = /name="_csrf" value="([a-f0-9]{64})"/.exec(page.text);
   assert.ok(match);
-  const response = await agent.post('/login').type('form').send({
-    _csrf: match[1],
-    identifier: ' ',
-    password: '',
-  }).expect(422);
+  const response = await agent
+    .post('/login')
+    .type('form')
+    .send({
+      _csrf: match[1],
+      identifier: ' ',
+      password: '',
+    })
+    .expect(422);
   assert.match(response.text, /Ingresa tu correo o nombre de usuario/);
   assert.match(response.text, /Ingresa tu contraseña/);
 });

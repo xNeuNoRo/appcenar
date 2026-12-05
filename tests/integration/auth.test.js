@@ -85,20 +85,26 @@ afterAll(async () => {
 
 test('los índices únicos impiden usuarios y correos duplicados', async () => {
   const handle = username('Client');
-  await assert.rejects(User.create({
-    name: 'Duplicate',
-    username: handle.toUpperCase(),
-    email: 'different-' + suffix + '@example.test',
-    passwordHash,
-    role: USER_ROLE.CLIENT,
-  }), /duplicate key/i);
-  await assert.rejects(User.create({
-    name: 'Duplicate',
-    username: 'different-' + suffix,
-    email: handle.toUpperCase() + '@EXAMPLE.TEST',
-    passwordHash,
-    role: USER_ROLE.CLIENT,
-  }), /duplicate key/i);
+  await assert.rejects(
+    User.create({
+      name: 'Duplicate',
+      username: handle.toUpperCase(),
+      email: 'different-' + suffix + '@example.test',
+      passwordHash,
+      role: USER_ROLE.CLIENT,
+    }),
+    /duplicate key/i,
+  );
+  await assert.rejects(
+    User.create({
+      name: 'Duplicate',
+      username: 'different-' + suffix,
+      email: handle.toUpperCase() + '@EXAMPLE.TEST',
+      passwordHash,
+      role: USER_ROLE.CLIENT,
+    }),
+    /duplicate key/i,
+  );
   const user = await User.findOne({ username: handle }).lean().exec();
   assert.ok(user);
   assert.equal(user.passwordHash, undefined);
@@ -110,7 +116,9 @@ test('cada rol inicia sesión, renueva la sesión y no puede acceder a otros esp
     const { token, cookie } = await loginForm(agent);
     const handle = username(role);
     const identifier = role === USER_ROLE.CLIENT ? handle.toUpperCase() + '@EXAMPLE.TEST' : handle;
-    const response = await login(agent, identifier, token).expect(303).expect('Location', paths[role]);
+    const response = await login(agent, identifier, token)
+      .expect(303)
+      .expect('Location', paths[role]);
 
     assert.ok(response.headers['set-cookie']);
     assert.notEqual(String(response.headers['set-cookie']).split(';')[0], cookie.split(';')[0]);
@@ -133,9 +141,15 @@ test('credenciales incorrectas no revelan si existe el usuario ni su estado', as
   const agent = request.agent(app);
   const { token } = await loginForm(agent);
   for (const identifier of [username('Client'), username('Inactive'), 'unknown-' + suffix]) {
-    const response = await agent.post('/login').type('form').send({
-      identifier, password: 'wrong-password', _csrf: token,
-    }).expect(401);
+    const response = await agent
+      .post('/login')
+      .type('form')
+      .send({
+        identifier,
+        password: 'wrong-password',
+        _csrf: token,
+      })
+      .expect(401);
     assert.match(response.text, /son incorrectos/);
     assert.doesNotMatch(response.text, /cuenta está inactiva/);
     assert.doesNotMatch(response.text, /wrong-password/);
