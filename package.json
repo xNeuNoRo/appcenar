@@ -9,13 +9,18 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "start": "cross-env NODE_ENV=production node src/server.js",
+    "dev": "cross-env NODE_ENV=development nodemon src/server.js",
+    "qa": "cross-env NODE_ENV=qa node src/server.js",
+    "debug": "cross-env NODE_ENV=development nodemon --inspect=9229 src/server.js",
     "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json",
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json",
     "lint": "eslint .",
     "typecheck": "tsc --project jsconfig.json",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+    "test": "vitest run tests/unit",
+    "test:watch": "vitest tests/unit",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "test:integration": "cross-env NODE_ENV=qa vitest run tests/integration"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
