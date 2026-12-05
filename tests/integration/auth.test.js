@@ -16,6 +16,7 @@ const config = loadEnvironment();
 const suffix = randomUUID().slice(0, 12);
 const password = 'Testing-Password-2026';
 const roles = Object.values(USER_ROLE);
+const fixtureRoles = /** @type {const} */ ([...roles, 'Inactive']);
 const paths = { Admin: '/admin', Client: '/client', Delivery: '/delivery', Commerce: '/commerce' };
 /** @type {ReturnType<typeof createApp>} */
 let app;
@@ -52,7 +53,7 @@ beforeAll(async () => {
   await User.init();
   passwordHash = await hashPassword(password);
 
-  for (const role of [...roles, 'Inactive']) {
+  for (const role of fixtureRoles) {
     const handle = username(role);
     await User.create({
       username: handle,
@@ -75,7 +76,7 @@ beforeAll(async () => {
 afterAll(async () => {
   try {
     if (User.db.readyState === 1) {
-      await User.deleteMany({ username: { $in: [...roles, 'Inactive'].map(username) } });
+      await User.deleteMany({ username: { $in: fixtureRoles.map(username) } });
     }
   } finally {
     await disconnectDatabase();
