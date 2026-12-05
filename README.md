@@ -22,7 +22,7 @@ docker compose up -d --wait
 npm run dev
 ```
 
-Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios protegidos son /client, /commerce, /delivery y /admin. El espacio administrativo incluye los directorios de usuarios, mantenimiento de administradores y configuración del ITBIS. Los demás módulos se incorporarán en los siguientes incrementos. Las referencias visuales están en /ui (solo development/QA). Consulta [el sistema visual](docs/design.md).
+Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios protegidos son /client, /commerce, /delivery y /admin. El espacio administrativo incluye los directorios de usuarios, mantenimiento de administradores, tipos de comercio y configuración del ITBIS. Los demás módulos se incorporarán en los siguientes incrementos. Las referencias visuales están en /ui (solo development/QA). Consulta [el sistema visual](docs/design.md).
 
 | Comando | Función |
 | --- | --- |
@@ -62,13 +62,13 @@ Desde el login puedes registrar una cuenta personal (cliente o delivery) o un co
 npm run demo:types
 ```
 
-El comando no sobrescribe tipos existentes. En producción los tipos se gestionarán desde el mantenimiento del administrador. No hay un catálogo fijo de tipos en el formulario.
+El comando no sobrescribe tipos existentes. En producción los tipos se gestionan desde el mantenimiento del administrador. No hay un catálogo fijo de tipos en el formulario.
 
 Los registros públicos requieren los campos del documento funcional y la confirmación de contraseña (mínimo ocho caracteres). Las cuentas se crean inactivas. El registro de comercio genera un nombre de usuario interno único y permite iniciar sesión por correo, una vez activado. El registro envía un enlace de activación por Nodemailer.
 
 Multer recibe un archivo de hasta 2 MB; Sharp verifica su contenido, limita la entrada a 16 millones de píxeles y genera WebP de hasta 512 × 512 píxeles sin metadatos. No se aceptan SVG ni imágenes animadas de usuarios. El logo o foto se guarda junto con el perfil en MongoDB y se excluye por defecto de las consultas. La ruta /account/image requiere una sesión activa y solo devuelve la propia imagen. El acceso a imágenes de comercios por clientes se habilitará con las reglas de autorización del catálogo.
 
-La identidad y los datos comerciales comparten un documento User; CommerceType es una colección independiente. La creación del perfil y su imagen es atómica sin necesitar una segunda colección de archivos. Cuando se implemente el borrado en cascada de tipos de comercio, deberá coordinarse con el registro concurrente para mantener la integridad de la referencia. Los datos de demo anteriores no se modifican ni se completan automáticamente con los campos nuevos.
+La identidad y los datos comerciales comparten un documento User; CommerceType es una colección independiente. La creación del perfil y su imagen es atómica sin necesitar una segunda colección de archivos. El registro comercial incrementa registrationRevision en el tipo dentro de la misma transacción que inserta el usuario. El borrado del tipo y sus comercios compite por esa escritura; MongoDB reintenta conflictos transitorios. Los datos de demo anteriores no se modifican ni se completan automáticamente con los campos nuevos.
 
 El límite de registro es de 20 solicitudes por IP en 15 minutos, compartido por ambos formularios y almacenado en memoria del proceso.
 
@@ -95,7 +95,7 @@ Ejecuta `npm run admin:bootstrap` con NODE_ENV correspondiente al entorno de des
 
 Desde /admin se puede consultar los cuatro directorios (páginas de 30 registros con cursor), crear y editar otros administradores, confirmar cambios de estado y consultar o modificar la configuración global. El administrador no puede editar ni inactivar su propia cuenta. La cédula se normaliza a once dígitos y es única; no se verifica contra un registro civil externo. El formulario de edición exige una contraseña nueva y confirmación, según el documento funcional.
 
-El ITBIS se inicializa en 18% como valor de aplicación configurable; se conserva en centésimas de punto porcentual (1800). Se acepta 0–100% con hasta dos decimales. Los pedidos deberán capturar el valor aplicable al momento de crearlos. No se muestran conteos de pedidos ficticios: estos se incorporarán con el módulo de pedidos y el dashboard de ADMIN-03. Los tipos de comercio se incorporarán en ADMIN-02.
+El ITBIS se inicializa en 18% como valor de aplicación configurable; se conserva en centésimas de punto porcentual (1800). Se acepta 0–100% con hasta dos decimales. Los pedidos deberán capturar el valor aplicable al momento de crearlos. No se muestran conteos de pedidos ficticios: estos se incorporarán con el módulo de pedidos y el dashboard de ADMIN-03. El mantenimiento de tipos de comercio permite crear, editar y eliminar tipos con iconos normalizados a WebP. El icono es obligatorio al crear y opcional al editar. El listado usa cursor por ID y conteos agrupados de comercios activos e inactivos. El borrado confirmado elimina físicamente el tipo y los usuarios de comercio asociados en una transacción; sus sesiones dejan de autorizar peticiones. Los futuros módulos deberán ampliar esta cascada para cubrir sus dependencias.
 
 ## Infraestructura
 
