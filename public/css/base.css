@@ -1,0 +1,76 @@
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  color: var(--ac-ink);
+  font-weight: 720;
+  letter-spacing: -0.035em;
+  line-height: 1.16;
+}
+
+h1 {
+  font-size: clamp(2rem, 5vw, 3.35rem);
+}
+
+h2 {
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+}
+
+h3 {
+  font-size: 1.08rem;
+}
+
+:focus-visible {
+  outline: 3px solid #9c432b;
+  outline-offset: 4px;
+}
+
+.ac-muted {
+  color: var(--ac-muted);
+}
+
+.ac-kicker {
+  color: var(--ac-brand);
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.ac-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: none;
+  vertical-align: middle;
+}
+
+.ac-skip {
+  position: absolute;
+  z-index: 1100;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  background: var(--ac-surface);
+  padding: 0.75rem 1rem;
+  transform: translateY(-150%);
+}
+
+.ac-skip:focus {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

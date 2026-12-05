@@ -1,0 +1,116 @@
+.ac-card {
+  min-width: 0;
+  background: var(--ac-surface);
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  box-shadow: var(--ac-shadow);
+}
+
+.ac-btn {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--ac-brand);
+  --bs-btn-border-color: var(--ac-brand);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--ac-brand-hover);
+  --bs-btn-hover-border-color: var(--ac-brand-hover);
+  --bs-btn-active-bg: var(--ac-brand-hover);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-border-color: var(--ac-brand-hover);
+  --bs-btn-disabled-bg: var(--ac-brand);
+  --bs-btn-disabled-border-color: var(--ac-brand);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-padding-y: 0.7rem;
+  --bs-btn-padding-x: 1.1rem;
+  --bs-btn-border-radius: var(--ac-radius-sm);
+  font-weight: 650;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.ac-btn .ac-icon, .ac-brand-mark .ac-icon {
+  filter: invert(1);
+}
+
+.ac-link-card {
+  color: inherit;
+  text-decoration: none;
+  display: block;
+  height: 100%;
+  transition: border-color var(--ac-fast) var(--ac-ease), transform var(--ac-fast) var(--ac-ease);
+}
+
+.ac-link-card:hover {
+  color: var(--ac-brand);
+  border-color: var(--ac-brand);
+  transform: translateY(-2px);
+}
+
+.ac-icon-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.9rem;
+  background: var(--ac-brand-soft);
+  margin-bottom: 0.8rem;
+}
+
+.ac-icon-tile .ac-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.ac-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  border: 1px dashed var(--ac-border);
+  border-radius: var(--ac-radius);
+}
+
+.ac-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  background: var(--ac-brand-soft);
+  color: var(--ac-brand-hover);
+  border-radius: var(--ac-radius-sm);
+  padding: 0.85rem 1rem;
+}
+
+.ac-notice .ac-icon {
+  margin-top: 0.2rem;
+}
+
+.ac-field label {
+  font-weight: 650;
+  margin-bottom: 0.35rem;
+}
+
+.ac-field .form-control {
+  background: var(--ac-surface);
+  border-color: var(--ac-border);
+  border-radius: var(--ac-radius-sm);
+  min-height: 46px;
+  color: var(--ac-ink);
+}
+
+.ac-field .form-control:focus {
+  border-color: var(--ac-brand);
+  box-shadow: 0 0 0 0.2rem var(--ac-brand-soft);
+}
+
+.ac-chip {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  background: var(--ac-brand-soft);
+  color: var(--ac-brand-hover);
+  border-radius: 2rem;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
