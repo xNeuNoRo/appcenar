@@ -9,6 +9,8 @@ import { createSessionMiddleware } from './infrastructure/session/session.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import homeRoutes from './modules/home/home.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import registrationRoutes from './modules/auth/registration.routes.js';
+import userRoutes from './modules/users/user.routes.js';
 import { loadCurrentUser } from './modules/auth/auth.middleware.js';
 import uiRoutes from './modules/ui/ui.routes.js';
 import { errorHandler, notFound } from './shared/middlewares/error.middleware.js';
@@ -36,7 +38,7 @@ export function createApp({ config, logger, sessionStore, isReady }) {
   app.set('view options', { layout: 'layout' });
   app.locals.uiPreviewEnabled = config.environment !== 'production';
 
-  for (const name of ['brand', 'navigation', 'workspace-navigation', 'field', 'notice', 'empty']) {
+  for (const name of ['brand', 'navigation', 'workspace-navigation', 'field', 'notice', 'empty', 'registration-passwords']) {
     hbs.registerPartial(
       name,
       readFileSync(new URL('../views/partials/' + name + '.hbs', import.meta.url), 'utf8'),
@@ -69,6 +71,8 @@ export function createApp({ config, logger, sessionStore, isReady }) {
   app.use(createSessionMiddleware(config, sessionStore));
   app.use(loadCurrentUser);
   app.use('/', authRoutes);
+  app.use('/', registrationRoutes);
+  app.use('/', userRoutes);
   app.use('/', homeRoutes);
   if (app.locals.uiPreviewEnabled) app.use('/ui', uiRoutes);
 

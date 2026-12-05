@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { MongoServerError } from 'mongodb';
+import mongoose from 'mongoose';
 import { CommerceType } from '../commerce-types/commerce-type.model.js';
 import { User } from '../users/user.model.js';
 import { USER_ROLE } from '../users/user.constants.js';
@@ -63,7 +64,7 @@ export class RegistrationService {
         email: input.email,
         username: 'commerce-' + randomUUID(),
         role: USER_ROLE.COMMERCE,
-        commerceType: input.commerceType,
+        commerceType: new mongoose.Types.ObjectId(input.commerceType),
         openingTime: input.openingTime,
         closingTime: input.closingTime,
       },
@@ -77,7 +78,7 @@ export class RegistrationService {
    * Los índices de MongoDB son la autoridad ante registros concurrentes.
    *
    * @private
-   * @param {object} profile
+   * @param {Omit<import('./registration.types.js').PersonalRegistration, 'password'> | (Omit<import('./registration.types.js').CommerceRegistration, 'password' | 'commerceType'> & { username: string, role: 'Commerce', commerceType: mongoose.Types.ObjectId })} profile
    * @param {string} password
    * @param {Buffer} file
    */

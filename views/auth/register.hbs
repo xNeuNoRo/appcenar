@@ -1,0 +1,64 @@
+<section class="ac-register" data-enter>
+  <a href="/" class="d-inline-flex align-items-center gap-2 mb-4"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20"> Volver al inicio de sesión</a>
+  <div class="ac-card ac-register-card">
+    <p class="ac-kicker mb-2">{{#if commerce}}Para negocios{{else}}Para personas{{/if}}</p>
+    <h1 class="mb-2">{{title}}</h1>
+    <p class="ac-muted mb-4">{{#if commerce}}Completa el perfil de tu negocio y comienza a formar parte de AppCenar.{{else}}Elige si quieres ordenar o realizar entregas y completa tus datos.{{/if}}</p>
+    {{#if formError}}<div class="alert alert-danger" role="alert">{{formError}}</div>{{/if}}
+    {{#if commerce}}
+      {{#unless hasTypes}}<div class="alert alert-warning" role="status">Todavía no hay tipos de comercio disponibles. Contacta con un administrador.</div>{{/unless}}
+    {{/if}}
+    <form action="{{#if commerce}}/register/commerce{{else}}/register{{/if}}" method="post" enctype="multipart/form-data" class="d-grid gap-4">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <fieldset class="d-grid gap-3">
+        <legend class="ac-register-legend"><span>01</span> {{#if commerce}}Tu comercio{{else}}Tus datos{{/if}}</legend>
+        {{#if commerce}}
+          {{> field id="name" name="name" type="text" label="Nombre del comercio" value=values.name error=errors.name required=true autocomplete="organization"}}
+          <div class="ac-field">
+            <label for="commerceType">Tipo de comercio</label>
+            <select id="commerceType" name="commerceType" class="form-select{{#if errors.commerceType}} is-invalid{{/if}}" required {{#if errors.commerceType}}aria-invalid="true" aria-describedby="commerceType-error"{{/if}}>
+              <option value="">Selecciona un tipo</option>
+              {{#each types}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+            </select>
+            {{#if errors.commerceType}}<p id="commerceType-error" class="invalid-feedback d-block">{{errors.commerceType}}</p>{{/if}}
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">{{> field id="openingTime" name="openingTime" type="time" label="Hora de apertura" value=values.openingTime error=errors.openingTime required=true}}</div>
+            <div class="col-md-6">{{> field id="closingTime" name="closingTime" type="time" label="Hora de cierre" value=values.closingTime error=errors.closingTime required=true}}</div>
+          </div>
+        {{else}}
+          <div class="ac-field">
+            <label for="role">Tipo de cuenta</label>
+            <select class="form-select{{#if errors.role}} is-invalid{{/if}}" id="role" name="role" required {{#if errors.role}}aria-invalid="true" aria-describedby="role-error"{{/if}}>
+              <option value="">Selecciona tu rol</option>
+              <option value="Client" {{#if clientSelected}}selected{{/if}}>Cliente — quiero realizar pedidos</option>
+              <option value="Delivery" {{#if deliverySelected}}selected{{/if}}>Delivery — quiero realizar entregas</option>
+            </select>
+            {{#if errors.role}}<p id="role-error" class="invalid-feedback d-block">{{errors.role}}</p>{{/if}}
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">{{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true autocomplete="given-name"}}</div>
+            <div class="col-md-6">{{> field id="lastName" name="lastName" type="text" label="Apellido" value=values.lastName error=errors.lastName required=true autocomplete="family-name"}}</div>
+          </div>
+        {{/if}}
+        {{> field id="phone" name="phone" type="tel" label="Teléfono" value=values.phone error=errors.phone required=true autocomplete="tel"}}
+        <div class="ac-field">
+          <label for="image">{{#if commerce}}Logo del comercio{{else}}Foto de perfil{{/if}}</label>
+          <input class="form-control{{#if errors.image}} is-invalid{{/if}}" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="image-help{{#if errors.image}} image-error{{/if}}" {{#if errors.image}}aria-invalid="true"{{/if}}>
+          <p class="ac-muted small mb-0" id="image-help">JPEG, PNG o WebP · máximo 2 MB. Si hay un error, vuelve a seleccionar la imagen.</p>
+          {{#if errors.image}}<p id="image-error" class="invalid-feedback d-block mb-0">{{errors.image}}</p>{{/if}}
+        </div>
+      </fieldset>
+      <fieldset class="d-grid gap-3">
+        <legend class="ac-register-legend"><span>02</span> Acceso a tu cuenta</legend>
+        {{> field id="email" name="email" type="email" label="Correo electrónico" value=values.email error=errors.email required=true autocomplete="email"}}
+        {{#unless commerce}}{{> field id="username" name="username" type="text" label="Nombre de usuario" value=values.username error=errors.username required=true autocomplete="username"}}{{/unless}}
+        {{> registration-passwords}}
+      </fieldset>
+      <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center">
+        <a href="/" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn ac-btn" {{#if commerce}}{{#unless hasTypes}}disabled{{/unless}}{{/if}}>Crear cuenta <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></button>
+      </div>
+    </form>
+  </div>
+</section>

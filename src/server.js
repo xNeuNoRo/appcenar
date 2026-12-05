@@ -8,12 +8,13 @@ import {
 import { createLogger } from './infrastructure/logger/logger.js';
 import { createSessionStore } from './infrastructure/session/session.js';
 import { User } from './modules/users/user.model.js';
+import { CommerceType } from './modules/commerce-types/commerce-type.model.js';
 
 async function start() {
   const config = loadEnvironment();
   const logger = createLogger(config);
   const connection = await connectDatabase(config);
-  await User.init();
+  await Promise.all([User.init(), CommerceType.init()]);
 
   connection.on('error', () => logger.error('MongoDB connection error'));
 
