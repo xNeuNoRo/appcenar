@@ -1,5 +1,9 @@
 export class HealthController {
-  /** @type {import('express').RequestHandler} */
+  /**
+   * @param {import('express').Request} _req
+   * @param {import('express').Response} res
+   * @returns {void}
+   */
   static live(_req, res) {
     res.set('Cache-Control', 'no-store').json({ status: 'ok' });
   }
