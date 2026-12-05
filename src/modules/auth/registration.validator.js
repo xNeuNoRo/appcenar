@@ -30,7 +30,7 @@ function commonValidation() {
       .isEmail()
       .withMessage('Ingresa un correo válido.')
       .bail()
-      .toLowerCase(),
+      .customSanitizer((value) => value.toLowerCase()),
     body('password')
       .isString()
       .withMessage('Ingresa una contraseña.')
@@ -63,7 +63,7 @@ export const personalRegistrationValidation = [
   ...commonValidation(),
   requiredText('username', 'El nombre de usuario', 64)
     .bail()
-    .toLowerCase()
+    .customSanitizer((value) => value.toLowerCase())
     .matches(/^[a-z0-9._-]{3,64}$/)
     .withMessage('Usa de 3 a 64 letras, números, puntos, guiones o guiones bajos.'),
   body('role')
