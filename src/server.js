@@ -7,11 +7,13 @@ import {
 } from './infrastructure/database/mongoose.js';
 import { createLogger } from './infrastructure/logger/logger.js';
 import { createSessionStore } from './infrastructure/session/session.js';
+import { User } from './modules/users/user.model.js';
 
 async function start() {
   const config = loadEnvironment();
   const logger = createLogger(config);
   const connection = await connectDatabase(config);
+  await User.init();
 
   connection.on('error', () => logger.error('MongoDB connection error'));
 

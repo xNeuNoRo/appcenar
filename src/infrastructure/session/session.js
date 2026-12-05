@@ -1,6 +1,8 @@
 import session from 'express-session';
 import MongoStore from 'connect-mongo';
 
+export const SESSION_COOKIE_NAME = 'appcenar.sid';
+
 /**
  * Reutiliza la conexión MongoDB de Mongoose. El almacenamiento de sesiones
  * pertenece a la misma base que los datos del entorno.
@@ -21,7 +23,7 @@ export function createSessionStore(connection) {
  */
 export function createSessionMiddleware(config, store) {
   return session({
-    name: 'appcenar.sid',
+    name: SESSION_COOKIE_NAME,
     secret: config.sessionSecret,
     store,
     resave: false,

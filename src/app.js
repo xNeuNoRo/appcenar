@@ -8,6 +8,8 @@ import { requestLogger } from './infrastructure/logger/logger.js';
 import { createSessionMiddleware } from './infrastructure/session/session.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import homeRoutes from './modules/home/home.routes.js';
+import authRoutes from './modules/auth/auth.routes.js';
+import { loadCurrentUser } from './modules/auth/auth.middleware.js';
 import uiRoutes from './modules/ui/ui.routes.js';
 import { errorHandler, notFound } from './shared/middlewares/error.middleware.js';
 
@@ -65,6 +67,8 @@ export function createApp({ config, logger, sessionStore, isReady }) {
 
   app.use(express.urlencoded({ extended: false, limit: '32kb' }));
   app.use(createSessionMiddleware(config, sessionStore));
+  app.use(loadCurrentUser);
+  app.use('/', authRoutes);
   app.use('/', homeRoutes);
   if (app.locals.uiPreviewEnabled) app.use('/ui', uiRoutes);
 
