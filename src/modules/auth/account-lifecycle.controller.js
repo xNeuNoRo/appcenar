@@ -21,7 +21,8 @@ function renderRequest(req, res, kind, options = {}) {
 function invalidLink(res) {
   res.status(400).render('auth/account-result', {
     title: 'Enlace no disponible',
-    message: 'El enlace no es válido, ya fue utilizado o expiró. Solicita uno nuevo si lo necesitas.',
+    message:
+      'El enlace no es válido, ya fue utilizado o expiró. Solicita uno nuevo si lo necesitas.',
     invalid: true,
   });
 }
@@ -30,7 +31,10 @@ function invalidLink(res) {
 async function requestLink(req, res, kind) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    renderRequest(req, res, kind, { status: 422, error: String(errors.mapped().identifier?.msg ?? 'Ingresa un identificador válido.') });
+    renderRequest(req, res, kind, {
+      status: 422,
+      error: String(errors.mapped().identifier?.msg ?? 'Ingresa un identificador válido.'),
+    });
     return;
   }
 
@@ -82,7 +86,10 @@ export class AccountLifecycleController {
       invalidLink(res);
       return;
     }
-    res.render('auth/account-result', { title: 'Cuenta activada', message: 'Ya puedes iniciar sesión con tus credenciales.' });
+    res.render('auth/account-result', {
+      title: 'Cuenta activada',
+      message: 'Ya puedes iniciar sesión con tus credenciales.',
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -92,7 +99,11 @@ export class AccountLifecycleController {
       invalidLink(res);
       return;
     }
-    res.render('auth/reset-password', { title: 'Crea una nueva contraseña', token, csrfToken: getCsrfToken(req) });
+    res.render('auth/reset-password', {
+      title: 'Crea una nueva contraseña',
+      token,
+      csrfToken: getCsrfToken(req),
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -108,7 +119,9 @@ export class AccountLifecycleController {
         title: 'Crea una nueva contraseña',
         token,
         csrfToken: getCsrfToken(req),
-        errors: Object.fromEntries(Object.entries(errors.mapped()).map(([key, error]) => [key, String(error.msg)])),
+        errors: Object.fromEntries(
+          Object.entries(errors.mapped()).map(([key, error]) => [key, String(error.msg)]),
+        ),
       });
       return;
     }
@@ -118,6 +131,9 @@ export class AccountLifecycleController {
       invalidLink(res);
       return;
     }
-    res.render('auth/account-result', { title: 'Contraseña actualizada', message: 'Inicia sesión con tu nueva contraseña. Las sesiones anteriores ya no son válidas.' });
+    res.render('auth/account-result', {
+      title: 'Contraseña actualizada',
+      message: 'Inicia sesión con tu nueva contraseña. Las sesiones anteriores ya no son válidas.',
+    });
   }
 }

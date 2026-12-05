@@ -33,9 +33,36 @@ router.get('/activate', guestOnly, consumeLimiter, AccountLifecycleController.ac
 router.get('/reset-password', guestOnly, consumeLimiter, AccountLifecycleController.resetForm);
 
 // Mutaciones.
-router.post('/forgot-password', guestOnly, linkLimiter, requireCsrf, identifierValidation, AccountLifecycleController.requestReset);
-router.post('/resend-activation', guestOnly, linkLimiter, requireCsrf, identifierValidation, AccountLifecycleController.requestActivation);
-router.post('/activate', guestOnly, consumeLimiter, requireCsrf, AccountLifecycleController.activate);
-router.post('/reset-password', guestOnly, consumeLimiter, requireCsrf, newPasswordValidation, AccountLifecycleController.resetPassword);
+router.post(
+  '/forgot-password',
+  guestOnly,
+  linkLimiter,
+  requireCsrf,
+  identifierValidation,
+  AccountLifecycleController.requestReset,
+);
+router.post(
+  '/resend-activation',
+  guestOnly,
+  linkLimiter,
+  requireCsrf,
+  identifierValidation,
+  AccountLifecycleController.requestActivation,
+);
+router.post(
+  '/activate',
+  guestOnly,
+  consumeLimiter,
+  requireCsrf,
+  AccountLifecycleController.activate,
+);
+router.post(
+  '/reset-password',
+  guestOnly,
+  consumeLimiter,
+  requireCsrf,
+  newPasswordValidation,
+  AccountLifecycleController.resetPassword,
+);
 
 export default router;

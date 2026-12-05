@@ -90,7 +90,13 @@ export class RegistrationService {
     const passwordHash = await hashPassword(password);
 
     try {
-      const user = await User.create({ ...profile, image, passwordHash, active: false, activationPending: true });
+      const user = await User.create({
+        ...profile,
+        image,
+        passwordHash,
+        active: false,
+        activationPending: true,
+      });
       return String(user._id);
     } catch (error) {
       if (error instanceof MongoServerError && error.code === 11000) {

@@ -24,7 +24,10 @@ export class AccountLifecycleService {
       { ...identifierFilter(identifier), active: false, activationPending: true },
       { $set: { activationHash: issued.hash, activationExpiresAt: issued.expiresAt } },
       { returnDocument: 'after' },
-    ).select('email').lean().exec();
+    )
+      .select('email')
+      .lean()
+      .exec();
 
     if (user) await mailer.sendActivation(user.email, issued.token);
   }
@@ -32,7 +35,15 @@ export class AccountLifecycleService {
   /** @param {unknown} token */
   static async canActivate(token) {
     const hash = digestToken(token);
-    return !!hash && !!(await User.exists({ active: false, activationPending: true, activationHash: hash, activationExpiresAt: { $gt: new Date() } }));
+    return (
+      !!hash &&
+      !!(await User.exists({
+        active: false,
+        activationPending: true,
+        activationHash: hash,
+        activationExpiresAt: { $gt: new Date() },
+      }))
+    );
   }
 
   /** @param {unknown} token */
@@ -41,8 +52,16 @@ export class AccountLifecycleService {
     if (!hash) return false;
 
     const result = await User.updateOne(
-      { active: false, activationPending: true, activationHash: hash, activationExpiresAt: { $gt: new Date() } },
-      { $set: { active: true, activationPending: false }, $unset: { activationHash: 1, activationExpiresAt: 1 } },
+      {
+        active: false,
+        activationPending: true,
+        activationHash: hash,
+        activationExpiresAt: { $gt: new Date() },
+      },
+      {
+        $set: { active: true, activationPending: false },
+        $unset: { activationHash: 1, activationExpiresAt: 1 },
+      },
     ).exec();
 
     return result.modifiedCount === 1;
@@ -60,7 +79,10 @@ export class AccountLifecycleService {
       identifierFilter(identifier),
       { $set: { resetHash: issued.hash, resetExpiresAt: issued.expiresAt } },
       { returnDocument: 'after' },
-    ).select('email').lean().exec();
+    )
+      .select('email')
+      .lean()
+      .exec();
 
     if (user) await mailer.sendReset(user.email, issued.token);
   }
@@ -68,7 +90,9 @@ export class AccountLifecycleService {
   /** @param {unknown} token */
   static async canReset(token) {
     const hash = digestToken(token);
-    return !!hash && !!(await User.exists({ resetHash: hash, resetExpiresAt: { $gt: new Date() } }));
+    return (
+      !!hash && !!(await User.exists({ resetHash: hash, resetExpiresAt: { $gt: new Date() } }))
+    );
   }
 
   /**
@@ -85,7 +109,11 @@ export class AccountLifecycleService {
     const passwordHash = await hashPassword(password);
     const result = await User.updateOne(
       { resetHash: hash, resetExpiresAt: { $gt: new Date() } },
-      { $set: { passwordHash }, $inc: { credentialVersion: 1 }, $unset: { resetHash: 1, resetExpiresAt: 1 } },
+      {
+        $set: { passwordHash },
+        $inc: { credentialVersion: 1 },
+        $unset: { resetHash: 1, resetExpiresAt: 1 },
+      },
     ).exec();
 
     return result.modifiedCount === 1;

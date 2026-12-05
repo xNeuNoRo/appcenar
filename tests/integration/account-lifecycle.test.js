@@ -19,7 +19,15 @@ const environment = loadEnvironment();
 const config = {
   ...environment,
   baseUrl: 'http://127.0.0.1:3001',
-  mail: { host: '127.0.0.1', port: 1025, secure: false, requireTLS: false, user: undefined, password: undefined, from: 'appcenar@example.test' },
+  mail: {
+    host: '127.0.0.1',
+    port: 1025,
+    secure: false,
+    requireTLS: false,
+    user: undefined,
+    password: undefined,
+    from: 'appcenar@example.test',
+  },
 };
 const suffix = randomUUID().slice(0, 12);
 const password = 'Lifecycle-2026!';
@@ -45,12 +53,23 @@ function csrf(html) {
 /** @param {ReturnType<typeof request.agent>} agent @param {string} path @param {Record<string, string>} data @param {string} [formPath] */
 async function submit(agent, path, data, formPath = path) {
   const form = await agent.get(formPath).expect(200);
-  return await agent.post(path).type('form').send({ ...data, _csrf: csrf(form.text) });
+  return await agent
+    .post(path)
+    .type('form')
+    .send({ ...data, _csrf: csrf(form.text) });
 }
 
 /** @param {string} label @param {boolean} active @param {boolean} [activationPending] */
 async function createUser(label, active, activationPending = false) {
-  return await User.create({ name: label, username: label + '-' + suffix, email: email(label), role: 'Client', active, activationPending, passwordHash });
+  return await User.create({
+    name: label,
+    username: label + '-' + suffix,
+    email: email(label),
+    role: 'Client',
+    active,
+    activationPending,
+    passwordHash,
+  });
 }
 
 beforeAll(async () => {
@@ -58,12 +77,18 @@ beforeAll(async () => {
   const connection = await connectDatabase(config);
   await Promise.all([User.init(), CommerceType.init()]);
   passwordHash = await hashPassword(password);
-  app = createApp({ config, logger: createLogger(config), sessionStore: createSessionStore(connection), isReady: async () => true });
+  app = createApp({
+    config,
+    logger: createLogger(config),
+    sessionStore: createSessionStore(connection),
+    isReady: async () => true,
+  });
 }, 20_000);
 
 afterAll(async () => {
   try {
-    if (User.db.readyState === 1) await User.deleteMany({ email: { $regex: suffix + '@example\\.test$' } });
+    if (User.db.readyState === 1)
+      await User.deleteMany({ email: { $regex: suffix + '@example\\.test$' } });
   } finally {
     await disconnectDatabase();
   }
@@ -73,9 +98,21 @@ test('registro envía correo SMTP real y el enlace se consume una vez', async ()
   const address = email('registration');
   const agent = request.agent(app);
   const form = await agent.get('/register').expect(200);
-  const png = await sharp({ create: { width: 20, height: 20, channels: 3, background: '#20543d' } }).png().toBuffer();
+  const png = await sharp({ create: { width: 20, height: 20, channels: 3, background: '#20543d' } })
+    .png()
+    .toBuffer();
   const post = agent.post('/register').field('_csrf', csrf(form.text));
-  for (const [key, value] of Object.entries({ name: 'Ana', lastName: 'QA', phone: '8095550123', email: address, username: 'registration-' + suffix, role: 'Client', password, confirmPassword: password })) post.field(key, value);
+  for (const [key, value] of Object.entries({
+    name: 'Ana',
+    lastName: 'QA',
+    phone: '8095550123',
+    email: address,
+    username: 'registration-' + suffix,
+    role: 'Client',
+    password,
+    confirmPassword: password,
+  }))
+    post.field(key, value);
   await post.attach('image', png, 'photo.png').expect(303);
   const link = await latestAccountLink(address, 'activate');
   assert.equal(link.origin, config.baseUrl);
@@ -87,10 +124,18 @@ test('registro envía correo SMTP real y el enlace se consume una vez', async ()
   const path = link.pathname + link.search;
   const preview = await agent.get(path).expect(200);
   assert.equal((await User.findOne({ email: address }))?.active, false);
-  await agent.post('/activate').type('form').send({ token, _csrf: csrf(preview.text) }).expect(200);
+  await agent
+    .post('/activate')
+    .type('form')
+    .send({ token, _csrf: csrf(preview.text) })
+    .expect(200);
   assert.equal((await User.findOne({ email: address }))?.active, true);
   await agent.get(path).expect(400);
-  await agent.post('/activate').type('form').send({ token, _csrf: csrf(preview.text) }).expect(400);
+  await agent
+    .post('/activate')
+    .type('form')
+    .send({ token, _csrf: csrf(preview.text) })
+    .expect(400);
 }, 20_000);
 
 test('reenvío invalida el enlace anterior y no reactiva una cuenta suspendida', async () => {
@@ -126,20 +171,39 @@ test('recuperación revoca sesiones, valida confirmación y consume el token', a
   const link = await latestAccountLink(user.email, 'reset-password');
   const token = link.searchParams.get('token') ?? '';
   const path = link.pathname + link.search;
-  const invalid = await submit(guest, '/reset-password', { token, password: nextPassword, confirmPassword: 'different' }, path);
+  const invalid = await submit(
+    guest,
+    '/reset-password',
+    { token, password: nextPassword, confirmPassword: 'different' },
+    path,
+  );
   assert.equal(invalid.status, 422);
   assert.doesNotMatch(invalid.text, /New-Lifecycle-2026!/);
-  const success = await submit(guest, '/reset-password', { token, password: nextPassword, confirmPassword: nextPassword }, path);
+  const success = await submit(
+    guest,
+    '/reset-password',
+    { token, password: nextPassword, confirmPassword: nextPassword },
+    path,
+  );
   assert.equal(success.status, 200);
   assert.match(success.text, /Contraseña actualizada/);
   await authenticated.get('/client').expect(303).expect('Location', '/');
   await guest.get(path).expect(400);
-  assert.equal((await submit(guest, '/login', { identifier: user.username, password }, '/')).status, 401);
-  assert.equal((await submit(guest, '/login', { identifier: user.username, password: nextPassword }, '/')).status, 303);
-  const record = await User.findById(user._id).select('+resetHash +credentialVersion +passwordHash').exec();
+  assert.equal(
+    (await submit(guest, '/login', { identifier: user.username, password }, '/')).status,
+    401,
+  );
+  assert.equal(
+    (await submit(guest, '/login', { identifier: user.username, password: nextPassword }, '/'))
+      .status,
+    303,
+  );
+  const record = await User.findById(user._id)
+    .select('+resetHash +credentialVersion +passwordHash')
+    .exec();
   assert.equal(record?.resetHash, undefined);
   assert.equal(record?.credentialVersion, 1);
-  assert.ok(record && await verifyPassword(nextPassword, record.passwordHash));
+  assert.ok(record && (await verifyPassword(nextPassword, record.passwordHash)));
 }, 20_000);
 
 test('dos consumidores concurrentes solo pueden cambiar la contraseña una vez y no activan una cuenta', async () => {
@@ -169,5 +233,8 @@ test('solicitud desconocida no confirma existencia y un token caducado no se con
   const link = await latestAccountLink(user.email, 'reset-password');
   await User.updateOne({ _id: user._id }, { resetExpiresAt: new Date(0) });
   await guest.get(link.pathname + link.search).expect(400);
-  assert.equal(await AccountLifecycleService.resetPassword(link.searchParams.get('token'), nextPassword), false);
+  assert.equal(
+    await AccountLifecycleService.resetPassword(link.searchParams.get('token'), nextPassword),
+    false,
+  );
 }, 20_000);

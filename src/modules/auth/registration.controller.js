@@ -140,7 +140,10 @@ export class RegistrationController {
       throw error;
     }
 
-    await AccountLifecycleService.requestActivation(matchedData(req, { locations: ['body'] }).email, getAccountMailer(req));
+    await AccountLifecycleService.requestActivation(
+      matchedData(req, { locations: ['body'] }).email,
+      getAccountMailer(req),
+    );
     getSession(req).registrationComplete = true;
     res.redirect(303, '/register/complete');
   }
