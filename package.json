@@ -9,6 +9,12 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "test": "node --test"
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json",
+    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json",
+    "lint": "eslint .",
+    "typecheck": "tsc --project jsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
   }
 }

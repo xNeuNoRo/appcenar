@@ -1,0 +1,41 @@
+name: Bootstrap quality tooling
+
+on:
+  push:
+    branches: [chore/quality-tooling]
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Resolve exact development dependencies
+        run: npm install --save-dev --save-exact --no-audit --no-fund eslint@9 @eslint/js@9 globals@16 prettier@3 typescript@5.9 @types/node@24 vitest@4
+      - name: Format and verify
+        run: |
+          npm run format
+          npm run check
+      - name: Export generated files
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
+          const paths = execFileSync('git', ['diff', '--name-only'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
+          for (const path of paths) {
+            const content = readFileSync(path, 'utf8');
+            const encoded = Buffer.from(content).toString('base64');
+            console.log('@@FILE ' + path);
+            for (let i = 0; i < encoded.length; i += 3000) {
+              console.log('@@DATA ' + encoded.slice(i, i + 3000));
+            }
+            console.log('@@END');
+          }
+          NODE
