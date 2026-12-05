@@ -18,7 +18,7 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - name: Resolve exact development dependencies
-        run: npm install --save-dev --save-exact --no-audit --no-fund eslint@9 @eslint/js@9 globals@16 prettier@3 typescript@5.9 @types/node@24 vitest@4
+        run: npm install --save-dev --save-exact --no-audit --no-fund eslint@10 @eslint/js@10 globals@16 prettier@3 typescript@5.9 @types/node@24 vitest@4
       - name: Format and verify
         run: |
           npm run format

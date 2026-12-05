@@ -10,7 +10,8 @@
     "skipLibCheck": true,
     "types": [
       "node"
-    ]
+    ],
+    "maxNodeModuleJsDepth": 0
   },
   "include": [
     "src/**/*.js",
