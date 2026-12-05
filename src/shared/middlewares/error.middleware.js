@@ -28,7 +28,11 @@ export function errorHandler(logger) {
   };
 }
 
-/** @type {import('express').RequestHandler} */
+/**
+   * @param {import('express').Request} _req
+   * @param {import('express').Response} res
+   * @returns {void}
+   */
 export const notFound = (_req, res) => {
   res.status(404).render('shared/error', {
     title: 'Página no encontrada',

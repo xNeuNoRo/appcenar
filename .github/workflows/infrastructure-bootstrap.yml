@@ -23,7 +23,7 @@ jobs:
           package-manager-cache: false
       - name: Resolve exact dependencies
         run: |
-          npm install --save-exact --no-audit --no-fund express@5 hbs@4 mongoose@9 dotenv@17 zod@4 cross-env@10 express-session@1 connect-mongo@6 helmet@8 pino@10 bootstrap@5
+          npm install --save-exact --no-audit --no-fund express@5 hbs@4 mongoose@9 mongodb@7.9.1 dotenv@17 zod@4 cross-env@10 express-session@1 connect-mongo@6 helmet@8 pino@10 bootstrap@5
           npm install --save-dev --save-exact --no-audit --no-fund nodemon@3 supertest@7 @types/express@5 @types/express-session@1 @types/supertest@6
       - name: Format project
         run: npm run format
