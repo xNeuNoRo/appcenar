@@ -13,14 +13,16 @@
     "dev": "cross-env NODE_ENV=development nodemon src/server.js",
     "qa": "cross-env NODE_ENV=qa node src/server.js",
     "debug": "cross-env NODE_ENV=development nodemon --inspect=9229 src/server.js",
-    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json",
-    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json",
+    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json playwright.config.js",
+    "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\" eslint.config.js jsconfig.json package.json .prettierrc.json playwright.config.js",
     "lint": "eslint .",
     "typecheck": "tsc --project jsconfig.json",
     "test": "vitest run tests/unit",
     "test:watch": "vitest tests/unit",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
-    "test:integration": "cross-env NODE_ENV=qa vitest run tests/integration"
+    "test:integration": "cross-env NODE_ENV=qa vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

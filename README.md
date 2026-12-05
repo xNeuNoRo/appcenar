@@ -31,9 +31,11 @@ Abre http://localhost:3000. La pantalla inicial es provisional hasta implementar
 | npm run debug | Desarrollo con inspector en 9229; adjuntar desde VS Code |
 | npm run check | Formato, lint, comprobación JSDoc y tests unitarios/HTTP |
 | npm run test:integration | Transacciones y sesiones contra MongoDB QA real |
+| npm run test:e2e:install | Instalar Chromium de Playwright |
+| npm run test:e2e | Pruebas de navegador en escritorio y móvil |
 | npm start | Producción |
 
-Los tests de integración necesitan MongoDB levantado. El servidor y las pruebas QA utilizan una base separada de development.
+Los tests de integración y E2E necesitan MongoDB levantado. Para E2E, instala Chromium con npm run test:e2e:install; Playwright inicia un servidor QA propio en el puerto 3101. El servidor y las pruebas QA utilizan una base separada de development.
 
 ## Infraestructura
 
