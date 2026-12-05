@@ -29,6 +29,8 @@ Verde bosque para acciones, crema cálida para el fondo y naranja terracota para
 
 - Activación y recuperación reutilizan campos, tarjetas y el partial de nueva contraseña. Los enlaces inválidos muestran una salida accionable; la confirmación de activación evita que un GET consuma el token.
 
+- El espacio administrativo usa navegación lateral reutilizable, colapsable en móvil, indicador de ruta actual, tablas con desplazamiento contenido, estados textuales y confirmación de mutaciones. Los listados no muestran cifras inventadas de pedidos; el dashboard final se construirá cuando exista el dominio de pedidos y productos.
+
 ## Criterios de diseño
 
 Cliente: navegación superior, búsqueda, categorías y catálogo; futuro carrito lateral y resumen móvil de una unidad por producto. Comercio/admin: navegación operativa lateral en escritorio, navegación colapsable en móvil. Delivery: contenido compacto, acciones accesibles y prioridad de entrega. Las reglas de pedidos, visibilidad de dirección y permisos se implementan en sus tareas de negocio, no en CSS.

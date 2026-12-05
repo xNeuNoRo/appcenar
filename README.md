@@ -22,13 +22,14 @@ docker compose up -d --wait
 npm run dev
 ```
 
-Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios protegidos son /client, /commerce, /delivery y /admin. Sus funcionalidades se implementarán en los siguientes incrementos. Las referencias visuales están en /ui (solo development/QA). Consulta [el sistema visual](docs/design.md).
+Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios protegidos son /client, /commerce, /delivery y /admin. El espacio administrativo incluye los directorios de usuarios, mantenimiento de administradores y configuración del ITBIS. Los demás módulos se incorporarán en los siguientes incrementos. Las referencias visuales están en /ui (solo development/QA). Consulta [el sistema visual](docs/design.md).
 
 | Comando | Función |
 | --- | --- |
 | npm run dev | Desarrollo con nodemon |
 | npm run qa | Servidor QA (puerto 3001 según el ejemplo) |
 | npm run demo:types | Crear tipos de comercio de ejemplo sin sobrescribir datos |
+| npm run admin:bootstrap | Aprovisionar el administrador inicial con variables de entorno |
 | npm run demo:auth | Crear cuentas locales de demostración (sin sobrescribir usuarios) |
 | npm run debug | Desarrollo con inspector en 9229; adjuntar desde VS Code |
 | npm run check | Formato, lint, comprobación JSDoc y tests unitarios/HTTP |
@@ -77,11 +78,24 @@ Docker Compose inicia Mailpit (SMTP 1025, interfaz web en http://localhost:8025)
 
 Los tokens son aleatorios de 256 bits; MongoDB conserva solamente su hash SHA-256 y caducidad (24 horas para activación, 30 minutos para recuperación). Se sustituyen al reemitirlos y se consumen mediante una actualización atómica. Abrir el enlace no activa la cuenta ni cambia la contraseña. Los formularios POST requieren CSRF; las solicitudes de enlace responden de forma genérica para no revelar existencia de cuentas. El envío SMTP síncrono puede introducir diferencias de latencia; el límite de solicitudes (10 por IP cada 15 minutos, en memoria) reduce abuso, pero no es un control distribuido ni por cuenta.
 
-Las cuentas pendientes se distinguen de las desactivadas administrativamente mediante activationPending. Una cuenta suspendida no puede reactivarse por correo. ADMIN-01 debe limpiar activationPending y los tokens de activación al cambiar el estado administrativamente, e incrementar credentialVersion cuando modifique contraseñas o revoque sesiones. Las cuentas inactivas creadas antes de este incremento no se reclasifican automáticamente; usa registros nuevos para probar el flujo. Las sesiones anteriores sin credentialVersion requerirán volver a iniciar sesión.
+Las cuentas pendientes se distinguen de las desactivadas administrativamente mediante activationPending. Una cuenta suspendida no puede reactivarse por correo. El mantenimiento administrativo limpia activationPending y los tokens de activación y recuperación al cambiar el estado; incrementa credentialVersion para revocar sesiones. La edición de un administrador también invalida sus sesiones y enlaces. Las cuentas inactivas creadas antes de este incremento no se reclasifican automáticamente; usa registros nuevos para probar el flujo. Las sesiones anteriores sin credentialVersion requerirán volver a iniciar sesión.
 
 Si el SMTP falla, la cuenta se conserva y puede solicitarse otro enlace; se registra un aviso sin destinatarios, tokens ni detalles sensibles. No hay cola durable ni reintento automático de correo. El healthcheck comprueba la base, no el proveedor SMTP.
 
 Para producción, configura APP_BASE_URL (origen HTTPS canónico), SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASSWORD y MAIL_FROM. Usa TLS implícito o STARTTLS obligatorio; nunca desactives la validación de certificados. Las pruebas de correo usan Mailpit local y no certifican la entrega externa. La conectividad SMTP, remitente y dominio verificado se validarán en PROD-01. No publiques el buzón Mailpit ni lo uses en producción.
+
+## Administración
+
+Para un entorno nuevo, establece las siguientes variables en el archivo local de entorno o en el entorno seguro del operador:
+
+- ADMIN_NAME, ADMIN_LAST_NAME, ADMIN_NATIONAL_ID (11 dígitos, admite guiones).
+- ADMIN_EMAIL, ADMIN_USERNAME y ADMIN_PASSWORD (8–128 caracteres).
+
+Ejecuta `npm run admin:bootstrap` con NODE_ENV correspondiente al entorno de destino. Requiere las variables normales de conexión y configuración. No se ejecuta automáticamente al iniciar el servidor. Ejecuta el comando una sola vez por operador antes de exponer el servicio; si ya existe cualquier administrador, no crea, modifica ni reactiva cuentas. No se diseñó como job concurrente entre réplicas. Retira las variables de aprovisionamiento tras crear la cuenta. No uses contraseñas de demo en producción.
+
+Desde /admin se puede consultar los cuatro directorios (páginas de 30 registros con cursor), crear y editar otros administradores, confirmar cambios de estado y consultar o modificar la configuración global. El administrador no puede editar ni inactivar su propia cuenta. La cédula se normaliza a once dígitos y es única; no se verifica contra un registro civil externo. El formulario de edición exige una contraseña nueva y confirmación, según el documento funcional.
+
+El ITBIS se inicializa en 18% como valor de aplicación configurable; se conserva en centésimas de punto porcentual (1800). Se acepta 0–100% con hasta dos decimales. Los pedidos deberán capturar el valor aplicable al momento de crearlos. No se muestran conteos de pedidos ficticios: estos se incorporarán con el módulo de pedidos y el dashboard de ADMIN-03. Los tipos de comercio se incorporarán en ADMIN-02.
 
 ## Infraestructura
 
