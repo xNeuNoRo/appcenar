@@ -40,6 +40,7 @@ jobs:
       - run: npm run check
       - run: docker compose up -d --wait --wait-timeout 120
       - run: npm run test:integration
+      - run: npm run demo:types && npm run demo:types
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: Stop MongoDB

@@ -1,6 +1,6 @@
 import { matchedData, validationResult } from 'express-validator';
 
-import { getCsrfToken } from './auth.session.js';
+import { getCsrfToken, getSession } from './auth.session.js';
 import { RegistrationError, RegistrationService } from './registration.service.js';
 import { InvalidImageError } from '../../infrastructure/storage/image.js';
 
@@ -46,6 +46,13 @@ export class RegistrationController {
 
   /** @param {import('express').Request} _req @param {import('express').Response} res */
   static complete(_req, res) {
+    const session = getSession(_req);
+    if (!session.registrationComplete) {
+      res.redirect(303, '/');
+      return;
+    }
+
+    delete session.registrationComplete;
     res.render('auth/registration-complete', { title: 'Registro recibido' });
   }
 
@@ -125,6 +132,7 @@ export class RegistrationController {
       throw error;
     }
 
+    getSession(req).registrationComplete = true;
     res.redirect(303, '/register/complete');
   }
 }
