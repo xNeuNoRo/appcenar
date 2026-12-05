@@ -1,4 +1,5 @@
 import express from 'express';
+import { createAccountMailer } from './infrastructure/mail/mailer.js';
 import helmet from 'helmet';
 import hbs from 'hbs';
 import { readFileSync } from 'node:fs';
@@ -27,9 +28,11 @@ const bootstrapAssets = fileURLToPath(new URL('../node_modules/bootstrap/dist/',
  * @param {import('pino').Logger} options.logger
  * @param {import('express-session').Store} options.sessionStore
  * @param {() => Promise<boolean>} options.isReady
+ * @param {import('./infrastructure/mail/mailer.js').AccountMailer} [options.accountMailer]
  */
-export function createApp({ config, logger, sessionStore, isReady }) {
+export function createApp({ config, logger, sessionStore, isReady, accountMailer }) {
   const app = express();
+  app.locals.accountMailer = accountMailer ?? createAccountMailer(config, logger);
 
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy ? 1 : false);
@@ -58,6 +61,7 @@ export function createApp({ config, logger, sessionStore, isReady }) {
       contentSecurityPolicy: {
         directives: { upgradeInsecureRequests: config.secureCookies ? [] : null },
       },
+      referrerPolicy: { policy: 'no-referrer' },
       strictTransportSecurity: config.secureCookies ? undefined : false,
     }),
   );

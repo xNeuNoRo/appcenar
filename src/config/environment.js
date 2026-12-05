@@ -9,6 +9,13 @@ const environmentSchema = z.object({
     .trim()
     .regex(/^mongodb(?:\+srv)?:\/\//),
   SESSION_SECRET: z.string().min(32),
+  APP_BASE_URL: z.url().optional(),
+  SMTP_HOST: z.string().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
+  SMTP_SECURE: z.enum(['true', 'false']).default('false'),
+  SMTP_USER: z.string().min(1).optional(),
+  SMTP_PASSWORD: z.string().min(1).optional(),
+  MAIL_FROM: z.email().optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   TRUST_PROXY: z
     .enum(['true', 'false'])
@@ -37,6 +44,19 @@ export function parseEnvironment(source) {
   }
 
   const env = result.data;
+  const production = env.NODE_ENV === 'production';
+  const baseUrl = new URL(env.APP_BASE_URL ?? 'http://localhost:' + env.PORT);
+
+  if (
+    !['http:', 'https:'].includes(baseUrl.protocol) ||
+    baseUrl.username || baseUrl.password || baseUrl.search || baseUrl.hash || baseUrl.pathname !== '/' ||
+    (production && (baseUrl.protocol !== 'https:' || !env.APP_BASE_URL || !env.SMTP_HOST || !env.SMTP_PORT || !env.SMTP_USER || !env.SMTP_PASSWORD || !env.MAIL_FROM))
+  ) {
+    throw new Error('Configuración inválida: APP_BASE_URL o SMTP');
+  }
+  if (Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD)) {
+    throw new Error('Configuración inválida: SMTP_USER, SMTP_PASSWORD');
+  }
 
   return Object.freeze({
     environment: env.NODE_ENV,
@@ -46,7 +66,17 @@ export function parseEnvironment(source) {
     sessionSecret: env.SESSION_SECRET,
     logLevel: env.LOG_LEVEL,
     trustProxy: env.TRUST_PROXY,
-    secureCookies: env.NODE_ENV === 'production',
+    secureCookies: production,
+    baseUrl: baseUrl.origin,
+    mail: {
+      host: env.SMTP_HOST ?? '127.0.0.1',
+      port: env.SMTP_PORT ?? 1025,
+      secure: env.SMTP_SECURE === 'true',
+      requireTLS: production && env.SMTP_SECURE !== 'true',
+      user: env.SMTP_USER,
+      password: env.SMTP_PASSWORD,
+      from: env.MAIL_FROM ?? 'appcenar@example.test',
+    },
   });
 }
 
