@@ -9,7 +9,7 @@ El alcance académico se conserva en [requirements.md](requirements.md). Cada in
 | CI-01 | CI reproducible y smoke tests de navegador | Integrado |
 | UI-01 | Referencias visuales, design tokens, layouts y componentes | Integrado |
 | AUTH-01 | Login, logout, sesiones y roles | Integrado |
-| AUTH-02 | Registro de cliente, delivery y comercio | Pendiente |
+| AUTH-02 | Registro de cliente, delivery y comercio | Integrado |
 | AUTH-03 | Activación por correo y recuperación | Pendiente |
 | ADMIN-01 | Administrador inicial, usuarios, estados e ITBIS | Pendiente |
 | ADMIN-02 | Tipos de comercio, iconos y eliminación en cascada | Pendiente |
