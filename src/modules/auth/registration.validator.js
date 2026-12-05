@@ -1,4 +1,5 @@
 import { body } from 'express-validator';
+import { newPasswordValidation } from './auth.validator.js';
 import { USER_ROLE } from '../users/user.constants.js';
 
 /**
@@ -31,21 +32,7 @@ function commonValidation() {
       .withMessage('Ingresa un correo válido.')
       .bail()
       .customSanitizer((value) => value.toLowerCase()),
-    body('password')
-      .isString()
-      .withMessage('Ingresa una contraseña.')
-      .bail()
-      .isLength({ min: 8, max: 128 })
-      .withMessage('Usa entre 8 y 128 caracteres.'),
-    body('confirmPassword')
-      .isString()
-      .withMessage('Confirma la contraseña.')
-      .bail()
-      .notEmpty()
-      .withMessage('Confirma la contraseña.')
-      .bail()
-      .custom((value, { req }) => value === req.body.password)
-      .withMessage('Las contraseñas no coinciden.'),
+    ...newPasswordValidation,
   ];
 }
 

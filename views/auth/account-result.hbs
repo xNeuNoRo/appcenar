@@ -1,0 +1,8 @@
+<section class="ac-card mx-auto ac-register-complete text-center" data-enter>
+  <h1 class="h2">{{title}}</h1>
+  <p class="ac-muted">{{message}}</p>
+  {{#if invalid}}
+    <div class="d-grid gap-2 mb-3"><a href="/resend-activation">Solicitar activación</a><a href="/forgot-password">Restablecer contraseña</a></div>
+  {{/if}}
+  <a href="/" class="btn ac-btn">Volver al inicio de sesión</a>
+</section>

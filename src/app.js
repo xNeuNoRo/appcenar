@@ -10,6 +10,7 @@ import { createSessionMiddleware } from './infrastructure/session/session.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import homeRoutes from './modules/home/home.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import accountLifecycleRoutes from './modules/auth/account-lifecycle.routes.js';
 import registrationRoutes from './modules/auth/registration.routes.js';
 import userRoutes from './modules/users/user.routes.js';
 import { loadCurrentUser } from './modules/auth/auth.middleware.js';
@@ -83,6 +84,7 @@ export function createApp({ config, logger, sessionStore, isReady, accountMailer
   app.use(createSessionMiddleware(config, sessionStore));
   app.use(loadCurrentUser);
   app.use('/', authRoutes);
+  app.use('/', accountLifecycleRoutes);
   app.use('/', registrationRoutes);
   app.use('/', userRoutes);
   app.use('/', homeRoutes);
