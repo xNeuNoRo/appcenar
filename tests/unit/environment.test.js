@@ -4,6 +4,12 @@ import { test } from 'vitest';
 import { parseEnvironment } from '../../src/config/environment.js';
 
 const valid = {
+  APP_BASE_URL: 'https://appcenar.example.test',
+  SMTP_HOST: 'smtp.example.test',
+  SMTP_PORT: '587',
+  SMTP_USER: 'test',
+  SMTP_PASSWORD: 'test-only',
+  MAIL_FROM: 'appcenar@example.test',
   MONGODB_URI: 'mongodb://127.0.0.1:27017/ignored',
   SESSION_SECRET: 'a'.repeat(32),
 };
@@ -48,4 +54,11 @@ test('rechaza entornos, puertos, URIs y secretos inválidos sin filtrar valores'
       return error instanceof Error && !error.message.includes('private');
     },
   );
+});
+
+test('producción rechaza correo sin configuración segura y URLs no confiables', () => {
+  assert.throws(() => parseEnvironment({ ...valid, NODE_ENV: 'production', SMTP_USER: undefined }), /Configuración inválida/);
+  assert.throws(() => parseEnvironment({ ...valid, NODE_ENV: 'production', APP_BASE_URL: 'http://example.test' }), /Configuración inválida/);
+  assert.throws(() => parseEnvironment({ ...valid, APP_BASE_URL: 'https://example.test/path' }), /Configuración inválida/);
+  assert.equal(parseEnvironment({ ...valid, NODE_ENV: 'production' }).mail.requireTLS, true);
 });

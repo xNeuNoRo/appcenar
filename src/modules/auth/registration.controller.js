@@ -1,3 +1,5 @@
+import { AccountLifecycleService } from './account-lifecycle.service.js';
+import { getAccountMailer } from '../../infrastructure/mail/mailer.js';
 import { matchedData, validationResult } from 'express-validator';
 
 import { getCsrfToken, getSession } from './auth.session.js';
@@ -138,6 +140,7 @@ export class RegistrationController {
       throw error;
     }
 
+    await AccountLifecycleService.requestActivation(matchedData(req, { locations: ['body'] }).email, getAccountMailer(req));
     getSession(req).registrationComplete = true;
     res.redirect(303, '/register/complete');
   }
