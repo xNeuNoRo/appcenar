@@ -5,8 +5,8 @@ test('abre el inicio con Bootstrap local y sin errores de navegador', async ({ p
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
-  const stylesheet = page.waitForResponse(
-    (response) => response.url().endsWith('/assets/bootstrap/css/bootstrap.min.css'),
+  const stylesheet = page.waitForResponse((response) =>
+    response.url().endsWith('/assets/bootstrap/css/bootstrap.min.css'),
   );
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);

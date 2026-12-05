@@ -9,6 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: isCI ? 2 : undefined,
   retries: isCI ? 1 : 0,
+  failOnFlakyTests: isCI,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,
