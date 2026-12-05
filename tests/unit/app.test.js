@@ -57,7 +57,9 @@ test('renderiza 404 y aplica cabeceras de seguridad', async () => {
 test('las referencias UI solo existen en development y QA', async () => {
   const app = makeApp(true);
   for (const role of ['client', 'commerce', 'delivery', 'admin']) {
-    const response = await request(app).get('/ui/' + role).expect(200);
+    const response = await request(app)
+      .get('/ui/' + role)
+      .expect(200);
     assert.match(response.text, /Vista de referencia/);
     assert.match(response.text, /<label for="preview-search">/);
     assert.match(response.text, /id="preview-search"/);

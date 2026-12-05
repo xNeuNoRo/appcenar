@@ -35,7 +35,10 @@ export function createApp({ config, logger, sessionStore, isReady }) {
   app.locals.uiPreviewEnabled = config.environment !== 'production';
 
   for (const name of ['brand', 'navigation', 'field', 'notice', 'empty']) {
-    hbs.registerPartial(name, readFileSync(new URL('../views/partials/' + name + '.hbs', import.meta.url), 'utf8'));
+    hbs.registerPartial(
+      name,
+      readFileSync(new URL('../views/partials/' + name + '.hbs', import.meta.url), 'utf8'),
+    );
   }
 
   app.use(
@@ -50,8 +53,14 @@ export function createApp({ config, logger, sessionStore, isReady }) {
 
   app.use('/health', healthRoutes(isReady));
   app.use('/assets/bootstrap', express.static(bootstrapAssets));
-  app.use('/assets/icons', express.static(fileURLToPath(new URL('../node_modules/lucide-static/icons/', import.meta.url))));
-  app.use('/assets/motion', express.static(fileURLToPath(new URL('../node_modules/motion/dist/', import.meta.url))));
+  app.use(
+    '/assets/icons',
+    express.static(fileURLToPath(new URL('../node_modules/lucide-static/icons/', import.meta.url))),
+  );
+  app.use(
+    '/assets/motion',
+    express.static(fileURLToPath(new URL('../node_modules/motion/dist/', import.meta.url))),
+  );
   app.use('/assets', express.static(publicAssets));
 
   app.use(express.urlencoded({ extended: false, limit: '32kb' }));

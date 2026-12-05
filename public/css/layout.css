@@ -58,7 +58,8 @@
   overflow: hidden;
 }
 
-.ac-hero h1, .ac-hero .ac-kicker {
+.ac-hero h1,
+.ac-hero .ac-kicker {
   color: #fff;
 }
 
