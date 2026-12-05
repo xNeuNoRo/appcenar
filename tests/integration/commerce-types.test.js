@@ -154,7 +154,7 @@ test('crea, lista y edita tipos conservando el icono cuando no se reemplaza', as
   const edited = await CommerceType.findById(type._id).select('+icon').exec();
   assert.ok(edited);
   assert.equal(edited.name, name('edited'));
-  assert.deepEqual(edited.icon, type.icon);
+  assert.equal(Buffer.compare(edited.icon, type.icon), 0);
   const replacement = await sharp({
     create: { width: 48, height: 48, channels: 3, background: '#9c432b' },
   })
@@ -163,7 +163,7 @@ test('crea, lista y edita tipos conservando el icono cuando no se reemplaza', as
   await save(path + '/edit', 'edited', replacement).expect(303);
   const updated = await CommerceType.findById(type._id).select('+icon').exec();
   assert.ok(updated);
-  assert.notDeepEqual(updated.icon, type.icon);
+  assert.notEqual(Buffer.compare(updated.icon, type.icon), 0);
 });
 
 test('cuenta comercios asociados y elimina en cascada sin afectar otros tipos', async () => {
@@ -182,11 +182,7 @@ test('cuenta comercios asociados y elimina en cascada sin afectar otros tipos', 
   assert.ok(await CommerceType.exists({ _id: type._id }));
   await admin.post(path).type('form').send({ confirm: 'true' }).expect(403);
   await admin.post(path).type('form').send({ _csrf: csrf }).expect(422);
-  await admin
-    .post(path)
-    .type('form')
-    .send({ _csrf: csrf, confirm: 'true' })
-    .expect(303);
+  await admin.post(path).type('form').send({ _csrf: csrf, confirm: 'true' }).expect(303);
   assert.equal(await CommerceType.exists({ _id: type._id }), null);
   assert.equal(await User.countDocuments({ commerceType: type._id }), 0);
   assert.ok(await User.exists({ _id: unrelated._id }));

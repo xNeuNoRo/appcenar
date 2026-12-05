@@ -12,7 +12,7 @@ El alcance académico se conserva en [requirements.md](requirements.md). Cada in
 | AUTH-02 | Registro de cliente, delivery y comercio | Integrado |
 | AUTH-03 | Activación por correo y recuperación | Integrado |
 | ADMIN-01 | Administrador inicial, usuarios, estados e ITBIS | Integrado |
-| ADMIN-02 | Tipos de comercio, iconos y eliminación en cascada | Pendiente |
+| ADMIN-02 | Tipos de comercio, iconos y eliminación en cascada | Integrado |
 | COM-01 | Perfil del comercio, categorías y productos | Pendiente |
 | CLIENT-01 | Marketplace, búsqueda y catálogo | Pendiente |
 | CLIENT-02 | Perfil, direcciones y favoritos | Pendiente |
