@@ -1,14 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
-import { loadEnvironment } from '../../src/config/environment.js';
-import { connectDatabase, disconnectDatabase } from '../../src/infrastructure/database/mongoose.js';
+import { disconnectDatabase } from '../../src/infrastructure/database/mongoose.js';
+import { connectQaDatabase } from './database.fixture.js';
 import { User } from '../../src/modules/users/user.model.js';
 import { CommerceType } from '../../src/modules/commerce-types/commerce-type.model.js';
 
 test('registro personal completo con foto y confirmación de cuenta inactiva', async ({ page }) => {
-  const config = loadEnvironment();
-  expect(config.environment).toBe('qa');
   const username = 'reg-e2e-' + randomUUID().slice(0, 12);
   const email = username + '@example.test';
   const password = 'Registration-2026!';
@@ -18,7 +16,7 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
     .png()
     .toBuffer();
 
-  await connectDatabase(config);
+  await connectQaDatabase();
   try {
     await page.goto('/');
     await page.getByRole('link', { name: 'Crear cuenta personal' }).click();
@@ -59,8 +57,6 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
 });
 
 test('registro comercial con tipo real, horario y logo', async ({ page }) => {
-  const config = loadEnvironment();
-  expect(config.environment).toBe('qa');
   const suffix = randomUUID().slice(0, 12);
   const email = 'commerce-e2e-' + suffix + '@example.test';
   const password = 'Registration-2026!';
@@ -71,9 +67,8 @@ test('registro comercial con tipo real, horario y logo', async ({ page }) => {
     .toBuffer();
   const typeName = 'Tipo E2E ' + suffix;
 
-  await connectDatabase(config);
+  await connectQaDatabase();
   try {
-    await CommerceType.init();
     const type = await CommerceType.create({
       name: typeName,
       description: 'Tipo de prueba',

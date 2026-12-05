@@ -1,21 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 
-import { loadEnvironment } from '../../src/config/environment.js';
-import { connectDatabase, disconnectDatabase } from '../../src/infrastructure/database/mongoose.js';
+import { disconnectDatabase } from '../../src/infrastructure/database/mongoose.js';
+import { connectQaDatabase } from './database.fixture.js';
 import { User } from '../../src/modules/users/user.model.js';
 import { USER_ROLE } from '../../src/modules/users/user.constants.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 
 test('login real, visibilidad de contraseña y cierre de sesión', async ({ page }) => {
-  const config = loadEnvironment();
-  expect(config.environment).toBe('qa');
   const username = 'e2e-' + randomUUID().slice(0, 12);
   const password = 'Testing-Password-2026';
 
-  await connectDatabase(config);
+  await connectQaDatabase();
   try {
-    await User.init();
     await User.create({
       username,
       email: username + '@example.test',
