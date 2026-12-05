@@ -29,7 +29,9 @@ test('las cuatro referencias son navegables, sin recursos fallidos ni desbordami
     const metrics = await page.locator('body').evaluate((body) => ({
       scroll: body.scrollWidth,
       width: body.clientWidth,
-      images: [...body.querySelectorAll('img')].every((img) => img.complete && img.naturalWidth > 0),
+      images: [...body.querySelectorAll('img')].every(
+        (img) => img.complete && img.naturalWidth > 0,
+      ),
     }));
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
     expect(metrics.images).toBe(true);

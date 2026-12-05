@@ -31,7 +31,8 @@
   gap: 0.5rem;
 }
 
-.ac-btn .ac-icon, .ac-brand-mark .ac-icon {
+.ac-btn .ac-icon,
+.ac-brand-mark .ac-icon {
   filter: invert(1);
 }
 
@@ -40,7 +41,9 @@
   text-decoration: none;
   display: block;
   height: 100%;
-  transition: border-color var(--ac-fast) var(--ac-ease), transform var(--ac-fast) var(--ac-ease);
+  transition:
+    border-color var(--ac-fast) var(--ac-ease),
+    transform var(--ac-fast) var(--ac-ease);
 }
 
 .ac-link-card:hover {
