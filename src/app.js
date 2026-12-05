@@ -1,11 +1,14 @@
 import express from 'express';
 import helmet from 'helmet';
+import hbs from 'hbs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { requestLogger } from './infrastructure/logger/logger.js';
 import { createSessionMiddleware } from './infrastructure/session/session.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import homeRoutes from './modules/home/home.routes.js';
+import uiRoutes from './modules/ui/ui.routes.js';
 import { errorHandler, notFound } from './shared/middlewares/error.middleware.js';
 
 const views = fileURLToPath(new URL('../views/', import.meta.url));
@@ -29,6 +32,11 @@ export function createApp({ config, logger, sessionStore, isReady }) {
   app.set('views', views);
   app.set('view engine', 'hbs');
   app.set('view options', { layout: 'layout' });
+  app.locals.uiPreviewEnabled = config.environment !== 'production';
+
+  for (const name of ['brand', 'navigation', 'field', 'notice', 'empty']) {
+    hbs.registerPartial(name, readFileSync(new URL('../views/partials/' + name + '.hbs', import.meta.url), 'utf8'));
+  }
 
   app.use(
     helmet({
@@ -42,11 +50,14 @@ export function createApp({ config, logger, sessionStore, isReady }) {
 
   app.use('/health', healthRoutes(isReady));
   app.use('/assets/bootstrap', express.static(bootstrapAssets));
+  app.use('/assets/icons', express.static(fileURLToPath(new URL('../node_modules/lucide-static/icons/', import.meta.url))));
+  app.use('/assets/motion', express.static(fileURLToPath(new URL('../node_modules/motion/dist/', import.meta.url))));
   app.use('/assets', express.static(publicAssets));
 
   app.use(express.urlencoded({ extended: false, limit: '32kb' }));
   app.use(createSessionMiddleware(config, sessionStore));
   app.use('/', homeRoutes);
+  if (app.locals.uiPreviewEnabled) app.use('/ui', uiRoutes);
 
   app.use(notFound);
   app.use(errorHandler(logger));
