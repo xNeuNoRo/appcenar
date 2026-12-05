@@ -1,0 +1,10 @@
+<aside class="ac-side">
+  <details data-responsive-nav open>
+    <summary>Administración · Navegación</summary>
+    {{> navigation}}
+    <form method="post" action="/logout" class="mt-3">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <button class="btn btn-outline-secondary w-100" type="submit">Cerrar sesión</button>
+    </form>
+  </details>
+</aside>

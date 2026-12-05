@@ -7,6 +7,7 @@ import {
 } from './infrastructure/database/mongoose.js';
 import { createLogger } from './infrastructure/logger/logger.js';
 import { createSessionStore } from './infrastructure/session/session.js';
+import { Settings } from './modules/settings/settings.model.js';
 import { User } from './modules/users/user.model.js';
 import { CommerceType } from './modules/commerce-types/commerce-type.model.js';
 
@@ -14,7 +15,7 @@ async function start() {
   const config = loadEnvironment();
   const logger = createLogger(config);
   const connection = await connectDatabase(config);
-  await Promise.all([User.init(), CommerceType.init()]);
+  await Promise.all([User.init(), CommerceType.init(), Settings.init()]);
 
   connection.on('error', () => logger.error('MongoDB connection error'));
 

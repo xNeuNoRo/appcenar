@@ -20,6 +20,5 @@ router.get(
   requireRole(USER_ROLE.DELIVERY),
   HomeController.index,
 );
-router.get('/admin', requireAuthentication, requireRole(USER_ROLE.ADMIN), HomeController.index);
 
 export default router;
