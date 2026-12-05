@@ -139,3 +139,16 @@ test('el login ofrece ambos registros y el registro personal es accesible', asyn
 test('la confirmación de registro no puede presentarse sin un registro previo', async () => {
   await request(makeApp(true)).get('/register/complete').expect(303).expect('Location', '/');
 });
+
+test('ofrece recuperación y reenvío, sin consumir tokens por GET inválido', async () => {
+  const app = makeApp(true);
+  const login = await request(app).get('/').expect(200);
+  assert.match(login.text, /href="\/forgot-password"/);
+  assert.match(login.text, /href="\/resend-activation"/);
+  await request(app).get('/forgot-password').expect(200);
+  await request(app).get('/resend-activation').expect(200);
+  await request(app).get('/activate?token=invalid').expect(400);
+  await request(app).get('/reset-password?token=invalid').expect(400);
+  await request(app).post('/reset-password').type('form').send({ token: 'invalid' }).expect(403);
+  await request(app).post('/activate').type('form').send({ token: 'invalid' }).expect(403);
+});

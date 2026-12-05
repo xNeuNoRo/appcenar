@@ -21,7 +21,7 @@ export function createAccountMailer(config, logger) {
     port: settings.port,
     secure: settings.secure,
     requireTLS: settings.requireTLS,
-    auth: settings.user ? { user: settings.user, pass: settings.password } : undefined,
+    auth: settings.user ? { user: settings.user, pass: settings.password ?? '' } : undefined,
     connectionTimeout: 5000,
     greetingTimeout: 5000,
     socketTimeout: 10000,
