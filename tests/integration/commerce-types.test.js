@@ -13,6 +13,7 @@ import { CommerceTypeService } from '../../src/modules/commerce-types/commerce-t
 import { RegistrationService } from '../../src/modules/auth/registration.service.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 import { User } from '../../src/modules/users/user.model.js';
+import { USER_ROLE } from '../../src/modules/users/user.constants.js';
 
 const config = loadEnvironment();
 const suffix = randomUUID().slice(0, 12);
@@ -96,7 +97,7 @@ beforeAll(async () => {
     .toBuffer();
   webp = await sharp(png).webp().toBuffer();
 
-  for (const role of ['Admin', 'Client']) {
+  for (const role of [USER_ROLE.ADMIN, USER_ROLE.CLIENT]) {
     const username = role.toLowerCase() + '-types-' + suffix;
     await User.create({
       name: name(role),
@@ -139,13 +140,20 @@ test('crea, lista y edita tipos conservando el icono cuando no se reemplaza', as
     .field('description', '')
     .attach('icon', png, 'icon.png')
     .expect(422);
-  await save(base + '/new', 'created').expect(303).expect('Location', base);
+  await save(base + '/new', 'created')
+    .expect(303)
+    .expect('Location', base);
 
-  const type = await CommerceType.findOne({ name: name('created') }).select('+icon').exec();
+  const type = await CommerceType.findOne({ name: name('created') })
+    .select('+icon')
+    .exec();
   assert.ok(type);
   assert.equal((await sharp(type.icon).metadata()).format, 'webp');
   const path = base + '/' + type._id;
-  await admin.get(path + '/icon').expect(200).expect('Content-Type', /image\/webp/);
+  await admin
+    .get(path + '/icon')
+    .expect(200)
+    .expect('Content-Type', /image\/webp/);
   const form = await admin.get(path + '/edit').expect(200);
   assert.ok(form.text.includes(name('created')));
   assert.ok(form.text.includes(path + '/icon'));
@@ -198,7 +206,11 @@ test('protege rutas, imágenes y mutaciones administrativas', async () => {
   await request(app).get(base).expect(303);
   await client.get(base).expect(403);
   await client.get(path + '/icon').expect(403);
-  await client.post(path + '/delete').type('form').send({ confirm: 'true' }).expect(403);
+  await client
+    .post(path + '/delete')
+    .type('form')
+    .send({ confirm: 'true' })
+    .expect(403);
   await admin
     .post(base + '/new')
     .field('name', name('no-csrf'))
