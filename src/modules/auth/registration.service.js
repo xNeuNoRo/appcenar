@@ -53,10 +53,7 @@ export class RegistrationService {
    * @param {Buffer} file
    */
   static async registerCommerce(input, file) {
-    if (
-      !/^[a-f0-9]{24}$/i.test(input.commerceType) ||
-      !(await CommerceType.exists({ _id: input.commerceType }))
-    ) {
+    if (!/^[a-f0-9]{24}$/i.test(input.commerceType)) {
       throw new RegistrationError('Selecciona un tipo de comercio existente.');
     }
 
@@ -90,13 +87,33 @@ export class RegistrationService {
     const passwordHash = await hashPassword(password);
 
     try {
-      const user = await User.create({
+      const data = {
         ...profile,
         image,
         passwordHash,
         active: false,
         activationPending: true,
-      });
+      };
+
+      if (profile.role === USER_ROLE.COMMERCE) {
+        // La actualización y el borrado del tipo compiten por el mismo documento.
+        // Una lectura de existencia por sí sola no evita referencias huérfanas.
+        return await mongoose.connection.transaction(async (session) => {
+          const result = await CommerceType.updateOne(
+            { _id: profile.commerceType },
+            { $inc: { registrationRevision: 1 } },
+            { session, timestamps: false },
+          ).exec();
+          if (result.matchedCount !== 1) {
+            throw new RegistrationError('Selecciona un tipo de comercio existente.');
+          }
+
+          const [user] = await User.create([data], { session });
+          return String(user._id);
+        });
+      }
+
+      const user = await User.create(data);
       return String(user._id);
     } catch (error) {
       if (error instanceof MongoServerError && error.code === 11000) {

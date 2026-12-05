@@ -1,0 +1,32 @@
+<section data-enter>
+  <p class="ac-kicker mb-2">Administración</p>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h1 class="h2 mb-0">{{title}}</h1>
+    <a class="btn ac-btn" href="/admin/commerce-types/new">Nuevo tipo de comercio</a>
+  </div>
+  {{#if rows}}
+    <div class="ac-card p-0 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 ac-admin-table">
+          <thead><tr><th scope="col">Nombre e icono</th><th scope="col">Descripción</th><th scope="col">Comercios</th><th scope="col">Acciones</th></tr></thead>
+          <tbody>
+            {{#each rows}}
+              <tr>
+                <td><img class="ac-directory-logo" src="/admin/commerce-types/{{id}}/icon" alt="" width="40" height="40" loading="lazy"> <strong>{{name}}</strong></td>
+                <td class="text-break">{{description}}</td>
+                <td>{{commerceCount}}</td>
+                <td><div class="d-flex flex-wrap gap-2">
+                  <a class="btn btn-sm btn-outline-secondary" href="/admin/commerce-types/{{id}}/edit">Editar</a>
+                  <a class="btn btn-sm btn-outline-danger" href="/admin/commerce-types/{{id}}/delete">Eliminar</a>
+                </div></td>
+              </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {{#if nextCursor}}<a class="btn btn-outline-secondary mt-3" href="/admin/commerce-types?cursor={{nextCursor}}">Siguiente página</a>{{/if}}
+  {{else}}
+    {{> empty heading="No hay tipos de comercio" message="Crea el primer tipo para habilitar el registro de comercios."}}
+  {{/if}}
+</section>
