@@ -76,11 +76,7 @@ export const personalRegistrationValidation = [
 export const commerceRegistrationValidation = [
   requiredText('name', 'El nombre del comercio', 160),
   ...commonValidation(),
-  body('commerceType')
-    .isString()
-    .bail()
-    .isMongoId()
-    .withMessage('Selecciona un tipo de comercio.'),
+  body('commerceType').isString().bail().isMongoId().withMessage('Selecciona un tipo de comercio.'),
   time('openingTime', 'La hora de apertura'),
   time('closingTime', 'La hora de cierre'),
 ];

@@ -13,14 +13,17 @@ import { InvalidImageError } from '../../infrastructure/storage/image.js';
  * @param {RegistrationKind} kind
  */
 function formValues(req, kind) {
-  const fields = kind === 'personal'
-    ? ['name', 'lastName', 'phone', 'email', 'username', 'role']
-    : ['name', 'phone', 'email', 'commerceType', 'openingTime', 'closingTime'];
+  const fields =
+    kind === 'personal'
+      ? ['name', 'lastName', 'phone', 'email', 'username', 'role']
+      : ['name', 'phone', 'email', 'commerceType', 'openingTime', 'closingTime'];
 
-  return Object.fromEntries(fields.map((field) => [
-    field,
-    typeof req.body?.[field] === 'string' ? req.body[field].slice(0, 254) : '',
-  ]));
+  return Object.fromEntries(
+    fields.map((field) => [
+      field,
+      typeof req.body?.[field] === 'string' ? req.body[field].slice(0, 254) : '',
+    ]),
+  );
 }
 
 export class RegistrationController {
@@ -90,7 +93,10 @@ export class RegistrationController {
    */
   static async register(req, res, kind) {
     const errors = Object.fromEntries(
-      Object.entries(validationResult(req).mapped()).map(([key, error]) => [key, String(error.msg)]),
+      Object.entries(validationResult(req).mapped()).map(([key, error]) => [
+        key,
+        String(error.msg),
+      ]),
     );
 
     if (!req.file) errors.image = 'Selecciona una imagen de perfil o logo.';

@@ -12,7 +12,11 @@ if (config.environment !== 'development') {
 
 const types = [
   { name: 'Restaurante', description: 'Comidas preparadas y restaurantes.', icon: 'utensils' },
-  { name: 'Supermercado', description: 'Alimentos y artículos del hogar.', icon: 'shopping-basket' },
+  {
+    name: 'Supermercado',
+    description: 'Alimentos y artículos del hogar.',
+    icon: 'shopping-basket',
+  },
   { name: 'Cafetería', description: 'Café, bebidas y meriendas.', icon: 'coffee' },
   { name: 'Farmacia', description: 'Productos de cuidado personal.', icon: 'pill' },
 ];
@@ -23,12 +27,22 @@ try {
 
   for (const type of types) {
     // SVG de confianza incluido en las dependencias, no contenido de usuario.
-    const source = await readFile(new URL('../node_modules/lucide-static/icons/' + type.icon + '.svg', import.meta.url));
+    const source = await readFile(
+      new URL('../node_modules/lucide-static/icons/' + type.icon + '.svg', import.meta.url),
+    );
     const icon = await sharp(source, { density: 144 }).webp().toBuffer();
     const now = new Date();
     const result = await CommerceType.updateOne(
       { name: type.name },
-      { $setOnInsert: { name: type.name, description: type.description, icon, createdAt: now, updatedAt: now } },
+      {
+        $setOnInsert: {
+          name: type.name,
+          description: type.description,
+          icon,
+          createdAt: now,
+          updatedAt: now,
+        },
+      },
       { upsert: true, setDefaultsOnInsert: true, timestamps: false },
     );
     console.log(type.name + (result.upsertedCount ? ': creado.' : ': ya existe; no se modifica.'));
