@@ -11,7 +11,7 @@ test('abre el inicio con Bootstrap local y sin errores de navegador', async ({ p
   const response = await page.goto('/');
   expect(response?.status()).toBe(200);
   expect((await stylesheet).status()).toBe(200);
-  await expect(page.getByRole('heading', { name: 'AppCenar', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inicia sesión', exact: true })).toBeVisible();
 
   const dimensions = await page.locator('body').evaluate((body) => ({
     contentWidth: body.scrollWidth,
@@ -28,7 +28,7 @@ test('muestra la página de error y permite regresar al inicio', async ({ page }
   await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible();
   await page.getByRole('link', { name: 'Volver al inicio' }).click();
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('heading', { name: 'AppCenar', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inicia sesión', exact: true })).toBeVisible();
 });
 
 test('el proceso HTTP y la base QA están disponibles', async ({ request }) => {

@@ -28,7 +28,7 @@ test('renderiza el home con el layout hbs y sirve Bootstrap local', async () => 
   const app = makeApp(true);
   const response = await request(app).get('/').expect(200);
   assert.match(response.text, /<html lang="es">/);
-  assert.match(response.text, /<h1[^>]*>AppCenar<\/h1>/);
+  assert.match(response.text, /<h1[^>]*>Inicia sesión<\/h1>/);
   await request(app).get('/assets/bootstrap/css/bootstrap.min.css').expect(200);
 });
 
@@ -82,4 +82,34 @@ test('sirve los recursos de diseño locales', async () => {
   ]) {
     await request(app).get(path).expect(200);
   }
+});
+
+test('rechaza un POST sin CSRF antes de consultar la base', async () => {
+  const response = await request(makeApp(true)).post('/login').type('form').send({
+    identifier: 'user',
+    password: 'password',
+  }).expect(403);
+  assert.match(response.text, /Formulario expirado/);
+});
+
+test('valida ambos campos de login sin acceder a MongoDB', async () => {
+  const agent = request.agent(makeApp(true));
+  const page = await agent.get('/').expect(200);
+  const match = /name="_csrf" value="([a-f0-9]{64})"/.exec(page.text);
+  assert.ok(match);
+  const response = await agent.post('/login').type('form').send({
+    _csrf: match[1],
+    identifier: ' ',
+    password: '',
+  }).expect(422);
+  assert.match(response.text, /Ingresa tu correo o nombre de usuario/);
+  assert.match(response.text, /Ingresa tu contraseña/);
+});
+
+test('los cuatro espacios requieren autenticación', async () => {
+  const app = makeApp(true);
+  for (const path of ['/client', '/commerce', '/delivery', '/admin']) {
+    await request(app).get(path).expect(303).expect('Location', '/');
+  }
+  await request(app).post('/logout').expect(303).expect('Location', '/');
 });

@@ -62,7 +62,7 @@ test('la navegación y el contenido funcionan sin JavaScript', async ({ browser,
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Navegación del espacio' })).toBeVisible();
     await page.getByRole('link', { name: 'Volver a las referencias' }).click();
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/ui');
   } finally {
     await context.close();
   }
