@@ -37,7 +37,7 @@ Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios
 | npm run test:e2e | Pruebas de navegador en escritorio y móvil |
 | npm start | Producción |
 
-Los tests de integración y E2E necesitan MongoDB levantado. Para E2E, instala Chromium con npm run test:e2e:install; Playwright inicia un servidor QA propio en el puerto 3101. El servidor y las pruebas QA utilizan una base separada de development.
+Los tests de integración y E2E necesitan MongoDB y Mailpit levantados con Docker Compose. Para E2E, instala Chromium con npm run test:e2e:install; Playwright inicia un servidor QA propio en el puerto 3101. El servidor y las pruebas QA utilizan una base separada de development.
 
 ## Autenticación
 
@@ -51,7 +51,7 @@ Usuarios: `client.demo`, `commerce.demo`, `delivery.demo` y `admin.demo`. Las cu
 
 La autenticación acepta correo o nombre de usuario. Los identificadores se normalizan a minúsculas; el nombre de usuario no contiene @ para que la búsqueda sea inequívoca. Mongoose mantiene índices únicos. La contraseña se deriva con Scrypt asíncrono (N=32768, r=8, p=3) y sal aleatoria.
 
-Las sesiones guardan el ID del usuario y un token CSRF; se regeneran al iniciar sesión y se destruyen al salir. El estado activo y el rol se consultan en cada petición autenticada. El límite de login es de 15 intentos por IP en 15 minutos, con almacenamiento en memoria del proceso: adecuado para una instancia, no distribuido entre réplicas. El registro público ya está disponible; la activación por correo y la recuperación se incorporarán en AUTH-03.
+Las sesiones guardan el ID del usuario, la versión de credenciales y un token CSRF; se regeneran al iniciar sesión y se destruyen al salir. El estado activo y el rol se consultan en cada petición autenticada. El límite de login es de 15 intentos por IP en 15 minutos, con almacenamiento en memoria del proceso: adecuado para una instancia, no distribuido entre réplicas. El registro público, la activación por correo y la recuperación están disponibles.
 
 ## Registro
 
@@ -63,13 +63,25 @@ npm run demo:types
 
 El comando no sobrescribe tipos existentes. En producción los tipos se gestionarán desde el mantenimiento del administrador. No hay un catálogo fijo de tipos en el formulario.
 
-Los registros públicos requieren los campos del documento funcional y la confirmación de contraseña (mínimo ocho caracteres). Las cuentas se crean inactivas. El registro de comercio genera un nombre de usuario interno único y permite iniciar sesión por correo, una vez activado. El flujo de activación por correo aún no está disponible; no se simula el envío de mensajes.
+Los registros públicos requieren los campos del documento funcional y la confirmación de contraseña (mínimo ocho caracteres). Las cuentas se crean inactivas. El registro de comercio genera un nombre de usuario interno único y permite iniciar sesión por correo, una vez activado. El registro envía un enlace de activación por Nodemailer.
 
 Multer recibe un archivo de hasta 2 MB; Sharp verifica su contenido, limita la entrada a 16 millones de píxeles y genera WebP de hasta 512 × 512 píxeles sin metadatos. No se aceptan SVG ni imágenes animadas de usuarios. El logo o foto se guarda junto con el perfil en MongoDB y se excluye por defecto de las consultas. La ruta /account/image requiere una sesión activa y solo devuelve la propia imagen. El acceso a imágenes de comercios por clientes se habilitará con las reglas de autorización del catálogo.
 
 La identidad y los datos comerciales comparten un documento User; CommerceType es una colección independiente. La creación del perfil y su imagen es atómica sin necesitar una segunda colección de archivos. Cuando se implemente el borrado en cascada de tipos de comercio, deberá coordinarse con el registro concurrente para mantener la integridad de la referencia. Los datos de demo anteriores no se modifican ni se completan automáticamente con los campos nuevos.
 
 El límite de registro es de 20 solicitudes por IP en 15 minutos, compartido por ambos formularios y almacenado en memoria del proceso.
+
+## Correo y recuperación
+
+Docker Compose inicia Mailpit (SMTP 1025, interfaz web en http://localhost:8025), solo en loopback. No reenvía correo real. Registra una cuenta, abre el mensaje capturado, pulsa el enlace y confirma la activación. Desde el login puedes solicitar un nuevo enlace o restablecer la contraseña. Usa el puerto correspondiente a APP_BASE_URL; si cambias el puerto, actualiza esta variable.
+
+Los tokens son aleatorios de 256 bits; MongoDB conserva solamente su hash SHA-256 y caducidad (24 horas para activación, 30 minutos para recuperación). Se sustituyen al reemitirlos y se consumen mediante una actualización atómica. Abrir el enlace no activa la cuenta ni cambia la contraseña. Los formularios POST requieren CSRF; las solicitudes de enlace responden de forma genérica para no revelar existencia de cuentas. El envío SMTP síncrono puede introducir diferencias de latencia; el límite de solicitudes (10 por IP cada 15 minutos, en memoria) reduce abuso, pero no es un control distribuido ni por cuenta.
+
+Las cuentas pendientes se distinguen de las desactivadas administrativamente mediante activationPending. Una cuenta suspendida no puede reactivarse por correo. ADMIN-01 debe limpiar activationPending y los tokens de activación al cambiar el estado administrativamente, e incrementar credentialVersion cuando modifique contraseñas o revoque sesiones. Las cuentas inactivas creadas antes de este incremento no se reclasifican automáticamente; usa registros nuevos para probar el flujo. Las sesiones anteriores sin credentialVersion requerirán volver a iniciar sesión.
+
+Si el SMTP falla, la cuenta se conserva y puede solicitarse otro enlace; se registra un aviso sin destinatarios, tokens ni detalles sensibles. No hay cola durable ni reintento automático de correo. El healthcheck comprueba la base, no el proveedor SMTP.
+
+Para producción, configura APP_BASE_URL (origen HTTPS canónico), SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASSWORD y MAIL_FROM. Usa TLS implícito o STARTTLS obligatorio; nunca desactives la validación de certificados. Las pruebas de correo usan Mailpit local y no certifican la entrega externa. La conectividad SMTP, remitente y dominio verificado se validarán en PROD-01. No publiques el buzón Mailpit ni lo uses en producción.
 
 ## Infraestructura
 

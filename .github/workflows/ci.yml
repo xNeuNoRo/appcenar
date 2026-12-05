@@ -49,7 +49,7 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: docker compose up -d --wait --wait-timeout 120
       - run: npm run test:integration
-      - name: Stop MongoDB
+      - name: Stop local services
         if: always()
         run: docker compose down -v
 
@@ -81,6 +81,6 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 7
-      - name: Stop MongoDB
+      - name: Stop local services
         if: always()
         run: docker compose down -v

@@ -10,7 +10,7 @@ El alcance académico se conserva en [requirements.md](requirements.md). Cada in
 | UI-01 | Referencias visuales, design tokens, layouts y componentes | Integrado |
 | AUTH-01 | Login, logout, sesiones y roles | Integrado |
 | AUTH-02 | Registro de cliente, delivery y comercio | Integrado |
-| AUTH-03 | Activación por correo y recuperación | Pendiente |
+| AUTH-03 | Activación por correo y recuperación | Integrado |
 | ADMIN-01 | Administrador inicial, usuarios, estados e ITBIS | Pendiente |
 | ADMIN-02 | Tipos de comercio, iconos y eliminación en cascada | Pendiente |
 | COM-01 | Perfil del comercio, categorías y productos | Pendiente |
