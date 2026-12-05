@@ -27,6 +27,8 @@ Verde bosque para acciones, crema cálida para el fondo y naranja terracota para
 
 - El registro personal/comercial comparte una vista y un partial de contraseñas. Los formularios conservan entradas no sensibles, muestran errores asociados a campos y usan controles nativos de archivo, rol, tipo y horario. Las imágenes deben seleccionarse nuevamente si el formulario falla; el servidor no conserva archivos de registros inválidos.
 
+- Activación y recuperación reutilizan campos, tarjetas y el partial de nueva contraseña. Los enlaces inválidos muestran una salida accionable; la confirmación de activación evita que un GET consuma el token.
+
 ## Criterios de diseño
 
 Cliente: navegación superior, búsqueda, categorías y catálogo; futuro carrito lateral y resumen móvil de una unidad por producto. Comercio/admin: navegación operativa lateral en escritorio, navegación colapsable en móvil. Delivery: contenido compacto, acciones accesibles y prioridad de entrega. Las reglas de pedidos, visibilidad de dirección y permisos se implementan en sus tareas de negocio, no en CSS.
