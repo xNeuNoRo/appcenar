@@ -1,0 +1,55 @@
+import express from 'express';
+import helmet from 'helmet';
+import { fileURLToPath } from 'node:url';
+
+import { requestLogger } from './infrastructure/logger/logger.js';
+import { createSessionMiddleware } from './infrastructure/session/session.js';
+import { healthRoutes } from './modules/health/health.routes.js';
+import homeRoutes from './modules/home/home.routes.js';
+import { errorHandler, notFound } from './shared/middlewares/error.middleware.js';
+
+const views = fileURLToPath(new URL('../views/', import.meta.url));
+const publicAssets = fileURLToPath(new URL('../public/', import.meta.url));
+const bootstrapAssets = fileURLToPath(new URL('../node_modules/bootstrap/dist/', import.meta.url));
+
+/**
+ * Construye la aplicación HTTP sin abrir puertos ni conexiones.
+ *
+ * @param {object} options
+ * @param {import('./config/environment.js').AppConfig} options.config
+ * @param {import('pino').Logger} options.logger
+ * @param {import('express-session').Store} options.sessionStore
+ * @param {() => Promise<boolean>} options.isReady
+ */
+export function createApp({ config, logger, sessionStore, isReady }) {
+  const app = express();
+
+  app.disable('x-powered-by');
+  app.set('trust proxy', config.trustProxy ? 1 : false);
+  app.set('views', views);
+  app.set('view engine', 'hbs');
+  app.set('view options', { layout: 'layout' });
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: { upgradeInsecureRequests: config.secureCookies ? [] : null },
+      },
+      strictTransportSecurity: config.secureCookies ? undefined : false,
+    }),
+  );
+  app.use(requestLogger(logger));
+
+  app.use('/health', healthRoutes(isReady));
+  app.use('/assets/bootstrap', express.static(bootstrapAssets));
+  app.use('/assets', express.static(publicAssets));
+
+  app.use(express.urlencoded({ extended: false, limit: '32kb' }));
+  app.use(createSessionMiddleware(config, sessionStore));
+  app.use('/', homeRoutes);
+
+  app.use(notFound);
+  app.use(errorHandler(logger));
+
+  return app;
+}
