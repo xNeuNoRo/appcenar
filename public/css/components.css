@@ -117,3 +117,26 @@
   font-size: 0.85rem;
   font-weight: 650;
 }
+
+.ac-admin-table th {
+  white-space: nowrap;
+  color: var(--ac-muted);
+  background: var(--ac-bg);
+}
+
+.ac-admin-table td, .ac-admin-table th {
+  padding: 0.85rem;
+}
+
+.ac-directory-logo {
+  border-radius: 0.65rem;
+  object-fit: contain;
+  background: var(--ac-brand-soft);
+  margin-right: 0.5rem;
+}
+
+.ac-nav a[aria-current="page"] {
+  background: var(--ac-brand-soft);
+  color: var(--ac-brand);
+  font-weight: 700;
+}

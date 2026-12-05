@@ -1,0 +1,11 @@
+<section class="ac-card" data-enter>
+  <p class="ac-kicker">Administración</p>
+  <h1>Hola, {{currentUser.name}}.</h1>
+  <p class="ac-muted">Gestiona las cuentas y la configuración de AppCenar.</p>
+  <div class="ac-grid">
+    {{#each navigation}}
+      <a class="ac-card ac-link-card" href="{{href}}"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span><h3>{{label}}</h3></a>
+    {{/each}}
+  </div>
+  <p class="ac-muted small mt-4 mb-0">Los indicadores de pedidos y productos se incorporarán cuando estén disponibles sus módulos.</p>
+</section>

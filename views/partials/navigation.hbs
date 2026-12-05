@@ -1,5 +1,5 @@
 <nav class="ac-nav" aria-label="Navegación del espacio">
   {{#each navigation}}
-    <a href="{{href}}"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="20" height="20">{{label}}</a>
+    <a href="{{href}}" {{#if current}}aria-current="page"{{/if}}><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="20" height="20">{{label}}</a>
   {{/each}}
 </nav>

@@ -25,7 +25,14 @@
       </div>
     </header>
     <main id="main-content" class="ac-container ac-main" tabindex="-1">
-      {{{body}}}
+      {{#if adminWorkspace}}
+        <div class="ac-workspace">
+          {{> admin-navigation}}
+          <div class="ac-preview-content">{{{body}}}</div>
+        </div>
+      {{else}}
+        {{{body}}}
+      {{/if}}
     </main>
     <footer class="ac-footer">
       <div class="ac-container d-flex flex-wrap justify-content-between gap-2">
