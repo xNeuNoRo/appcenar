@@ -49,7 +49,8 @@ export class AdminService {
    * @param {AdministratorInput} input
    */
   static async create(input) {
-    const { password, ...profile } = input;
+    const { name, lastName, nationalId, username, email, password } = input;
+    const profile = { name, lastName, nationalId, username, email };
     try {
       return await User.create({ ...profile, passwordHash: await hashPassword(password), role: USER_ROLE.ADMIN, active: true, activationPending: false });
     } catch (error) {
@@ -67,7 +68,8 @@ export class AdminService {
    */
   static async edit(actorId, id, input) {
     if (!isUserId(id) || id.toLowerCase() === actorId.toLowerCase()) return false;
-    const { password, ...profile } = input;
+    const { name, lastName, nationalId, username, email, password } = input;
+    const profile = { name, lastName, nationalId, username, email };
     try {
       const result = await User.updateOne(
         { _id: id, role: USER_ROLE.ADMIN },

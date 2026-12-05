@@ -24,7 +24,8 @@
     "test:e2e": "cross-env NODE_ENV=qa playwright test",
     "test:e2e:install": "playwright install chromium",
     "demo:auth": "cross-env NODE_ENV=development node scripts/seed-auth.js",
-    "demo:types": "cross-env NODE_ENV=development node scripts/seed-commerce-types.js"
+    "demo:types": "cross-env NODE_ENV=development node scripts/seed-commerce-types.js",
+    "admin:bootstrap": "node scripts/bootstrap-admin.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

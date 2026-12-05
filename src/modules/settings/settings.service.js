@@ -12,9 +12,11 @@ export function parseItbis(value) {
 export class SettingsService {
   static async get() {
     // La configuración es un singleton identificado por una clave fija.
-    const settings = await Settings.findOneAndUpdate(
+    const existing = await Settings.findById('global').lean().exec();
+    const now = new Date();
+    const settings = existing ?? await Settings.findOneAndUpdate(
       { _id: 'global' },
-      { $setOnInsert: { itbisBasisPoints: 1800 } },
+      { $setOnInsert: { itbisBasisPoints: 1800, createdAt: now, updatedAt: now } },
       { upsert: true, returnDocument: 'after', timestamps: false },
     ).lean().exec();
     if (!settings) throw new Error('No se pudo leer la configuración.');
