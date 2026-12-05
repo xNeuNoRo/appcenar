@@ -16,12 +16,10 @@ function actor(res) {
 
 /** @param {import('express').Response} res @param {number} status @param {string} message */
 function errorPage(res, status, message) {
-  res
-    .status(status)
-    .render('shared/error', {
-      title: status === 404 ? 'Cuenta no encontrada' : 'Operación no permitida',
-      message,
-    });
+  res.status(status).render('shared/error', {
+    title: status === 404 ? 'Cuenta no encontrada' : 'Operación no permitida',
+    message,
+  });
 }
 
 /** @param {import('express').Request} req */
