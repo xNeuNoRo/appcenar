@@ -25,6 +25,8 @@ Verde bosque para acciones, crema cálida para el fondo y naranja terracota para
 - Los cuatro perfiles tienen una vista de referencia en /ui/client, /ui/commerce, /ui/delivery y /ui/admin, disponibles solo en development/qa. No son pantallas funcionales ni contienen información real. Se sustituyen por los módulos reales conforme avance el roadmap.
 - AUTH-01 sustituye el inicio provisional por el login; las referencias permanecen en /ui. El login reutiliza los campos y botones del sistema visual e incluye un control accesible de visibilidad de contraseña.
 
+- El registro personal/comercial comparte una vista y un partial de contraseñas. Los formularios conservan entradas no sensibles, muestran errores asociados a campos y usan controles nativos de archivo, rol, tipo y horario. Las imágenes deben seleccionarse nuevamente si el formulario falla; el servidor no conserva archivos de registros inválidos.
+
 ## Criterios de diseño
 
 Cliente: navegación superior, búsqueda, categorías y catálogo; futuro carrito lateral y resumen móvil de una unidad por producto. Comercio/admin: navegación operativa lateral en escritorio, navegación colapsable en móvil. Delivery: contenido compacto, acciones accesibles y prioridad de entrega. Las reglas de pedidos, visibilidad de dirección y permisos se implementan en sus tareas de negocio, no en CSS.
