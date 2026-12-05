@@ -1,10 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import sharp from 'sharp';
-import { InvalidImageError, MAX_UPLOAD_BYTES, normalizeImage } from '../../src/infrastructure/storage/image.js';
+import {
+  InvalidImageError,
+  MAX_UPLOAD_BYTES,
+  normalizeImage,
+} from '../../src/infrastructure/storage/image.js';
 
 test('normaliza una imagen real y limita dimensiones', async () => {
-  const source = await sharp({ create: { width: 1000, height: 750, channels: 3, background: '#20543d' } }).png().toBuffer();
+  const source = await sharp({
+    create: { width: 1000, height: 750, channels: 3, background: '#20543d' },
+  })
+    .png()
+    .toBuffer();
   const result = await normalizeImage(source);
   const metadata = await sharp(result).metadata();
   assert.equal(metadata.format, 'webp');

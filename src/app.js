@@ -38,7 +38,15 @@ export function createApp({ config, logger, sessionStore, isReady }) {
   app.set('view options', { layout: 'layout' });
   app.locals.uiPreviewEnabled = config.environment !== 'production';
 
-  for (const name of ['brand', 'navigation', 'workspace-navigation', 'field', 'notice', 'empty', 'registration-passwords']) {
+  for (const name of [
+    'brand',
+    'navigation',
+    'workspace-navigation',
+    'field',
+    'notice',
+    'empty',
+    'registration-passwords',
+  ]) {
     hbs.registerPartial(
       name,
       readFileSync(new URL('../views/partials/' + name + '.hbs', import.meta.url), 'utf8'),

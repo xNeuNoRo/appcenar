@@ -12,7 +12,11 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
   const username = 'reg-e2e-' + randomUUID().slice(0, 12);
   const email = username + '@example.test';
   const password = 'Registration-2026!';
-  const image = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#20543d' } }).png().toBuffer();
+  const image = await sharp({
+    create: { width: 40, height: 40, channels: 3, background: '#20543d' },
+  })
+    .png()
+    .toBuffer();
 
   await connectDatabase(config);
   try {
@@ -23,12 +27,16 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
     await page.getByLabel('Apellido').fill('Prueba');
     await page.getByLabel('Teléfono').fill('8095550123');
-    await page.getByLabel('Foto de perfil').setInputFiles({ name: 'profile.png', mimeType: 'image/png', buffer: image });
+    await page
+      .getByLabel('Foto de perfil')
+      .setInputFiles({ name: 'profile.png', mimeType: 'image/png', buffer: image });
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Nombre de usuario').fill(username);
     await page.locator('#password').fill(password);
     await page.getByLabel('Confirmar contraseña').fill(password);
-    const dimensions = await page.locator('body').evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
+    const dimensions = await page
+      .locator('body')
+      .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width + 1);
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page).toHaveURL('/register/complete');
@@ -56,13 +64,21 @@ test('registro comercial con tipo real, horario y logo', async ({ page }) => {
   const suffix = randomUUID().slice(0, 12);
   const email = 'commerce-e2e-' + suffix + '@example.test';
   const password = 'Registration-2026!';
-  const image = await sharp({ create: { width: 40, height: 40, channels: 3, background: '#20543d' } }).png().toBuffer();
+  const image = await sharp({
+    create: { width: 40, height: 40, channels: 3, background: '#20543d' },
+  })
+    .png()
+    .toBuffer();
   const typeName = 'Tipo E2E ' + suffix;
 
   await connectDatabase(config);
   try {
     await CommerceType.init();
-    const type = await CommerceType.create({ name: typeName, description: 'Tipo de prueba', icon: await sharp(image).webp().toBuffer() });
+    const type = await CommerceType.create({
+      name: typeName,
+      description: 'Tipo de prueba',
+      icon: await sharp(image).webp().toBuffer(),
+    });
     await page.goto('/');
     await page.getByRole('link', { name: 'Registrar mi comercio' }).click();
     await expect(page.getByRole('heading', { name: 'Registra tu comercio' })).toBeVisible();
@@ -71,11 +87,15 @@ test('registro comercial con tipo real, horario y logo', async ({ page }) => {
     await page.getByLabel('Hora de apertura').fill('08:00');
     await page.getByLabel('Hora de cierre').fill('22:00');
     await page.getByLabel('Teléfono').fill('8095550123');
-    await page.getByLabel('Logo del comercio').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: image });
+    await page
+      .getByLabel('Logo del comercio')
+      .setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: image });
     await page.getByLabel('Correo electrónico').fill(email);
     await page.locator('#password').fill(password);
     await page.getByLabel('Confirmar contraseña').fill(password);
-    const metrics = await page.locator('body').evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
+    const metrics = await page
+      .locator('body')
+      .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page).toHaveURL('/register/complete');

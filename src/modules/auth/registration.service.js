@@ -53,7 +53,10 @@ export class RegistrationService {
    * @param {Buffer} file
    */
   static async registerCommerce(input, file) {
-    if (!/^[a-f0-9]{24}$/i.test(input.commerceType) || !(await CommerceType.exists({ _id: input.commerceType }))) {
+    if (
+      !/^[a-f0-9]{24}$/i.test(input.commerceType) ||
+      !(await CommerceType.exists({ _id: input.commerceType }))
+    ) {
       throw new RegistrationError('Selecciona un tipo de comercio existente.');
     }
 
