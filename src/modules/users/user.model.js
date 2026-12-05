@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema(
       match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
       unique: true,
     },
+    nationalId: { type: String, match: /^\d{11}$/, unique: true, sparse: true },
     lastName: { type: String, trim: true, maxlength: 80 },
     phone: { type: String, trim: true, maxlength: 32 },
     image: { type: Buffer, select: false },
@@ -39,6 +40,8 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+userSchema.index({ role: 1, createdAt: -1, _id: -1 });
 
 // Los índices son dispersos: la mayoría de cuentas no tiene un token vigente.
 userSchema.index({ activationHash: 1 }, { unique: true, sparse: true });
