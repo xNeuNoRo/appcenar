@@ -14,17 +14,25 @@ export class SettingsService {
     // La configuración es un singleton identificado por una clave fija.
     const existing = await Settings.findById('global').lean().exec();
     const now = new Date();
-    const settings = existing ?? await Settings.findOneAndUpdate(
-      { _id: 'global' },
-      { $setOnInsert: { itbisBasisPoints: 1800, createdAt: now, updatedAt: now } },
-      { upsert: true, returnDocument: 'after', timestamps: false },
-    ).lean().exec();
+    const settings =
+      existing ??
+      (await Settings.findOneAndUpdate(
+        { _id: 'global' },
+        { $setOnInsert: { itbisBasisPoints: 1800, createdAt: now, updatedAt: now } },
+        { upsert: true, returnDocument: 'after', timestamps: false },
+      )
+        .lean()
+        .exec());
     if (!settings) throw new Error('No se pudo leer la configuración.');
     return { itbisBasisPoints: settings.itbisBasisPoints, itbis: settings.itbisBasisPoints / 100 };
   }
 
   /** @param {string} value */
   static async update(value) {
-    await Settings.updateOne({ _id: 'global' }, { $set: { itbisBasisPoints: parseItbis(value) } }, { upsert: true, runValidators: true }).exec();
+    await Settings.updateOne(
+      { _id: 'global' },
+      { $set: { itbisBasisPoints: parseItbis(value) } },
+      { upsert: true, runValidators: true },
+    ).exec();
   }
 }

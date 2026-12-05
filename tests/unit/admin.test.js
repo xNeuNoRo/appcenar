@@ -14,17 +14,34 @@ test('solo reconoce los cuatro directorios autorizados', () => {
 });
 
 test('convierte ITBIS a enteros sin redondeo de punto flotante', () => {
-  for (const [value, expected] of [['0', 0], ['18', 1800], ['18.09', 1809], ['0.29', 29], ['100.00', 10000]]) {
+  for (const [value, expected] of [
+    ['0', 0],
+    ['18', 1800],
+    ['18.09', 1809],
+    ['0.29', 29],
+    ['100.00', 10000],
+  ]) {
     assert.equal(parseItbis(String(value)), expected);
   }
-  for (const value of ['', '-1', '100.01', '18.001', '1e1', 'NaN']) assert.throws(() => parseItbis(value), RangeError);
+  for (const value of ['', '-1', '100.01', '18.001', '1e1', 'NaN'])
+    assert.throws(() => parseItbis(value), RangeError);
 });
 
 test('valida las credenciales del aprovisionamiento sin revelar secretos', () => {
-  const env = { ADMIN_NAME: 'Ana', ADMIN_LAST_NAME: 'QA', ADMIN_NATIONAL_ID: '001-0000000-1', ADMIN_EMAIL: 'ADMIN@example.test', ADMIN_USERNAME: 'Admin.QA', ADMIN_PASSWORD: 'Testing-2026!' };
+  const env = {
+    ADMIN_NAME: 'Ana',
+    ADMIN_LAST_NAME: 'QA',
+    ADMIN_NATIONAL_ID: '001-0000000-1',
+    ADMIN_EMAIL: 'ADMIN@example.test',
+    ADMIN_USERNAME: 'Admin.QA',
+    ADMIN_PASSWORD: 'Testing-2026!',
+  };
   const result = parseBootstrapAdmin(env);
   assert.equal(result.nationalId, '00100000001');
   assert.equal(result.username, 'admin.qa');
   assert.equal(result.email, 'admin@example.test');
-  assert.throws(() => parseBootstrapAdmin({ ...env, ADMIN_PASSWORD: 'secret' }), (error) => error instanceof Error && !error.message.includes('secret'));
+  assert.throws(
+    () => parseBootstrapAdmin({ ...env, ADMIN_PASSWORD: 'secret' }),
+    (error) => error instanceof Error && !error.message.includes('secret'),
+  );
 });

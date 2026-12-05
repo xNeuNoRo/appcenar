@@ -16,17 +16,32 @@ function actor(res) {
 
 /** @param {import('express').Response} res @param {number} status @param {string} message */
 function errorPage(res, status, message) {
-  res.status(status).render('shared/error', { title: status === 404 ? 'Cuenta no encontrada' : 'Operación no permitida', message });
+  res
+    .status(status)
+    .render('shared/error', {
+      title: status === 404 ? 'Cuenta no encontrada' : 'Operación no permitida',
+      message,
+    });
 }
 
 /** @param {import('express').Request} req */
 function values(req) {
-  return Object.fromEntries(['name', 'lastName', 'nationalId', 'username', 'email'].map((key) => [key, typeof req.body?.[key] === 'string' ? req.body[key].slice(0, 254) : '']));
+  return Object.fromEntries(
+    ['name', 'lastName', 'nationalId', 'username', 'email'].map((key) => [
+      key,
+      typeof req.body?.[key] === 'string' ? req.body[key].slice(0, 254) : '',
+    ]),
+  );
 }
 
 /** @param {import('express').Request} req @param {import('express').Response} res @param {Record<string, unknown>} data @param {number} [status] */
 function renderForm(req, res, data, status = 200) {
-  res.status(status).render('admin/administrator-form', adminView(req, data.editing ? 'Editar administrador' : 'Nuevo administrador', data));
+  res
+    .status(status)
+    .render(
+      'admin/administrator-form',
+      adminView(req, data.editing ? 'Editar administrador' : 'Nuevo administrador', data),
+    );
 }
 
 export class AdminController {
@@ -41,7 +56,10 @@ export class AdminController {
     const directory = getDirectory(key);
     if (!directory) return errorPage(res, 404, 'Listado no disponible.');
 
-    const result = await AdminService.list(directory.role, typeof req.query.cursor === 'string' ? req.query.cursor : undefined);
+    const result = await AdminService.list(
+      directory.role,
+      typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
+    );
     const administrators = directory.role === USER_ROLE.ADMIN;
     const commerce = directory.role === USER_ROLE.COMMERCE;
     const rows = result.rows.map((user) => ({
@@ -51,7 +69,16 @@ export class AdminController {
       stateLabel: user.active ? 'Activo' : 'Inactivo',
       actionLabel: user.active ? 'Inactivar' : 'Activar',
     }));
-    res.render('admin/directory', adminView(req, directory.label, { rows, key, administrators, commerce, nextCursor: result.nextCursor }));
+    res.render(
+      'admin/directory',
+      adminView(req, directory.label, {
+        rows,
+        key,
+        administrators,
+        commerce,
+        nextCursor: result.nextCursor,
+      }),
+    );
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -62,7 +89,8 @@ export class AdminController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async editForm(req, res) {
     const id = String(req.params.id);
-    if (id.toLowerCase() === actor(res)) return errorPage(res, 403, 'No puedes editar tu propia cuenta.');
+    if (id.toLowerCase() === actor(res))
+      return errorPage(res, 403, 'No puedes editar tu propia cuenta.');
     const user = await AdminService.find(USER_ROLE.ADMIN, id);
     if (!user) return errorPage(res, 404, 'El administrador no existe.');
     renderForm(req, res, { editing: true, id, values: user });
@@ -72,20 +100,40 @@ export class AdminController {
   static async saveAdministrator(req, res) {
     const editing = req.params.id !== undefined;
     const id = String(req.params.id ?? '');
-    if (editing && id.toLowerCase() === actor(res)) return errorPage(res, 403, 'No puedes editar tu propia cuenta.');
-    if (editing && !(await AdminService.find(USER_ROLE.ADMIN, id))) return errorPage(res, 404, 'El administrador no existe.');
+    if (editing && id.toLowerCase() === actor(res))
+      return errorPage(res, 403, 'No puedes editar tu propia cuenta.');
+    if (editing && !(await AdminService.find(USER_ROLE.ADMIN, id)))
+      return errorPage(res, 404, 'El administrador no existe.');
 
     const errors = validationResult(req);
     const data = { editing, id, values: values(req) };
     if (!errors.isEmpty()) {
-      renderForm(req, res, { ...data, errors: Object.fromEntries(Object.entries(errors.mapped()).map(([key, error]) => [key, String(error.msg)])) }, 422);
+      renderForm(
+        req,
+        res,
+        {
+          ...data,
+          errors: Object.fromEntries(
+            Object.entries(errors.mapped()).map(([key, error]) => [key, String(error.msg)]),
+          ),
+        },
+        422,
+      );
       return;
     }
     const input = matchedData(req, { locations: ['body'] });
-    const profile = { name: input.name, lastName: input.lastName, nationalId: input.nationalId, username: input.username, email: input.email, password: input.password };
+    const profile = {
+      name: input.name,
+      lastName: input.lastName,
+      nationalId: input.nationalId,
+      username: input.username,
+      email: input.email,
+      password: input.password,
+    };
     try {
       if (editing) {
-        if (!(await AdminService.edit(actor(res), id, profile))) return errorPage(res, 404, 'El administrador no existe.');
+        if (!(await AdminService.edit(actor(res), id, profile)))
+          return errorPage(res, 404, 'El administrador no existe.');
       } else await AdminService.create(profile);
     } catch (error) {
       if (error instanceof AdminConflict) {
@@ -102,12 +150,20 @@ export class AdminController {
     const directory = getDirectory(req.params.directory);
     const id = String(req.params.id);
     if (!directory) return errorPage(res, 404, 'Listado no disponible.');
-    if (id.toLowerCase() === actor(res)) return errorPage(res, 403, 'No puedes cambiar tu propio estado.');
+    if (id.toLowerCase() === actor(res))
+      return errorPage(res, 403, 'No puedes cambiar tu propio estado.');
     const user = await AdminService.find(directory.role, id);
     if (!user) return errorPage(res, 404, 'La cuenta no existe.');
-    res.render('admin/confirm-state', adminView(req, user.active ? 'Inactivar cuenta' : 'Activar cuenta', {
-      id, key: req.params.directory, name: user.name, desired: String(!user.active), actionLabel: user.active ? 'Inactivar' : 'Activar',
-    }));
+    res.render(
+      'admin/confirm-state',
+      adminView(req, user.active ? 'Inactivar cuenta' : 'Activar cuenta', {
+        id,
+        key: req.params.directory,
+        name: user.name,
+        desired: String(!user.active),
+        actionLabel: user.active ? 'Inactivar' : 'Activar',
+      }),
+    );
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -115,9 +171,11 @@ export class AdminController {
     const directory = getDirectory(req.params.directory);
     const id = String(req.params.id);
     if (!directory) return errorPage(res, 404, 'Listado no disponible.');
-    if (id.toLowerCase() === actor(res)) return errorPage(res, 403, 'No puedes cambiar tu propio estado.');
+    if (id.toLowerCase() === actor(res))
+      return errorPage(res, 403, 'No puedes cambiar tu propio estado.');
     if (!validationResult(req).isEmpty()) return errorPage(res, 422, 'Estado inválido.');
-    if (!(await AdminService.find(directory.role, id))) return errorPage(res, 404, 'La cuenta no existe.');
+    if (!(await AdminService.find(directory.role, id)))
+      return errorPage(res, 404, 'La cuenta no existe.');
     const { active } = matchedData(req, { locations: ['body'] });
     await AdminService.setActive(actor(res), directory.role, id, active === 'true');
     res.redirect(303, '/admin/' + req.params.directory);
@@ -126,10 +184,19 @@ export class AdminController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async logo(req, res) {
     const id = req.params.id;
-    if (!isUserId(id)) { res.sendStatus(404); return; }
+    if (!isUserId(id)) {
+      res.sendStatus(404);
+      return;
+    }
     const user = await User.findOne({ _id: id, role: USER_ROLE.COMMERCE }).select('+image').exec();
-    if (!user) { res.sendStatus(404); return; }
-    if (!user.image) { res.redirect(302, '/assets/icons/store.svg'); return; }
+    if (!user) {
+      res.sendStatus(404);
+      return;
+    }
+    if (!user.image) {
+      res.redirect(302, '/assets/icons/store.svg');
+      return;
+    }
     res.set('Cache-Control', 'private, no-store').type(IMAGE_CONTENT_TYPE).send(user.image);
   }
 }

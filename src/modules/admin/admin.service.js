@@ -29,9 +29,17 @@ export class AdminService {
    * @param {string | undefined} cursor
    */
   static async list(role, cursor) {
-    const anchor = isUserId(cursor) ? await User.findOne({ _id: cursor, role }).select('createdAt').lean().exec() : null;
+    const anchor = isUserId(cursor)
+      ? await User.findOne({ _id: cursor, role }).select('createdAt').lean().exec()
+      : null;
     const filter = anchor
-      ? { role, $or: [{ createdAt: { $lt: anchor.createdAt } }, { createdAt: anchor.createdAt, _id: { $lt: anchor._id } }] }
+      ? {
+          role,
+          $or: [
+            { createdAt: { $lt: anchor.createdAt } },
+            { createdAt: anchor.createdAt, _id: { $lt: anchor._id } },
+          ],
+        }
       : { role };
     const users = await User.find(filter).sort({ createdAt: -1, _id: -1 }).limit(31).lean().exec();
     const hasMore = users.length > 30;
@@ -52,9 +60,16 @@ export class AdminService {
     const { name, lastName, nationalId, username, email, password } = input;
     const profile = { name, lastName, nationalId, username, email };
     try {
-      return await User.create({ ...profile, passwordHash: await hashPassword(password), role: USER_ROLE.ADMIN, active: true, activationPending: false });
+      return await User.create({
+        ...profile,
+        passwordHash: await hashPassword(password),
+        role: USER_ROLE.ADMIN,
+        active: true,
+        activationPending: false,
+      });
     } catch (error) {
-      if (error instanceof MongoServerError && error.code === 11000) throw new AdminConflict('El usuario, correo o cédula ya está registrado.');
+      if (error instanceof MongoServerError && error.code === 11000)
+        throw new AdminConflict('El usuario, correo o cédula ya está registrado.');
       throw error;
     }
   }
@@ -73,12 +88,21 @@ export class AdminService {
     try {
       const result = await User.updateOne(
         { _id: id, role: USER_ROLE.ADMIN },
-        { $set: { ...profile, passwordHash: await hashPassword(password), activationPending: false }, $inc: { credentialVersion: 1 }, $unset: { activationHash: 1, activationExpiresAt: 1, resetHash: 1, resetExpiresAt: 1 } },
+        {
+          $set: {
+            ...profile,
+            passwordHash: await hashPassword(password),
+            activationPending: false,
+          },
+          $inc: { credentialVersion: 1 },
+          $unset: { activationHash: 1, activationExpiresAt: 1, resetHash: 1, resetExpiresAt: 1 },
+        },
         { runValidators: true },
       ).exec();
       return result.matchedCount === 1;
     } catch (error) {
-      if (error instanceof MongoServerError && error.code === 11000) throw new AdminConflict('El usuario, correo o cédula ya está registrado.');
+      if (error instanceof MongoServerError && error.code === 11000)
+        throw new AdminConflict('El usuario, correo o cédula ya está registrado.');
       throw error;
     }
   }
@@ -94,7 +118,11 @@ export class AdminService {
     if (!isUserId(id) || id.toLowerCase() === actorId.toLowerCase()) return false;
     const result = await User.updateOne(
       { _id: id, role, active: !active },
-      { $set: { active, activationPending: false }, $inc: { credentialVersion: 1 }, $unset: { activationHash: 1, activationExpiresAt: 1, resetHash: 1, resetExpiresAt: 1 } },
+      {
+        $set: { active, activationPending: false },
+        $inc: { credentialVersion: 1 },
+        $unset: { activationHash: 1, activationExpiresAt: 1, resetHash: 1, resetExpiresAt: 1 },
+      },
     ).exec();
     return result.modifiedCount === 1;
   }

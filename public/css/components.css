@@ -124,7 +124,8 @@
   background: var(--ac-bg);
 }
 
-.ac-admin-table td, .ac-admin-table th {
+.ac-admin-table td,
+.ac-admin-table th {
   padding: 0.85rem;
 }
 
@@ -135,7 +136,7 @@
   margin-right: 0.5rem;
 }
 
-.ac-nav a[aria-current="page"] {
+.ac-nav a[aria-current='page'] {
   background: var(--ac-brand-soft);
   color: var(--ac-brand);
   font-weight: 700;
