@@ -208,6 +208,29 @@ test('carrito único por cliente y comercio, con adición idempotente y retiro',
   assert.equal((await Cart.findOne({ clientId }))?.productIds.length, 1);
 });
 
+test('vaciar exige el carrito esperado y no elimina uno nuevo ni ajeno', async () => {
+  const previous = await Cart.findOne({ clientId }).exec();
+  assert.ok(previous);
+  const previousId = String(previous._id);
+  await post('/cart/clear', {}).expect(409);
+  await post('/cart/clear', { cartId: previousId }).expect(303);
+  await OrderService.add(clientId, otherShopId, foreignProductId);
+  const replacement = await Cart.findOne({ clientId }).exec();
+  assert.ok(replacement);
+  await post('/cart/clear', { cartId: previousId }).expect(409);
+  assert.ok(await Cart.exists({ _id: replacement._id, clientId }));
+  const other = await login('other');
+  const otherToken = csrf((await other.get('/client').expect(200)).text);
+  await other
+    .post('/client/commerces/' + shopId + '/cart/clear')
+    .type('form')
+    .send({ _csrf: otherToken, cartId: String(replacement._id) })
+    .expect(409);
+  assert.ok(await Cart.exists({ _id: replacement._id, clientId }));
+  await post('/cart/clear', { cartId: String(replacement._id) }).expect(303);
+  await OrderService.add(clientId, shopId, productId);
+});
+
 test('checkout exige dirección propia y protege contra CSRF y rol incorrecto', async () => {
   const quote = await OrderService.quote(clientId, shopId);
   const path = '/client/commerces/' + shopId + '/checkout';
@@ -232,7 +255,15 @@ test('checkout exige dirección propia y protege contra CSRF y rol incorrecto', 
 test('rechaza cotizaciones obsoletas y crea un solo pedido con importes y snapshots', async () => {
   const stale = await OrderService.quote(clientId, shopId);
   await Product.updateOne({ _id: productId }, { priceCents: 20000 });
-  await post('/checkout', { cartId: stale.cartId, quote: stale.quote, addressId }).expect(409);
+  const changed = await post('/checkout', {
+    cartId: stale.cartId,
+    quote: stale.quote,
+    addressId,
+  }).expect(409);
+  assert.match(changed.text, /Revisa tu pedido antes de confirmar/);
+  assert.match(changed.text, /200\.00/);
+  assert.match(changed.text, /Plato QA/);
+  assert.equal(await Order.countDocuments({ clientId }), 0);
   const quote = await OrderService.quote(clientId, shopId);
   const payload = {
     cartId: quote.cartId,
@@ -244,10 +275,15 @@ test('rechaza cotizaciones obsoletas y crea un solo pedido con importes y snapsh
   const results = await Promise.all([post('/checkout', payload), post('/checkout', payload)]);
   for (const response of results) {
     assert.equal(response.status, 303);
-    assert.equal(response.headers.location, '/client');
+    assert.equal(response.headers.location, '/client?placed=' + quote.cartId);
   }
   assert.equal(await Order.countDocuments({ clientId }), 1);
   assert.equal(await Cart.countDocuments({ clientId }), 0);
+  const confirmation = await client.get('/client?placed=' + quote.cartId).expect(200);
+  assert.match(confirmation.text, /¡Pedido registrado!/);
+  const other = await login('other');
+  const privateOrder = await other.get('/client?placed=' + quote.cartId).expect(200);
+  assert.doesNotMatch(privateOrder.text, /¡Pedido registrado!/);
   const order = await Order.findById(quote.cartId).select('+address +lines +commerceLogo').exec();
   assert.ok(order);
   assert.equal(order.status, ORDER_STATUS.PENDING);

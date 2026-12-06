@@ -47,7 +47,7 @@
         <div><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div>
         <div class="ac-checkout-total"><strong>Total</strong><strong class="ac-total">RD$ {{total}}</strong></div>
       </div>
-      <p class="small ac-muted" data-checkout-feedback role="status">Selecciona una dirección para confirmar tu pedido.</p>
+      <p class="small ac-muted" data-checkout-feedback role="status">{{#if selectedAddress}}Revisa el total antes de confirmar.{{else}}Selecciona una dirección para confirmar tu pedido.{{/if}}</p>
       <button class="btn ac-btn w-100" type="submit" data-place-order {{#unless addresses}}disabled{{/unless}}>Pedir <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></button>
       <p class="small ac-muted mt-3 mb-0">Al confirmar, el pedido se registrará como pendiente. No se realiza un cobro en línea.</p>
     </aside>

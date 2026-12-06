@@ -87,25 +87,38 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
     await page.getByLabel('Nombre de la dirección').fill('Casa QA');
     await page.getByLabel('Descripción').fill('Calle QA');
     await page.getByRole('button', { name: 'Crear dirección' }).click();
-    await expect(page).toHaveURL('/client/commerces/' + commerce.insertedId + '/checkout');
+    await expect(page).toHaveURL(/\/checkout\?p=Plato&addressId=[a-f0-9]{24}$/);
     const address = await addresses.findOne({ clientId: client.insertedId });
     expect(address).not.toBeNull();
-    await page.getByRole('radio', { name: /Casa QA/ }).check();
+    await expect(page.getByRole('radio', { name: /Casa QA/ })).toBeChecked();
+    await expect(page.getByRole('heading', { name: 'Productos del pedido' })).toBeVisible();
+    await expect(page.getByText('RD$ 100.00', { exact: true })).toHaveCount(2);
     await expect(page.getByRole('button', { name: 'Pedir' })).toBeEnabled();
     await captureScreen(page, 'cliente-checkout');
     const metrics = await page
       .locator('body')
       .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
+    await products.updateOne({ _id: product.insertedId }, { $set: { priceCents: 12500 } });
     await page.getByRole('button', { name: 'Pedir' }).click();
-    await expect(page).toHaveURL('/client');
+    await expect(page.getByRole('alert')).toContainText('Revisa tu pedido antes de confirmar');
+    await expect(page.getByRole('radio', { name: /Casa QA/ })).toBeChecked();
+    expect(await orders.countDocuments({ clientId: client.insertedId })).toBe(0);
+    await captureScreen(page, 'cliente-checkout-cotizacion-actualizada');
+    await page.getByRole('button', { name: 'Pedir' }).click();
+    await expect(page).toHaveURL(/\/client\?placed=[a-f0-9]{24}$/);
+    await expect(page.getByRole('heading', { name: '¡Pedido registrado!' })).toBeVisible();
+    await captureScreen(page, 'cliente-pedido-confirmado');
     const order = await orders.findOne({ clientId: client.insertedId });
     expect(order?.status).toBe('pending');
-    expect(order?.subtotalCents).toBe(10000);
+    expect(order?.subtotalCents).toBe(12500);
     expect(order?.totalCents).toBe(order?.subtotalCents + order?.itbisAmountCents);
     expect(order?.address.addressId).toEqual(address?._id);
     expect(order?.lines[0].productId).toEqual(product.insertedId);
     expect(await carts.countDocuments({ clientId: client.insertedId })).toBe(0);
+    await page.getByRole('link', { name: 'Ver pedido', exact: true }).click();
+    await expect(page).toHaveURL('/client/orders/' + order?._id);
+    await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
   } finally {
     try {
       await orders.deleteMany({ clientId: client.insertedId });

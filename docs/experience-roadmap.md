@@ -13,8 +13,8 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 | UX-02 | Shells y navegación | Cliente orientado a compra; comercio/admin orientados a operación; delivery mobile-first; rutas activas, teclado, retorno contextual. | CI aprobado; revisión visual realizada |
 | UX-03 | Autenticación y onboarding | Login, registro personal/comercial, activación, reenvío, recuperación, reset y resultados; W01–W07. | CI aprobado; revisión visual realizada |
 | UX-04 | Marketplace | Inicio, tipos, descubrimiento, comercios, búsqueda, conteos y estados vacíos; W08–W14. | CI aprobado; revisión visual realizada |
-| UX-05 | Catálogo y favoritos | Tarjetas, categorías, acciones, imágenes, favoritos y contexto del comercio; W13–W16, W27–W28. | Implementado; CI y revisión visual pendientes |
-| UX-06 | Carrito y checkout | Carrito de un comercio, resumen, dirección, cotización, impuestos, confirmación y conflictos; W17–W20. | Pendiente |
+| UX-05 | Catálogo y favoritos | Tarjetas, categorías, acciones, imágenes, favoritos y contexto del comercio; W13–W16, W27–W28. | CI aprobado; revisión visual pendiente |
+| UX-06 | Carrito y checkout | Carrito de un comercio, resumen, dirección, cotización, impuestos, confirmación y conflictos; W17–W20. | Implementado; CI y revisión visual pendientes |
 | UX-07 | Cuenta y seguimiento | Historial y detalle de pedidos, perfil, direcciones, favoritos y eliminación; W21–W28. | Pendiente |
 | UX-08 | Operación del comercio | Pedidos y filtros, priorización, detalle y asignación; W29–W30. | Pendiente |
 | UX-09 | Catálogo del comercio | Perfil, categorías, productos, imágenes, edición y confirmaciones; W31–W38. | Pendiente |
@@ -85,3 +85,6 @@ Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-we
 
 - UX-04: CI completo [47669147798](https://github.com/xNeuNoRo/appcenar/actions/runs/47669147798), 49 unitarias, 64 integración y 54 navegador. Artefacto browser-review descargado y revisado (inicio, búsqueda global y sin resultados en desktop/móvil); las imágenes de fixtures son bloques de color, no una muestra de contenido comercial definitivo. La revisión visual no sustituye la certificación transversal.
 - UX-05: catálogo adaptativo con búsqueda literal, conteos, anclas de categoría, favoritos desde catálogo y regreso contextual. Favoritos disponibles/no disponibles y estados vacíos. Contexto de navegación acotado a rutas internas, conservado en mutaciones de carrito. Nuevas comprobaciones de normalización, búsqueda, retorno, guardado y suspensión. Pendiente nuevo CI y revisión visual.
+
+- UX-05: [CI 47670638704](https://github.com/xNeuNoRo/appcenar/actions/runs/47670638704) aprobado (50 unitarias, 64 integración, 54 navegador). Artefacto de navegador descargado.
+- UX-06: carrito con resumen detallado, validación de identificador esperado al vaciar, revisión de productos y dirección en checkout, regreso contextual tras crear dirección, cotización actualizada ante conflictos y confirmación real en el inicio. Se conserva el cálculo en servidor, CSRF, la transacción y la idempotencia por ID del carrito. La confirmación en el inicio consulta exclusivamente pedidos propios. Se amplían pruebas de regresión, privacidad y compra. Pendiente nuevo CI y revisión visual.

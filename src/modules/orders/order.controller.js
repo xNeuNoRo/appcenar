@@ -46,6 +46,7 @@ async function checkout(req, res, message) {
       addressUrl:
         '/client/addresses/new?checkoutCommerceId=' + id + context.suffix.replace('?', '&'),
       checkoutError: message,
+      selectedAddress: addresses.some((address) => address.id === selected),
     },
     message ? 409 : 200,
   );
