@@ -161,14 +161,21 @@
 .ac-register-legend {
   font-size: 1.1rem;
   font-weight: 700;
-  padding-bottom: 0.6rem;
+  padding: var(--ac-space-3) 0;
   border-bottom: 1px solid var(--ac-border);
+  color: var(--ac-dark);
 }
 
 .ac-register-legend span {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ac-brand-soft);
   color: var(--ac-brand);
-  margin-right: 0.5rem;
-  font-size: 0.85rem;
+  margin-right: var(--ac-space-2);
+  font-size: var(--ac-text-sm);
 }
 
 .ac-register .form-select {
@@ -211,20 +218,6 @@
 .ac-auth-link:hover {
   background: var(--ac-brand-soft);
   border-color: var(--ac-brand);
-}
-
-.ac-register-legend {
-  padding: 0.7rem 0;
-  color: var(--ac-dark);
-}
-
-.ac-register-legend span {
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: var(--ac-brand-soft);
 }
 
 @media (max-width: 767.98px) {
