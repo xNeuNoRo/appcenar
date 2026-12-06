@@ -1,10 +1,9 @@
 import { User } from './user.model.js';
-import { USER_ROLE } from './user.constants.js';
 import { normalizeImage } from '../../infrastructure/storage/image.js';
 
 /** @typedef {{name: string, lastName: string, phone: string}} ProfileInput */
 
-/** @typedef {typeof USER_ROLE.CLIENT | typeof USER_ROLE.DELIVERY} PersonalRole */
+/** @typedef {typeof import('./user.constants.js').USER_ROLE.CLIENT | typeof import('./user.constants.js').USER_ROLE.DELIVERY} PersonalRole */
 
 export class PersonalProfileService {
   /** @param {string} actorId @param {PersonalRole} role */

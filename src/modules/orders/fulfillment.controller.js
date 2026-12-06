@@ -5,7 +5,12 @@ import { FulfillmentService } from './fulfillment.service.js';
 
 /** @param {import('express').Response} res */
 function missing(res) {
-  res.status(404).render('shared/error', { title: 'Pedido no encontrado', message: 'El pedido solicitado no existe en tu cuenta.' });
+  res
+    .status(404)
+    .render('shared/error', {
+      title: 'Pedido no encontrado',
+      message: 'El pedido solicitado no existe en tu cuenta.',
+    });
 }
 
 export class FulfillmentController {
@@ -18,10 +23,16 @@ export class FulfillmentController {
     if (result === 'success') return res.redirect(303, '/commerce/orders/' + id);
     const data = await OrderHistoryService.detail('commerce', commerceId, id);
     if (!data) return missing(res);
-    const actionError = result === 'unavailable'
-      ? 'No hay delivery disponible en este momento. Intenta más tarde.'
-      : 'El pedido ya no puede asignarse. Revisa su estado.';
-    res.status(409).render('commerce/order-detail', commerceView(req, 'Detalle del pedido', { ...data, actionError }));
+    const actionError =
+      result === 'unavailable'
+        ? 'No hay delivery disponible en este momento. Intenta más tarde.'
+        : 'El pedido ya no puede asignarse. Revisa su estado.';
+    res
+      .status(409)
+      .render(
+        'commerce/order-detail',
+        commerceView(req, 'Detalle del pedido', { ...data, actionError }),
+      );
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -33,6 +44,14 @@ export class FulfillmentController {
     if (result === 'success') return res.redirect(303, '/delivery/orders/' + id);
     const data = await OrderHistoryService.detail('delivery', deliveryId, id);
     if (!data) return missing(res);
-    res.status(409).render('delivery/order-detail', deliveryView(req, 'Detalle del pedido', { ...data, actionError: 'El pedido ya no puede completarse. Revisa su estado.' }));
+    res
+      .status(409)
+      .render(
+        'delivery/order-detail',
+        deliveryView(req, 'Detalle del pedido', {
+          ...data,
+          actionError: 'El pedido ya no puede completarse. Revisa su estado.',
+        }),
+      );
   }
 }

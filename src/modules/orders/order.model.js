@@ -74,7 +74,10 @@ schema.index(
   { deliveryId: 1 },
   {
     unique: true,
-    partialFilterExpression: { status: ORDER_STATUS.IN_PROGRESS, deliveryId: { $type: 'objectId' } },
+    partialFilterExpression: {
+      status: ORDER_STATUS.IN_PROGRESS,
+      deliveryId: { $type: 'objectId' },
+    },
   },
 );
 

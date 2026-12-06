@@ -21,12 +21,19 @@ function render(req, res, data, status = 200) {
   if (role === USER_ROLE.CLIENT) {
     return renderClient(req, res, 'profile', 'Mi perfil', { ...data, homePath: '/client' }, status);
   }
-  res.status(status).render('delivery/profile', deliveryView(req, 'Mi perfil', { ...data, homePath: '/delivery' }));
+  res
+    .status(status)
+    .render('delivery/profile', deliveryView(req, 'Mi perfil', { ...data, homePath: '/delivery' }));
 }
 
 /** @param {import('express').Response} res */
 function missing(res) {
-  res.status(404).render('shared/error', { title: 'Cuenta no encontrada', message: 'Tu cuenta no está disponible.' });
+  res
+    .status(404)
+    .render('shared/error', {
+      title: 'Cuenta no encontrada',
+      message: 'Tu cuenta no está disponible.',
+    });
 }
 
 export class PersonalProfileController {
@@ -41,20 +48,40 @@ export class PersonalProfileController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async saveProfile(req, res) {
     const { id, role } = identity(res);
-    const data = { values: Object.fromEntries(['name', 'lastName', 'phone'].map((key) => [
-      key, typeof req.body?.[key] === 'string' ? req.body[key].slice(0, 500) : '',
-    ])) };
+    const data = {
+      values: Object.fromEntries(
+        ['name', 'lastName', 'phone'].map((key) => [
+          key,
+          typeof req.body?.[key] === 'string' ? req.body[key].slice(0, 500) : '',
+        ]),
+      ),
+    };
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return render(req, res, { ...data, errors: Object.fromEntries(
-        Object.entries(errors.mapped()).map(([key, error]) => [key, String(error.msg)]),
-      ) }, 422);
+      return render(
+        req,
+        res,
+        {
+          ...data,
+          errors: Object.fromEntries(
+            Object.entries(errors.mapped()).map(([key, error]) => [key, String(error.msg)]),
+          ),
+        },
+        422,
+      );
     }
     const input = matchedData(req, { locations: ['body'] });
     try {
-      const updated = await PersonalProfileService.update(id, role, {
-        name: input.name, lastName: input.lastName, phone: input.phone,
-      }, req.file?.buffer);
+      const updated = await PersonalProfileService.update(
+        id,
+        role,
+        {
+          name: input.name,
+          lastName: input.lastName,
+          phone: input.phone,
+        },
+        req.file?.buffer,
+      );
       if (!updated) return missing(res);
     } catch (error) {
       if (!(error instanceof InvalidImageError)) throw error;
