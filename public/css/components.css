@@ -535,3 +535,15 @@
   font-weight: 700;
   min-height: var(--ac-hit);
 }
+
+.ac-account-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-3);
+  padding: var(--ac-space-3) var(--ac-space-4);
+  margin-block: var(--ac-space-3);
+  background: var(--ac-success-bg);
+  color: var(--ac-success-ink);
+  border-radius: var(--ac-radius-sm);
+  overflow-wrap: anywhere;
+}

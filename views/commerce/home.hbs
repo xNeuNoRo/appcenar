@@ -1,19 +1,51 @@
-<section data-enter>
-  <p class="ac-kicker mb-2">Comercio</p>
-  <h1>Hola, {{currentUser.name}}.</h1>
-  <p class="ac-muted">Consulta los pedidos recibidos y mantén tu catálogo al día.</p>
-  <div class="d-flex flex-wrap gap-2"><a class="btn ac-btn" href="/commerce/products/new"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20">Crear producto</a><a class="btn btn-outline-secondary" href="/commerce/categories/new">Crear categoría</a></div>
-
-</section>
-<section class="mt-4" aria-label="Pedidos recibidos">
-  <h2 class="h3 mb-3">Pedidos recibidos</h2>
-  <form class="ac-card mb-3" method="get" action="/commerce">
-    <div class="row g-3 align-items-end">
-      <div class="col-12 col-xl-5 ac-field"><label class="form-label" for="status">Estado</label><select class="form-select" name="status" id="status"><option value="">Todos los estados</option>{{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-      <div class="col-md-5 ac-field"><label class="form-label" for="date">Fecha del pedido</label><input class="form-control" id="date" name="date" type="date" value="{{date}}"></div>
-      <div class="col-12 col-xl-2"><button type="submit" class="btn ac-btn w-100">Filtrar</button></div>
-    </div>
-    {{#if filtered}}<a class="d-inline-block mt-3" href="/commerce">Limpiar filtros</a>{{/if}}
+<section class="ac-operations" data-enter>
+  <header class="ac-operations-heading">
+    <div><p class="ac-kicker mb-2">Espacio de trabajo · Comercio</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-0">Gestiona la recepción de pedidos y la asignación de entregas de {{currentUser.name}}.</p></div>
+    <a class="btn ac-btn-secondary" href="/commerce{{#if date}}?date={{date}}{{/if}}"><img class="ac-icon" src="/assets/icons/refresh-cw.svg" alt="" width="20" height="20">Actualizar pedidos</a>
+  </header>
+  <section class="ac-operations-overview" aria-label="Resumen operativo">
+    <div><p class="ac-kicker mb-2">Por atender</p><strong class="ac-operations-number">{{pendingCount}}</strong><h2 class="h5 mb-1">Pedidos pendientes de asignación</h2><p class="small mb-0">{{#if date}}Pedidos recibidos en la fecha seleccionada.{{else}}Pedidos recibidos en cualquier fecha.{{/if}}</p></div>
+    <a class="btn ac-btn" href="/commerce?status=pending{{#if date}}&amp;date={{date}}{{/if}}">Revisar pendientes <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>
+  </section>
+  <nav class="ac-operations-tabs" aria-label="Filtrar pedidos por estado">
+    {{#each tabs}}
+      <a href="{{href}}" {{#if current}}aria-current="page"{{/if}}>
+        <span>{{label}}</span><strong>{{count}}</strong>
+      </a>
+    {{/each}}
+  </nav>
+  <form class="ac-card ac-operations-filters" method="get" action="/commerce" aria-label="Filtros de pedidos">
+    <div class="ac-field"><label for="status">Estado</label><select class="form-select" name="status" id="status"><option value="">Todos los estados</option>{{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    <div class="ac-field"><label for="date">Fecha del pedido</label><input class="form-control" id="date" name="date" type="date" value="{{date}}"></div>
+    <button type="submit" class="btn ac-btn"><img class="ac-icon" src="/assets/icons/search.svg" alt="" width="20" height="20">Filtrar</button>
+    {{#if filtered}}<a class="btn ac-btn-secondary" href="/commerce">Limpiar filtros</a>{{/if}}
   </form>
-  {{> order-list}}
+  <section class="mt-4" aria-label="Pedidos recibidos">
+    <div class="ac-operations-list-heading"><div><h2 class="h4 mb-1">{{#if filtered}}Resultados{{else}}Todos los pedidos{{/if}}</h2><p class="small ac-muted mb-0" role="status">{{pageCount}} pedidos en esta página · Más recientes primero</p></div></div>
+    {{#if rows}}
+      <div class="ac-operations-list">
+        {{#each rows}}
+          <a href="{{href}}" class="ac-card ac-operations-row{{#if awaitingAssignment}} ac-operations-row-pending{{/if}}">
+            <span class="ac-operations-row-icon"><img class="ac-icon" src="/assets/icons/receipt-text.svg" alt="" width="24" height="24"></span>
+            <div class="ac-operations-row-identity"><h3 class="h6 mb-1 text-break">{{commerceName}}</h3><span class="ac-order-reference">Pedido {{id}}</span><time datetime="{{timestamp}}" class="small ac-muted d-block">{{date}}</time></div>
+            <div class="ac-operations-row-status">{{> status-pill tone=status label=statusLabel}}<span class="small ac-muted d-block mt-2">{{#if awaitingAssignment}}Requiere asignación{{else}}Entrega registrada{{/if}}</span></div>
+            <div class="ac-operations-row-total"><strong>RD$ {{total}}</strong><span class="small ac-muted d-block">{{itemCount}} productos</span></div>
+            <span class="ac-operations-row-action">{{#if awaitingAssignment}}Revisar pedido{{else}}Ver detalle{{/if}} <img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></span>
+          </a>
+        {{/each}}
+      </div>
+    {{else}}
+      {{#if filtered}}
+        {{> empty heading="No hay pedidos" message="No encontramos pedidos para estos filtros." icon="receipt-text" actionUrl="/commerce" actionLabel="Ver todos los pedidos"}}
+      {{else}}
+        {{> empty heading="No hay pedidos" message="Los pedidos de tus clientes aparecerán aquí cuando se registren." icon="receipt-text"}}
+      {{/if}}
+    {{/if}}
+    <div class="d-flex flex-wrap gap-3 mt-4">{{#if firstUrl}}<a class="btn ac-btn-secondary" href="{{firstUrl}}">Primera página</a>{{/if}}{{#if nextUrl}}<a class="btn ac-btn" href="{{nextUrl}}">Siguiente página <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>{{/if}}</div>
+  </section>
+  <section class="ac-operations-shortcuts mt-4" aria-label="Administración del catálogo">
+    <div><h2 class="h6 mb-1">Gestiona tu catálogo</h2><p class="small ac-muted mb-0">Mantén tu oferta de productos al día.</p></div>
+    <a class="btn ac-btn-secondary" href="/commerce/products/new"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20">Crear producto</a>
+    <a class="btn ac-btn-secondary" href="/commerce/categories/new">Crear categoría</a>
+  </section>
 </section>
