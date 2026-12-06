@@ -25,12 +25,8 @@ export class FulfillmentController {
       result === 'unavailable'
         ? 'No hay delivery disponible en este momento. Intenta más tarde.'
         : 'El pedido ya no puede asignarse. Revisa su estado.';
-    res
-      .status(409)
-      .render(
-        'commerce/order-detail',
-        commerceView(req, 'Detalle del pedido', { ...data, actionError }),
-      );
+    const view = commerceView(req, 'Detalle del pedido', { ...data, actionError });
+    res.status(409).render('commerce/order-detail', view);
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -42,14 +38,10 @@ export class FulfillmentController {
     if (result === 'success') return res.redirect(303, '/delivery/orders/' + id);
     const data = await OrderHistoryService.detail('delivery', deliveryId, id);
     if (!data) return missing(res);
-    res
-      .status(409)
-      .render(
-        'delivery/order-detail',
-        deliveryView(req, 'Detalle del pedido', {
-          ...data,
-          actionError: 'El pedido ya no puede completarse. Revisa su estado.',
-        }),
-      );
+    const view = deliveryView(req, 'Detalle del pedido', {
+      ...data,
+      actionError: 'El pedido ya no puede completarse. Revisa su estado.',
+    });
+    res.status(409).render('delivery/order-detail', view);
   }
 }
