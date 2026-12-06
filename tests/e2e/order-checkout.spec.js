@@ -60,6 +60,9 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
       'aria-current',
       'page',
     );
+    await page.getByLabel('Buscar productos por nombre').fill('Plato');
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(page).toHaveURL(/\?p=Plato$/);
     const jump = page.getByRole('link', { name: 'Ver mi pedido' });
     if (isMobile) {
       await expect(jump).toBeVisible();
@@ -71,6 +74,7 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
     const documentTime = await page.evaluate(() => performance.timeOrigin);
     await page.getByRole('button', { name: 'Agregar al carrito' }).click();
     await expect(page.getByText('Agregado al carrito')).toBeVisible();
+    await expect(page.getByLabel('Buscar productos por nombre')).toHaveValue('Plato');
     expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentTime);
     await captureScreen(page, 'cliente-carrito');
     await page.getByRole('button', { name: 'Quitar Plato QA' }).click();

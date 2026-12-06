@@ -214,9 +214,7 @@ test('agrupa productos reales y restringe imágenes y comercios inactivos', asyn
     .query({ from: 'all', q: 'Café Central', cursor: '000000000000000000000001' })
     .expect(200);
   const html = returnToSearch.text.replaceAll('&#x3D;', '=').replaceAll('&amp;', '&');
-  assert.ok(
-    html.includes('/client/commerces?q=Caf%C3%A9+Central&cursor=000000000000000000000001'),
-  );
+  assert.ok(html.includes('/client/commerces?q=Caf%C3%A9+Central&cursor=000000000000000000000001'));
   const unsafe = await client.get(path).query({ from: 'https://example.test' }).expect(200);
   assert.doesNotMatch(unsafe.text, /https:\/\/example\.test/);
   assert.match(catalog.text, /125\.50/);
