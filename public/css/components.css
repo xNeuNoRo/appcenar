@@ -93,17 +93,56 @@
   margin-bottom: 0.35rem;
 }
 
-.ac-field .form-control {
+.ac-field .form-control,
+.ac-field .form-select {
   background: var(--ac-surface);
-  border-color: var(--ac-border);
+  border-color: var(--ac-control-border);
   border-radius: var(--ac-radius-sm);
   min-height: 46px;
   color: var(--ac-ink);
 }
 
-.ac-field .form-control:focus {
+.ac-field .form-control:focus,
+.ac-field .form-select:focus {
   border-color: var(--ac-brand);
   box-shadow: 0 0 0 0.2rem var(--ac-brand-soft);
+}
+
+.ac-field .is-invalid {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.ac-field .is-invalid:focus {
+  border-color: var(--bs-form-invalid-border-color);
+  box-shadow: 0 0 0 0.2rem rgb(220 53 69 / 15%);
+}
+
+.ac-card .btn:not(.btn-sm) {
+  min-height: 44px;
+}
+
+.ac-table-scroll {
+  overflow-x: auto;
+  border-radius: var(--ac-radius);
+}
+
+.ac-table-scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.ac-admin-table td {
+  overflow-wrap: anywhere;
+}
+
+.ac-order-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ac-order-line-price {
+  text-align: end;
 }
 
 .ac-chip {
@@ -215,11 +254,13 @@
 }
 
 @media (max-width: 575.98px) {
-  .ac-order-row {
+  .ac-order-row,
+  .ac-order-line {
     grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .ac-order-row-total {
+  .ac-order-row-total,
+  .ac-order-line-price {
     grid-column: 2;
     text-align: start;
   }

@@ -8,6 +8,8 @@
   --ac-bg: #f7f6f0;
   --ac-surface: #fff;
   --ac-border: #dce3d9;
+  --ac-control-border: #788c80;
+  --ac-focus: var(--ac-accent);
   --ac-radius: 1rem;
   --ac-radius-sm: 0.625rem;
   --ac-shadow: 0 8px 28px rgb(23 43 37 / 6%);

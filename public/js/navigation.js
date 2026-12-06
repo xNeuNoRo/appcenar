@@ -1,4 +1,4 @@
-const mobile = window.matchMedia('(max-width: 767.98px)');
+const mobile = window.matchMedia('(max-width: 991.98px)');
 
 /** Mantiene el menú operativo abierto en escritorio y compacto en móvil. */
 function syncNavigation() {

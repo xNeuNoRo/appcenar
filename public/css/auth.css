@@ -14,6 +14,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  grid-column: 1;
+  grid-row: 1;
   min-height: 31rem;
   padding: clamp(1.5rem, 4vw, 3rem);
   background: var(--ac-brand);
@@ -64,6 +66,8 @@
 .ac-auth-panel {
   display: grid;
   align-items: center;
+  grid-column: 2;
+  grid-row: 1;
   padding: clamp(1.4rem, 5vw, 3.2rem);
   min-width: 0;
 }
@@ -104,6 +108,12 @@
 @media (max-width: 767.98px) {
   .ac-auth-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-auth-panel,
+  .ac-auth-story {
+    grid-column: auto;
+    grid-row: auto;
   }
 
   .ac-auth-story {
@@ -164,7 +174,7 @@
 .ac-register .form-select {
   background-color: var(--ac-surface);
   color: var(--ac-ink);
-  border-color: var(--ac-border);
+  border-color: var(--ac-control-border);
   min-height: 46px;
   border-radius: var(--ac-radius-sm);
 }
@@ -172,6 +182,10 @@
 .ac-register .form-select:focus {
   border-color: var(--ac-brand);
   box-shadow: 0 0 0 0.2rem var(--ac-brand-soft);
+}
+
+.ac-register .form-select.is-invalid {
+  border-color: var(--bs-form-invalid-border-color);
 }
 
 .ac-register-complete {
