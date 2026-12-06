@@ -6,7 +6,7 @@ import { deliveryView } from '../delivery/delivery.presenter.js';
 import { USER_ROLE } from './user.constants.js';
 import { PersonalProfileService } from './personal-profile.service.js';
 
-/** @param {import('express').Response} res */
+/** @param {import('express').Response} res @returns {{id: string, role: import('./personal-profile.service.js').PersonalRole}} */
 function identity(res) {
   const user = getCurrentUser(res);
   if (!user || (user.role !== USER_ROLE.CLIENT && user.role !== USER_ROLE.DELIVERY)) {
