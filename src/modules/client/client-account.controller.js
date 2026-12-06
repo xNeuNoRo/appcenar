@@ -1,7 +1,5 @@
 import { matchedData, validationResult } from 'express-validator';
-import { InvalidImageError } from '../../infrastructure/storage/image.js';
 import { clientActor, renderClient } from './client.presenter.js';
-import { ClientProfileService } from './client-profile.service.js';
 import { AddressService } from './address.service.js';
 import { FavoriteService } from './favorite.service.js';
 
@@ -31,42 +29,6 @@ function values(req, fields) {
 }
 
 export class ClientAccountController {
-  /** @param {import('express').Request} req @param {import('express').Response} res */
-  static async profile(req, res) {
-    const profile = await ClientProfileService.find(clientActor(res));
-    if (!profile) return missing(res);
-    renderClient(req, res, 'profile', 'Mi perfil', { values: profile });
-  }
-
-  /** @param {import('express').Request} req @param {import('express').Response} res */
-  static async saveProfile(req, res) {
-    const data = { values: values(req, ['name', 'lastName', 'phone']) };
-    const invalid = errors(req);
-    if (Object.keys(invalid).length) {
-      return renderClient(req, res, 'profile', 'Mi perfil', { ...data, errors: invalid }, 422);
-    }
-    const input = matchedData(req, { locations: ['body'] });
-    try {
-      const updated = await ClientProfileService.update(
-        clientActor(res),
-        { name: input.name, lastName: input.lastName, phone: input.phone },
-        req.file?.buffer,
-      );
-      if (!updated) return missing(res);
-    } catch (error) {
-      if (!(error instanceof InvalidImageError)) throw error;
-      return renderClient(
-        req,
-        res,
-        'profile',
-        'Mi perfil',
-        { ...data, errors: { image: error.message } },
-        422,
-      );
-    }
-    res.redirect(303, '/client/profile');
-  }
-
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async addresses(req, res) {
     const rows = await AddressService.list(clientActor(res));

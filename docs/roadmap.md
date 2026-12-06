@@ -18,7 +18,7 @@ El alcance académico se conserva en [requirements.md](requirements.md). Cada in
 | CLIENT-02 | Perfil, direcciones y favoritos | Integrado |
 | ORDER-01 | Carrito, checkout, ITBIS y pedido | Integrado |
 | ORDER-02 | Historial, detalles, estados y autorización | Integrado |
-| DEL-01 | Asignación automática y finalización de entrega | Pendiente |
+| DEL-01 | Asignación automática y finalización de entrega | Integrado |
 | ADMIN-03 | Dashboard, conteos de pedidos en directorios y revisión de mantenimientos administrativos | Pendiente |
 | UI-02 | Refinamiento visual, responsive y accesibilidad | Pendiente |
 | QA-01 | Auditoría funcional contra documento y rúbrica | Pendiente |

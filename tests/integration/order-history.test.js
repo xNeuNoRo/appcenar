@@ -161,7 +161,7 @@ test('historial del cliente muestra únicamente sus pedidos y sus datos históri
   const detail = await agents.client.get(path).expect(200);
   assert.match(detail.text, /Producto histórico QA/);
   assert.match(detail.text, /118\.00/);
-  assert.doesNotMatch(detail.text, /Dirección confidencial QA|asignación de delivery/);
+  assert.doesNotMatch(detail.text, /Dirección confidencial QA|Asignar delivery/);
   const logo = await agents.client
     .get(path + '/logo')
     .expect(200)
@@ -190,7 +190,7 @@ test('comercio filtra por estado y día civil, sin pedidos de otros comercios', 
   await agents.shop.get('/commerce').query({ date: '2026-02-30' }).expect(400);
   await agents.shop.get('/commerce').query({ status: 'cancelled' }).expect(400);
   const detail = await agents.shop.get('/commerce/orders/' + ownOrder).expect(200);
-  assert.match(detail.text, /asignación de delivery/);
+  assert.match(detail.text, /Asignar delivery/);
   assert.doesNotMatch(detail.text, /Dirección confidencial QA/);
 });
 

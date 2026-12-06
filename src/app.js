@@ -11,7 +11,7 @@ import { healthRoutes } from './modules/health/health.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
 import clientRoutes from './modules/client/client.routes.js';
 import commerceRoutes from './modules/commerce/commerce.routes.js';
-import homeRoutes from './modules/home/home.routes.js';
+import deliveryRoutes from './modules/delivery/delivery.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import accountLifecycleRoutes from './modules/auth/account-lifecycle.routes.js';
 import registrationRoutes from './modules/auth/registration.routes.js';
@@ -58,6 +58,7 @@ export function createApp({ config, logger, sessionStore, isReady, accountMailer
     'client-navigation',
     'order-list',
     'order-detail',
+    'personal-profile',
   ]) {
     hbs.registerPartial(
       name,
@@ -98,7 +99,7 @@ export function createApp({ config, logger, sessionStore, isReady, accountMailer
   app.use('/admin', adminRoutes);
   app.use('/commerce', commerceRoutes);
   app.use('/client', clientRoutes);
-  app.use('/', homeRoutes);
+  app.use('/delivery', deliveryRoutes);
   if (app.locals.uiPreviewEnabled) app.use('/ui', uiRoutes);
 
   app.use(notFound);
