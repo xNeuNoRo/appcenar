@@ -1,57 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
+import { calculateTotals } from '../../src/modules/orders/order-totals.js';
 
-import { calculateOrderTotals } from '../../src/modules/orders/order-totals.js';
-
-test('aplica el ejemplo oficial de ITBIS: RD$100 + 18 %', () => {
-  assert.deepEqual(calculateOrderTotals([10_000], 1800), {
-    subtotalCents: 10_000,
-    itbisAmountCents: 1800,
-    totalCents: 11_800,
-  });
+test('calcula el ITBIS vigente sobre el subtotal entero y redondea al centavo', () => {
+  assert.deepEqual(calculateTotals([10000], 1800), { subtotalCents: 10000, taxCents: 1800, totalCents: 11800 });
+  assert.deepEqual(calculateTotals([1, 2], 1800), { subtotalCents: 3, taxCents: 1, totalCents: 4 });
+  assert.deepEqual(calculateTotals([100], 0), { subtotalCents: 100, taxCents: 0, totalCents: 100 });
+  assert.deepEqual(calculateTotals([100], 1250), { subtotalCents: 100, taxCents: 13, totalCents: 113 });
 });
 
-test('suma cada producto una vez antes de calcular el ITBIS', () => {
-  assert.deepEqual(calculateOrderTotals([23_500, 23_500, 35_500], 1800), {
-    subtotalCents: 82_500,
-    itbisAmountCents: 14_850,
-    totalCents: 97_350,
-  });
-});
-
-test('redondea el impuesto sobre el subtotal, no por producto', () => {
-  assert.equal(calculateOrderTotals([1, 1, 1], 1800).itbisAmountCents, 1);
-});
-
-test('admite ITBIS cero y precios de cero centavos', () => {
-  assert.deepEqual(calculateOrderTotals([0, 999], 0), {
-    subtotalCents: 999,
-    itbisAmountCents: 0,
-    totalCents: 999,
-  });
-});
-
-test('admite tasas con dos decimales', () => {
-  assert.equal(calculateOrderTotals([10_000], 1850).itbisAmountCents, 1850);
-});
-
-test('rechaza pedidos vacíos', () => {
-  assert.throws(() => calculateOrderTotals([], 1800), RangeError);
-});
-
-test('rechaza precios negativos, fraccionarios o no finitos', () => {
-  for (const price of [-1, 1.5, NaN, Infinity]) {
-    assert.throws(() => calculateOrderTotals([price], 1800), RangeError);
+test('rechaza importes y tasas fuera del contrato monetario', () => {
+  for (const prices of [[], [0], [-1], [1.2], [NaN], [1000000000], Array(31).fill(1)]) {
+    assert.throws(() => calculateTotals(prices, 1800), RangeError);
   }
-});
-
-test('rechaza tasas inválidas', () => {
-  for (const rate of [-1, 10_001, 1800.5, NaN]) {
-    assert.throws(() => calculateOrderTotals([100], rate), RangeError);
+  for (const rate of [-1, 10001, 1.5, NaN]) {
+    assert.throws(() => calculateTotals([100], rate), RangeError);
   }
-});
-
-test('rechaza un subtotal o total fuera de la representación exacta', () => {
-  assert.throws(() => calculateOrderTotals([Number.MAX_SAFE_INTEGER, 1], 0), RangeError);
-  assert.throws(() => calculateOrderTotals([Number.MAX_SAFE_INTEGER], 10_000), RangeError);
 });

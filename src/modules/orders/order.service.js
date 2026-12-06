@@ -17,7 +17,7 @@ export class OrderConflict extends Error {}
 /** @param {unknown} id */
 function requireId(id) {
   if (!isClientResourceId(id)) throw new OrderConflict('Recurso no disponible.');
-  return id;
+  return id.toLowerCase();
 }
 
 /** @param {string} clientId @param {mongoose.ClientSession} session */
