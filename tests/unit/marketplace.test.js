@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { isMarketplaceId, literalSearch, searchText } from '../../src/modules/client/marketplace.query.js';
+import {
+  isMarketplaceId,
+  literalSearch,
+  searchText,
+} from '../../src/modules/client/marketplace.query.js';
 
 test('limita la búsqueda a texto y escapa expresiones regulares', () => {
   assert.equal(searchText('  Café  '), 'Café');

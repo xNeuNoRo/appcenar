@@ -71,16 +71,39 @@ async function login(label) {
 beforeAll(async () => {
   assert.equal(config.environment, 'qa');
   const connection = await connectDatabase(config);
-  await Promise.all([User.init(), CommerceType.init(), Category.init(), Product.init(), Favorite.init()]);
-  icon = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } }).webp().toBuffer();
-  const type = await CommerceType.create({ name: 'Marketplace ' + suffix, description: 'QA', icon });
-  const second = await CommerceType.create({ name: 'Otro tipo ' + suffix, description: 'QA', icon });
+  await Promise.all([
+    User.init(),
+    CommerceType.init(),
+    Category.init(),
+    Product.init(),
+    Favorite.init(),
+  ]);
+  icon = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } })
+    .webp()
+    .toBuffer();
+  const type = await CommerceType.create({
+    name: 'Marketplace ' + suffix,
+    description: 'QA',
+    icon,
+  });
+  const second = await CommerceType.create({
+    name: 'Otro tipo ' + suffix,
+    description: 'QA',
+    icon,
+  });
   typeId = String(type._id);
   secondTypeId = String(second._id);
   const passwordHash = await hashPassword(password);
   for (const label of ['client', 'other']) {
     const username = label + '-' + suffix;
-    const user = await User.create({ name: 'Cliente QA', username, email: username + '@example.test', passwordHash, role: USER_ROLE.CLIENT, active: true });
+    const user = await User.create({
+      name: 'Cliente QA',
+      username,
+      email: username + '@example.test',
+      passwordHash,
+      role: USER_ROLE.CLIENT,
+      active: true,
+    });
     if (label === 'client') clientId = String(user._id);
   }
   for (const item of [
@@ -100,8 +123,19 @@ beforeAll(async () => {
       commerceType: item.commerceType,
       image: icon,
     });
-    const category = await Category.create({ commerceId: user._id, name: 'Bebidas', description: 'QA' });
-    const product = await Product.create({ commerceId: user._id, categoryId: category._id, name: 'Café caliente', description: 'Descripción QA', priceCents: 12550, image: icon });
+    const category = await Category.create({
+      commerceId: user._id,
+      name: 'Bebidas',
+      description: 'QA',
+    });
+    const product = await Product.create({
+      commerceId: user._id,
+      categoryId: category._id,
+      name: 'Café caliente',
+      description: 'Descripción QA',
+      priceCents: 12550,
+      image: icon,
+    });
     if (item.label === 'shop') {
       shopId = String(user._id);
       productId = String(product._id);
@@ -111,7 +145,12 @@ beforeAll(async () => {
       foreignProductId = String(product._id);
     }
   }
-  app = createApp({ config, logger: createLogger(config), sessionStore: createSessionStore(connection), isReady: async () => true });
+  app = createApp({
+    config,
+    logger: createLogger(config),
+    sessionStore: createSessionStore(connection),
+    isReady: async () => true,
+  });
   client = await login('client');
   other = await login('other');
   token = csrf((await client.get('/client').expect(200)).text);
@@ -120,7 +159,10 @@ beforeAll(async () => {
 afterAll(async () => {
   try {
     if (User.db.readyState === 1) {
-      const users = await User.find({ username: { $regex: suffix + '$' } }).select('_id').lean().exec();
+      const users = await User.find({ username: { $regex: suffix + '$' } })
+        .select('_id')
+        .lean()
+        .exec();
       const ids = users.map((user) => user._id);
       await Favorite.deleteMany({ clientId: { $in: ids } });
       await Product.deleteMany({ commerceId: { $in: ids } });
@@ -157,9 +199,18 @@ test('agrupa productos reales y restringe imágenes y comercios inactivos', asyn
   assert.match(catalog.text, /Café caliente/);
   assert.match(catalog.text, /125\.50/);
   assert.ok(catalog.text.includes(path + '/products/' + productId + '/image'));
-  await client.get('/client/types/' + typeId + '/icon').expect(200).expect('Content-Type', /image\/webp/);
-  await client.get(path + '/logo').expect(200).expect('Content-Type', /image\/webp/);
-  await client.get(path + '/products/' + productId + '/image').expect(200).expect('Content-Type', /image\/webp/);
+  await client
+    .get('/client/types/' + typeId + '/icon')
+    .expect(200)
+    .expect('Content-Type', /image\/webp/);
+  await client
+    .get(path + '/logo')
+    .expect(200)
+    .expect('Content-Type', /image\/webp/);
+  await client
+    .get(path + '/products/' + productId + '/image')
+    .expect(200)
+    .expect('Content-Type', /image\/webp/);
   await client.get(path + '/products/' + foreignProductId + '/image').expect(404);
   await client.get('/client/commerces/' + hiddenId).expect(404);
   await client.get('/client/commerces/' + hiddenId + '/logo').expect(404);
@@ -176,12 +227,26 @@ test('favoritos idempotentes, privados y protegidos por CSRF', async () => {
     await client.post(favorite).type('form').send({ _csrf: token, q: 'central' }).expect(303);
   }
   assert.equal(await Favorite.countDocuments({ clientId, commerceId: shopId }), 1);
-  const listing = await client.get('/client/types/' + typeId).query({ q: 'Central' }).expect(200);
+  const listing = await client
+    .get('/client/types/' + typeId)
+    .query({ q: 'Central' })
+    .expect(200);
   assert.match(listing.text, /Guardado en favoritos/);
-  const independent = await other.get('/client/types/' + typeId).query({ q: 'Central' }).expect(200);
+  const independent = await other
+    .get('/client/types/' + typeId)
+    .query({ q: 'Central' })
+    .expect(200);
   assert.doesNotMatch(independent.text, /Guardado en favoritos/);
-  await client.post(path + foreignId + '/favorite').type('form').send({ _csrf: token }).expect(404);
-  await client.post(path + hiddenId + '/favorite').type('form').send({ _csrf: token }).expect(404);
+  await client
+    .post(path + foreignId + '/favorite')
+    .type('form')
+    .send({ _csrf: token })
+    .expect(404);
+  await client
+    .post(path + hiddenId + '/favorite')
+    .type('form')
+    .send({ _csrf: token })
+    .expect(404);
 });
 
 test('el borrado del tipo elimina favoritos aun con una creación concurrente', async () => {
