@@ -56,10 +56,7 @@ export function parseEnvironment(source) {
     baseUrl.search ||
     baseUrl.hash ||
     baseUrl.pathname !== '/' ||
-    (production &&
-      (baseUrl.protocol !== 'https:' ||
-        !env.APP_BASE_URL ||
-        !env.MAIL_FROM))
+    (production && (baseUrl.protocol !== 'https:' || !env.APP_BASE_URL || !env.MAIL_FROM))
   ) {
     throw new Error('Configuración inválida: APP_BASE_URL o MAIL_FROM');
   }

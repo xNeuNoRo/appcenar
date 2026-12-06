@@ -85,9 +85,6 @@ test('producción permite Resend sin credenciales SMTP y exige clave y remitente
     SMTP_PASSWORD: undefined,
   };
   assert.equal(parseEnvironment(source).mail.transport, 'resend');
-  assert.throws(
-    () => parseEnvironment({ ...source, RESEND_API_KEY: undefined }),
-    /RESEND_API_KEY/,
-  );
+  assert.throws(() => parseEnvironment({ ...source, RESEND_API_KEY: undefined }), /RESEND_API_KEY/);
   assert.throws(() => parseEnvironment({ ...source, MAIL_FROM: undefined }), /MAIL_FROM/);
 });
