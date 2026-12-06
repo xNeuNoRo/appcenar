@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { connectQaDatabase } from './database.fixture.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 
-test('cliente: selecciona productos, dirección y crea un pedido pendiente', async ({ page }) => {
+test('cliente: selecciona productos, dirección y crea un pedido pendiente', async ({ page, isMobile }) => {
   const suffix = randomUUID().slice(0, 12);
   const username = 'order-client-' + suffix;
   const shop = 'order-shop-' + suffix;
@@ -55,7 +55,20 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
     await page.getByLabel('Correo o nombre de usuario').fill(username);
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    if (isMobile) await page.setViewportSize({ width: 320, height: 780 });
     await page.goto('/client/commerces/' + commerce.insertedId);
+    await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    const jump = page.getByRole('link', { name: 'Ver mi pedido' });
+    if (isMobile) {
+      await expect(jump).toBeVisible();
+      await jump.click();
+      await expect(page).toHaveURL(/#cart-summary$/);
+    } else {
+      await expect(jump).toBeHidden();
+    }
     await page.getByRole('button', { name: 'Agregar al carrito' }).click();
     await expect(page.getByText('Agregado al carrito')).toBeVisible();
     await page.getByRole('button', { name: 'Quitar Plato QA' }).click();

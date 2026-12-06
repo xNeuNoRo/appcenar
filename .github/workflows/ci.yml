@@ -27,10 +27,19 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npm run format:check
+      - name: Check formatting and show differences on failure
+        run: |
+          if ! npm run format:check; then
+            npm run format
+            git diff --
+            exit 1
+          fi
       - run: npm run lint
+        if: success() || failure()
       - run: npm run typecheck
+        if: success() || failure()
       - run: npm test
+        if: success() || failure()
 
   integration:
     name: MongoDB integration

@@ -8,6 +8,7 @@ import { hashPassword } from '../../src/modules/auth/password.js';
 test('cliente y comercio consultan el mismo pedido histórico desde sus espacios', async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   const suffix = randomUUID().slice(0, 12);
   const username = 'history-client-' + suffix;
   const shop = 'history-shop-' + suffix;
@@ -90,6 +91,23 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
       .locator('body')
       .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
+    for (const width of [320, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(page.locator('details[data-responsive-nav]')).toHaveJSProperty(
+        'open',
+        width >= 992,
+      );
+      await expect.poll(() =>
+        page.locator('.ac-order-layout').evaluate(
+          (element) => getComputedStyle(element).gridTemplateColumns.split(' ').length,
+        ),
+      ).toBe(width >= 1200 ? 2 : 1);
+      const size = await page.locator('body').evaluate((body) => ({
+        scroll: body.scrollWidth,
+        width: body.clientWidth,
+      }));
+      expect(size.scroll).toBeLessThanOrEqual(size.width + 1);
+    }
     await page.getByRole('link', { name: 'Volver a pedidos' }).click();
     await expect(page).toHaveURL('/commerce');
   } finally {

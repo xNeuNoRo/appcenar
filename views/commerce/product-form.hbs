@@ -28,9 +28,9 @@
       <div class="ac-field">
         {{#if editing}}<img class="ac-directory-logo mb-3" src="/commerce/products/{{id}}/image" alt="Imagen actual" width="40" height="40">{{/if}}
         <label for="image">Imagen{{#if editing}} (opcional){{/if}}</label>
-        <input class="form-control{{#if errors.image}} is-invalid{{/if}}" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" {{#unless editing}}required{{/unless}} {{#if errors.image}}aria-invalid="true" aria-describedby="image-error"{{/if}}>
+        <input class="form-control{{#if errors.image}} is-invalid{{/if}}" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" {{#unless editing}}required{{/unless}} aria-describedby="image-help{{#if errors.image}} image-error{{/if}}" {{#if errors.image}}aria-invalid="true"{{/if}}>
         {{#if errors.image}}<p id="image-error" class="invalid-feedback d-block mb-0">{{errors.image}}</p>{{/if}}
-        <p class="form-text mb-0">JPEG, PNG o WebP de hasta 2 MB.</p>
+        <p class="form-text mb-0" id="image-help">JPEG, PNG o WebP de hasta 2 MB.</p>
       </div>
       <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="/commerce/products">Volver</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear producto{{/if}}</button></div>
     </form>
