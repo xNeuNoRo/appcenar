@@ -16,18 +16,35 @@ test('administración muestra indicadores reales y conteos de pedidos por rol', 
   const ids = [actor, client, commerce, rider];
   try {
     const passwordHash = await hashPassword(password);
-    await users.insertMany([
-      { _id: actor, role: 'Admin', username, name: 'Admin métricas QA' },
-      { _id: client, role: 'Client', username: 'metrics-client-' + suffix, name: 'Cliente métricas QA' },
-      { _id: commerce, role: 'Commerce', username: 'metrics-shop-' + suffix, name: 'Comercio métricas QA' },
-      { _id: rider, role: 'Delivery', username: 'metrics-rider-' + suffix, name: 'Delivery métricas QA' },
-    ].map((user) => ({
-      ...user,
-      email: user.username + '@example.test',
-      passwordHash,
-      active: true,
-      createdAt: new Date(),
-    })));
+    await users.insertMany(
+      [
+        { _id: actor, role: 'Admin', username, name: 'Admin métricas QA' },
+        {
+          _id: client,
+          role: 'Client',
+          username: 'metrics-client-' + suffix,
+          name: 'Cliente métricas QA',
+        },
+        {
+          _id: commerce,
+          role: 'Commerce',
+          username: 'metrics-shop-' + suffix,
+          name: 'Comercio métricas QA',
+        },
+        {
+          _id: rider,
+          role: 'Delivery',
+          username: 'metrics-rider-' + suffix,
+          name: 'Delivery métricas QA',
+        },
+      ].map((user) => ({
+        ...user,
+        email: user.username + '@example.test',
+        passwordHash,
+        active: true,
+        createdAt: new Date(),
+      })),
+    );
     const data = {
       clientId: client,
       commerceId: commerce,
@@ -53,7 +70,9 @@ test('administración muestra indicadores reales y conteos de pedidos por rol', 
     for (const metric of await page.locator('[data-metric]').all()) {
       await expect(metric).toHaveText(/^\d+$/);
     }
-    expect(Number(await page.locator('[data-metric="orders"]').textContent())).toBeGreaterThanOrEqual(2);
+    expect(
+      Number(await page.locator('[data-metric="orders"]').textContent()),
+    ).toBeGreaterThanOrEqual(2);
     const metrics = await page.locator('body').evaluate((body) => ({
       scroll: body.scrollWidth,
       width: body.clientWidth,

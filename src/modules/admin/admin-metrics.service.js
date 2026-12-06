@@ -37,7 +37,10 @@ export class AdminMetricsService {
         inactive: count(USER_ROLE.COMMERCE, false),
       },
       clients: { active: count(USER_ROLE.CLIENT, true), inactive: count(USER_ROLE.CLIENT, false) },
-      deliveries: { active: count(USER_ROLE.DELIVERY, true), inactive: count(USER_ROLE.DELIVERY, false) },
+      deliveries: {
+        active: count(USER_ROLE.DELIVERY, true),
+        inactive: count(USER_ROLE.DELIVERY, false),
+      },
     };
   }
 
