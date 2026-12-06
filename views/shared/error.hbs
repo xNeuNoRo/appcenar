@@ -2,5 +2,5 @@
   <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/circle-alert.svg" alt="" width="24" height="24"></span>
   <h1>{{title}}</h1>
   <p class="ac-muted">{{message}}</p>
-  <a href="/" class="btn ac-btn">Volver al inicio <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>
+  <a href="{{#if backUrl}}{{backUrl}}{{else}}/{{/if}}" class="btn ac-btn">{{#if backUrl}}Volver al catálogo{{else}}Volver al inicio{{/if}} <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>
 </section>

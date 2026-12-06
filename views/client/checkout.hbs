@@ -1,7 +1,7 @@
 <section data-enter>
   <a href="/client/commerces/{{commerce.id}}" class="d-inline-flex align-items-center gap-2 mb-3">Volver al catálogo</a>
   <h1 class="h2 mb-4">{{title}}</h1>
-  <form method="post" action="/client/commerces/{{commerce.id}}/checkout" class="ac-order-layout">
+  <form method="post" action="/client/commerces/{{commerce.id}}/checkout" class="ac-order-layout" data-checkout>
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
     <input type="hidden" name="cartId" value="{{cartId}}">
     <input type="hidden" name="quote" value="{{quote}}">
@@ -24,7 +24,7 @@
       <div class="d-flex justify-content-between gap-2 mb-2"><span>Subtotal</span><strong>RD$ {{subtotal}}</strong></div>
       <div class="d-flex justify-content-between gap-2 mb-2"><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div>
       <div class="d-flex justify-content-between gap-2 border-top pt-3 mb-3"><strong>Total</strong><strong>RD$ {{total}}</strong></div>
-      <button class="btn ac-btn w-100" type="submit" {{#unless addresses}}disabled{{/unless}}>Pedir</button>
+      <button class="btn ac-btn w-100" type="submit" data-place-order {{#unless addresses}}disabled{{/unless}}>Pedir</button>
     </aside>
   </form>
 </section>

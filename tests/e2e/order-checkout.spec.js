@@ -1,0 +1,57 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
+import { connectQaDatabase } from './database.fixture.js';
+import { hashPassword } from '../../src/modules/auth/password.js';
+
+test('cliente: selecciona productos, dirección y crea un pedido pendiente', async ({ page }) => {
+  const suffix = randomUUID().slice(0, 12);
+  const username = 'order-client-' + suffix;
+  const shop = 'order-shop-' + suffix;
+  const password = 'Checkout-Testing-2026!';
+  const { users, addresses, categories, products, carts, orders, close } = await connectQaDatabase();
+  const image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } }).webp().toBuffer();
+  const client = await users.insertOne({ name: 'Cliente QA', username, email: username + '@example.test', passwordHash: await hashPassword(password), role: 'Client', active: true });
+  const commerce = await users.insertOne({ name: 'Comercio QA', username: shop, email: shop + '@example.test', role: 'Commerce', active: true, image });
+  try {
+    const category = await categories.insertOne({ commerceId: commerce.insertedId, name: 'Platos', description: 'QA' });
+    const product = await products.insertOne({ commerceId: commerce.insertedId, categoryId: category.insertedId, name: 'Plato QA', description: 'QA', priceCents: 10000, image });
+    const address = await addresses.insertOne({ clientId: client.insertedId, name: 'Casa QA', description: 'Calle QA' });
+    await page.goto('/');
+    await page.getByLabel('Correo o nombre de usuario').fill(username);
+    await page.locator('#password').fill(password);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await page.goto('/client/commerces/' + commerce.insertedId);
+    await page.getByRole('button', { name: 'Agregar al carrito' }).click();
+    await expect(page.getByText('Agregado al carrito')).toBeVisible();
+    await page.getByRole('button', { name: 'Quitar Plato QA' }).click();
+    await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Agregar al carrito' }).click();
+    await page.getByRole('link', { name: 'Continuar' }).click();
+    await expect(page.getByRole('button', { name: 'Pedir' })).toBeDisabled();
+    await page.getByRole('radio', { name: /Casa QA/ }).check();
+    await expect(page.getByRole('button', { name: 'Pedir' })).toBeEnabled();
+    const metrics = await page.locator('body').evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
+    expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
+    await page.getByRole('button', { name: 'Pedir' }).click();
+    await expect(page).toHaveURL('/client');
+    const order = await orders.findOne({ clientId: client.insertedId });
+    expect(order?.status).toBe('pending');
+    expect(order?.subtotalCents).toBe(10000);
+    expect(order?.totalCents).toBe(order?.subtotalCents + order?.taxCents);
+    expect(order?.address.addressId).toEqual(address.insertedId);
+    expect(order?.lines[0].productId).toEqual(product.insertedId);
+    expect(await carts.countDocuments({ clientId: client.insertedId })).toBe(0);
+  } finally {
+    try {
+      await orders.deleteMany({ clientId: client.insertedId });
+      await carts.deleteMany({ clientId: client.insertedId });
+      await addresses.deleteMany({ clientId: client.insertedId });
+      await products.deleteMany({ commerceId: commerce.insertedId });
+      await categories.deleteMany({ commerceId: commerce.insertedId });
+      await users.deleteMany({ _id: { $in: [client.insertedId, commerce.insertedId] } });
+    } finally {
+      await close();
+    }
+  }
+});
