@@ -37,15 +37,12 @@ function values(req) {
 
 /** @param {import('express').Request} req @param {import('express').Response} res @param {Record<string, unknown>} data @param {number} [status] */
 function renderForm(req, res, data, status = 200) {
-  res
-    .status(status)
-    .render(
-      'admin/administrator-form',
-      adminView(req, data.editing ? 'Editar administrador' : 'Nuevo administrador', {
-        ...data,
-        suffix: directorySuffix(directoryFilters(req.query)),
-      }),
-    );
+  const title = data.editing ? 'Editar administrador' : 'Nuevo administrador';
+  const view = adminView(req, title, {
+    ...data,
+    suffix: directorySuffix(directoryFilters(req.query)),
+  });
+  res.status(status).render('admin/administrator-form', view);
 }
 
 export class AdminController {
@@ -205,12 +202,8 @@ export class AdminController {
       return errorPage(res, 404, 'La cuenta no existe.');
     const { active } = matchedData(req, { locations: ['body'] });
     try {
-      const changed = await AdminService.setActive(
-        actor(res),
-        directory.role,
-        id,
-        active === 'true',
-      );
+      const desired = active === 'true';
+      const changed = await AdminService.setActive(actor(res), directory.role, id, desired);
       const message = changed
         ? active === 'true'
           ? 'Cuenta activada.'

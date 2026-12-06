@@ -27,15 +27,9 @@ function values(req) {
 
 /** @param {import('express').Request} req @param {import('express').Response} res @param {Record<string, unknown>} data @param {number} [status] */
 function renderForm(req, res, data, status = 200) {
-  res
-    .status(status)
-    .render(
-      'admin/commerce-type-form',
-      adminView(req, data.editing ? 'Editar tipo de comercio' : 'Nuevo tipo de comercio', {
-        ...data,
-        ...typeNavigation(req.query),
-      }),
-    );
+  const title = data.editing ? 'Editar tipo de comercio' : 'Nuevo tipo de comercio';
+  const view = adminView(req, title, { ...data, ...typeNavigation(req.query) });
+  res.status(status).render('admin/commerce-type-form', view);
 }
 
 export class CommerceTypeController {

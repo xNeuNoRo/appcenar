@@ -164,9 +164,8 @@ test('crea, lista y edita tipos conservando el icono cuando no se reemplaza', as
   assert.ok(form.text.includes(path + '/icon'));
   await save(base + '/new', 'created').expect(409);
   const context = '?q=' + suffix;
-  await save(path + '/edit' + context, 'edited', null)
-    .expect(303)
-    .expect('Location', base + context);
+  const editedResponse = await save(path + '/edit' + context, 'edited', null).expect(303);
+  assert.equal(editedResponse.headers.location, base + context);
   const saved = await admin.get(base + context).expect(200);
   assert.match(saved.text, /Tipo de comercio actualizado/);
   const edited = await CommerceType.findById(type._id).select('+icon').exec();
