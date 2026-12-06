@@ -9,6 +9,7 @@ import { requestLogger } from './infrastructure/logger/logger.js';
 import { createSessionMiddleware } from './infrastructure/session/session.js';
 import { healthRoutes } from './modules/health/health.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
+import clientRoutes from './modules/client/client.routes.js';
 import commerceRoutes from './modules/commerce/commerce.routes.js';
 import homeRoutes from './modules/home/home.routes.js';
 import authRoutes from './modules/auth/auth.routes.js';
@@ -54,6 +55,7 @@ export function createApp({ config, logger, sessionStore, isReady, accountMailer
     'registration-passwords',
     'admin-navigation',
     'commerce-navigation',
+    'client-navigation',
   ]) {
     hbs.registerPartial(
       name,
@@ -93,6 +95,7 @@ export function createApp({ config, logger, sessionStore, isReady, accountMailer
   app.use('/', userRoutes);
   app.use('/admin', adminRoutes);
   app.use('/commerce', commerceRoutes);
+  app.use('/client', clientRoutes);
   app.use('/', homeRoutes);
   if (app.locals.uiPreviewEnabled) app.use('/ui', uiRoutes);
 

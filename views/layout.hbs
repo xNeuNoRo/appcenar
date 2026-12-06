@@ -35,6 +35,9 @@
           {{> commerce-navigation}}
           <div class="ac-preview-content">{{{body}}}</div>
         </div>
+      {{else if clientWorkspace}}
+        {{> client-navigation}}
+        {{{body}}}
       {{else}}
         {{{body}}}
       {{/if}}

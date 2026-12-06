@@ -1,0 +1,39 @@
+<section data-enter>
+  <a href="/client" class="d-inline-flex align-items-center gap-2 mb-3"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a tipos de comercio</a>
+  <p class="ac-kicker">Descubre comercios</p>
+  <h1>{{type.name}}</h1>
+  <form method="get" action="/client/types/{{type.id}}" class="ac-card mb-3">
+    <div class="row align-items-end g-3">
+      <div class="col-md-9">{{> field id="search" name="q" type="search" label="Buscar comercios por nombre" value=search placeholder="Escribe el nombre del comercio"}}</div>
+      <div class="col-md-3"><button class="btn ac-btn w-100" type="submit">Buscar</button></div>
+    </div>
+    {{#if search}}<a class="d-inline-block mt-3" href="/client/types/{{type.id}}">Limpiar búsqueda</a>{{/if}}
+  </form>
+  <p class="ac-muted" role="status">{{total}} comercios disponibles{{#if search}} · {{matching}} resultados de búsqueda{{/if}}</p>
+  {{#if rows}}
+    <div class="ac-grid">
+      {{#each rows}}
+        <article class="ac-card ac-market-card" data-enter>
+          <a href="/client/commerces/{{id}}" class="ac-market-link">
+            <img class="ac-market-logo" src="/client/commerces/{{id}}/logo" alt="" width="64" height="64" loading="lazy">
+            <h2 class="h5 text-break mb-1">{{name}}</h2>
+            {{#if openingTime}}<p class="ac-muted small mb-0">{{openingTime}} – {{closingTime}}</p>{{/if}}
+            <span class="d-inline-block mt-2">Ver catálogo</span>
+          </a>
+          {{#if favorite}}
+            <span class="ac-chip"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="18" height="18">Guardado en favoritos</span>
+          {{else}}
+            <form method="post" action="/client/types/{{../type.id}}/commerces/{{id}}/favorite">
+              <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+              <input type="hidden" name="q" value="{{../search}}">
+              <button class="btn btn-outline-secondary w-100" type="submit" aria-label="Agregar {{name}} a favoritos"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="20" height="20"> Agregar a favoritos</button>
+            </form>
+          {{/if}}
+        </article>
+      {{/each}}
+    </div>
+    {{#if nextUrl}}<a class="btn btn-outline-secondary mt-3" href="{{nextUrl}}">Siguiente página</a>{{/if}}
+  {{else}}
+    {{> empty heading="No hay comercios" message="No encontramos comercios disponibles con estos criterios."}}
+  {{/if}}
+</section>

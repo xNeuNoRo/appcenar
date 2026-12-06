@@ -1,0 +1,28 @@
+<section data-enter>
+  {{#if commerce.typeId}}<a href="/client/types/{{commerce.typeId}}" class="d-inline-flex align-items-center gap-2 mb-3"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a comercios</a>{{else}}<a href="/client">Volver al inicio</a>{{/if}}
+  <header class="ac-card d-flex align-items-center gap-3 mb-4">
+    <img class="ac-market-logo" src="/client/commerces/{{commerce.id}}/logo" alt="" width="64" height="64">
+    <div class="min-w-0"><p class="ac-kicker mb-1">Catálogo</p><h1 class="h2 text-break mb-1">{{commerce.name}}</h1>{{#if commerce.openingTime}}<p class="ac-muted mb-0">{{commerce.openingTime}} – {{commerce.closingTime}}</p>{{/if}}</div>
+  </header>
+  {{#if categories}}
+    {{#each categories}}
+      <section class="mb-4" aria-labelledby="category-{{id}}">
+        <h2 class="h4 text-break" id="category-{{id}}">{{name}}</h2>
+        <p class="ac-muted text-break">{{description}}</p>
+        <div class="ac-grid">
+          {{#each products}}
+            <article class="ac-card ac-market-card" data-enter>
+              <img class="ac-product-photo" src="/client/commerces/{{../../commerce.id}}/products/{{id}}/image" alt="Imagen de {{name}}" width="256" height="160" loading="lazy">
+              <h3 class="h5 text-break mb-0">{{name}}</h3>
+              <p class="ac-muted text-break mb-0">{{description}}</p>
+              <strong>RD$ {{price}}</strong>
+              <button class="btn ac-btn w-100" type="button" disabled>Agregar al carrito (próximamente)</button>
+            </article>
+          {{/each}}
+        </div>
+      </section>
+    {{/each}}
+  {{else}}
+    {{> empty heading="No hay productos" message="Este comercio todavía no tiene productos disponibles."}}
+  {{/if}}
+</section>

@@ -141,3 +141,41 @@
   color: var(--ac-brand);
   font-weight: 700;
 }
+
+.ac-market-logo {
+  flex: 0 0 auto;
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+  border-radius: var(--ac-radius-sm);
+  background: var(--ac-brand-soft);
+}
+
+.ac-market-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.ac-market-link {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  color: var(--ac-ink);
+  text-decoration: none;
+  flex: 1;
+}
+
+.ac-market-link:hover h2 {
+  text-decoration: underline;
+}
+
+.ac-product-photo {
+  width: 100%;
+  height: 10rem;
+  object-fit: contain;
+  border-radius: var(--ac-radius-sm);
+  background: var(--ac-bg);
+}

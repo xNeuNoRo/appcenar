@@ -1,0 +1,20 @@
+<section class="ac-hero mb-4" data-enter>
+  <p class="ac-kicker">Explora AppCenar</p>
+  <h1>Hola, {{currentUser.name}}.</h1>
+  <p class="mb-0">¿Qué estás buscando hoy? Elige un tipo de comercio para explorar su catálogo.</p>
+</section>
+<section aria-labelledby="types-title">
+  <h2 id="types-title" class="h4 mb-3">Tipos de comercio</h2>
+  {{#if types}}
+    <div class="ac-grid">
+      {{#each types}}
+        <a href="/client/types/{{id}}" class="ac-card ac-link-card d-flex align-items-center gap-3" data-enter>
+          <img class="ac-market-logo" src="/client/types/{{id}}/icon" alt="" width="64" height="64">
+          <h3 class="h5 mb-0 text-break">{{name}}</h3>
+        </a>
+      {{/each}}
+    </div>
+  {{else}}
+    {{> empty heading="No hay tipos de comercio" message="Todavía no hay tipos de comercio disponibles."}}
+  {{/if}}
+</section>
