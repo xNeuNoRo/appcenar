@@ -6,7 +6,8 @@ test('seguimiento refleja el estado real sin inventar fechas de hitos', () => {
   const created = new Date('2026-12-05T14:00:00Z');
   const assigned = new Date('2026-12-05T14:10:00Z');
   const pending = history.clientOrderProgress('pending', created);
-  assert.deepEqual(pending.map((step) => step.reached), [true, false, false]);
+  const reached = pending.map((step) => step.reached);
+  assert.deepEqual(reached, [true, false, false]);
   assert.equal(pending[0].current, true);
   assert.equal(pending[1].timestamp, null);
   const active = history.clientOrderProgress('in_progress', created, assigned);
