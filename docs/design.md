@@ -1,43 +1,29 @@
 # Sistema visual de AppCenar
 
-## Referencias
-
-- [DoorDash / Mobbin, storefront web](https://mobbin.com/explore/screens/3514a909-264b-44c5-b8b7-677a5a0423f1): descubrimiento de comercios y catálogo.
-- [Shopify / Mobbin, dashboard web](https://mobbin.com/explore/screens/f762e81b-05b8-431d-87ee-4447d33a4007): separación entre navegación operativa y contenido.
-- [Swiggy / Pixlpin](https://pixlpin.com/apps/swiggy?type=home): búsqueda, categorías y barra de carrito móvil.
-- [Uber Eats / Pixlpin](https://pixlpin.com/apps/uber-eats?type=home): categorías y descubrimiento de restaurantes en pantallas pequeñas.
-
-Las referencias públicas permiten consultar los patrones y las descripciones de las pantallas. No se han copiado capturas, marcas ni recursos privados. Los diseños de AppCenar son propios.
-
 ## Identidad
 
-Verde bosque para acciones, crema cálida para el fondo y naranja terracota para acentos no interactivos. Tipografía del sistema (sin descargas de fuentes), títulos compactos, superficies blancas y bordes discretos. Las imágenes reales de comercios y productos pertenecen al catálogo, no a esta capa. Se evita inventar ratings, promociones o tiempos de entrega.
+Bosque profundo para superficies inversas, verde para acciones, cítrico como acento de identidad y papel cálido como fondo. El isotipo original combina plato y campana de servicio; se sirve localmente como SVG y favicon. Tipografía del sistema con escala fluida, sin CDN ni fuentes descargadas. La imagen del producto es contenido real del comercio, no decoración artificial.
 
-## Uso
+## Fundamentos y contratos
 
-- Bootstrap local aporta grid, formularios y controles interactivos; las clases de AppCenar definen la identidad.
-- Los tokens están en public/css/tokens.css. Base y componentes se mantienen separados de los layouts.
-- El documento común views/layout.hbs incluye cabecera, skip link, contenido y pie; la navegación operativa se activa con el contexto workspace y el partial workspace-navigation.
-- Los componentes de campo, aviso, estado vacío y navegación son partials de hbs. El atributo id de cada campo debe ser único; usar errores de servidor con aria-describedby.
-- Lucide se sirve localmente como SVG decorativo (alt vacío). Un control de solo icono debe llevar un nombre accesible.
-- Motion se utiliza para entradas breves y no esenciales. Sin JavaScript el contenido sigue visible. Se respeta prefers-reduced-motion.
-- No se utiliza innerHTML con datos del usuario, estilos inline ni scripts inline. Se mantiene Helmet.
-- Los cuatro perfiles tienen una vista de referencia en /ui/client, /ui/commerce, /ui/delivery y /ui/admin, disponibles solo en development/qa. No son pantallas funcionales ni contienen información real. Se sustituyen por los módulos reales conforme avance el roadmap.
-- AUTH-01 sustituye el inicio provisional por el login; las referencias permanecen en /ui. El login reutiliza los campos y botones del sistema visual e incluye un control accesible de visibilidad de contraseña.
+- `public/css/tokens.css`: roles semánticos de color, pares de estado, escala tipográfica, espaciado de 4 px, radios, elevación, transición y objetivo táctil de 44 px. Bootstrap consume esos mismos tokens donde corresponde.
+- `base.css`: tipografía, foco, accesibilidad y movimiento reducido; `components.css`: primitivas reutilizables; `layout.css`: composición de página; `auth.css`: autenticación; `experience.css`: interacciones específicas en evolución. `library.css` solo se carga en previews.
+- Priorizar una acción primaria por contexto. `ac-btn`, `ac-btn-secondary` y `ac-btn-danger` distinguen intención sin depender exclusivamente del color. Los enlaces navegan; las mutaciones usan formularios POST con CSRF.
+- `status-pill` muestra texto y un indicador visual; los tonos de pedido son pending, in_progress y completed; las cuentas usan active/inactive. Success, warning, info y danger son variantes de presentación, no nuevos estados de dominio.
+- `metric-card` usa un ID único, etiqueta, icono y valor del servidor. Puede mostrar fecha y variante primaria. No se agregan cifras ni tendencias inventadas. Los identificadores data-metric siguen disponibles para pruebas.
+- `field` conserva label, id, name, error, autocomplete y required; acepta hint opcional. El asterisco es visual, required es nativo y los mensajes están asociados mediante aria-describedby. No reemplaza express-validator.
+- `empty` acepta título, descripción e icono y, cuando existe un destino real, actionUrl/actionLabel. Evitar CTAs sin comportamiento. `notice` informa con texto y no bloquea.
+- Lucide se sirve localmente como SVG decorativo. Acciones de solo icono necesitan nombre accesible. Motion es una mejora no esencial y respeta prefers-reduced-motion. No usar innerHTML con datos de usuarios ni scripts/estilos inline; conservar Helmet.
+- Las tablas mantienen semántica y desplazamiento horizontal contenido con una región enfocable por teclado. No se truncan datos relevantes.
 
-- El registro personal/comercial comparte una vista y un partial de contraseñas. Los formularios conservan entradas no sensibles, muestran errores asociados a campos y usan controles nativos de archivo, rol, tipo y horario. Las imágenes deben seleccionarse nuevamente si el formulario falla; el servidor no conserva archivos de registros inválidos.
+## Biblioteca renderizada
 
-- Activación y recuperación reutilizan campos, tarjetas y el partial de nueva contraseña. Los enlaces inválidos muestran una salida accionable; la confirmación de activación evita que un GET consuma el token.
+`/ui/components` está disponible solo en development y QA. Renderiza los mismos parciales usados por pedidos, cuentas, métricas y formularios reales, con datos ilustrativos claramente identificados. Los cuatro previews de rol permanecen en `/ui/client`, `/ui/commerce`, `/ui/delivery` y `/ui/admin`. No ejecutan operaciones ni sustituyen evidencia de rutas reales.
 
-- El espacio administrativo usa navegación lateral reutilizable, colapsable en móvil, indicador de ruta actual, tablas con desplazamiento contenido, estados textuales y confirmación de mutaciones. Los listados y el dashboard consultan los indicadores persistidos del dominio de pedidos y productos.
+Las capturas de la biblioteca a 320, 390, 768, 1024 y 1440 px se adjuntan al artefacto browser-review. Playwright comprueba el contraste de las etiquetas de estado (4.5:1 mínimo), campos con error y ayuda, foco, acciones, ausencia de desbordamiento y recursos fallidos. Esto no equivale a una auditoría WCAG integral ni a aprobación humana de las capturas.
 
-## Criterios de diseño
+## Composición por rol
 
-Cliente: navegación superior, búsqueda, categorías y catálogo; carrito lateral y acceso móvil al resumen de una unidad por producto. Comercio/admin: navegación operativa lateral en escritorio, navegación colapsable en móvil. Delivery: contenido compacto, acciones accesibles y prioridad de entrega. Las reglas de pedidos, visibilidad de dirección y permisos se implementan en sus tareas de negocio, no en CSS.
+Cliente: descubrimiento y catálogo, navegación contextual, carrito lateral y acceso móvil al resumen. Comercio/admin: espacios operativos con navegación lateral en escritorio y acceso visible a los módulos en móvil. Delivery: mobile-first, prioridad del pedido activo y acciones táctiles. Los flujos se reconstruyen en el [roadmap de experiencia](experience-roadmap.md); la biblioteca no certifica todos los módulos.
 
-## Refinamiento de interfaces funcionales
-
-- Navegación lateral a partir de 992 px; por debajo, el menú operativo usa `details` nativo. Sin JavaScript queda abierto y usable. Se indica el módulo activo también en rutas de edición, confirmación y detalle.
-- Los pedidos dentro del espacio comercial usan una columna hasta 1199 px; el catálogo de cliente incluye un enlace de salto al carrito en móvil. Las líneas de producto separan nombre y precio en pantallas estrechas, sin truncar información.
-- Las tablas administrativas y de catálogo conservan su semántica y permiten desplazamiento horizontal por teclado en una región con nombre accesible. Los controles de formularios tienen un borde de mayor contraste, foco visible y estados de error diferenciados.
-- El login precede al contenido promocional en el orden del documento y en móvil. Las vistas comparten el layout, los tokens y los componentes existentes; no se incorpora un segundo sistema de diseño.
+Las referencias de DoorDash, Shopify, Swiggy y Uber Eats se utilizaron para estudiar patrones generales, no para copiar capturas, marcas o implementación. No se inventan ratings, promociones, comercios ni tiempos de entrega en producción.

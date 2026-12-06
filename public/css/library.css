@@ -1,0 +1,106 @@
+/* Galería de desarrollo/QA: usa los componentes productivos sin duplicarlos. */
+.ac-system-library {
+  max-width: 75rem;
+  margin-inline: auto;
+}
+
+.ac-library-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--ac-space-6);
+  align-items: center;
+  background: var(--ac-dark);
+  color: #fff;
+  padding: clamp(var(--ac-space-6), 4vw, var(--ac-space-12));
+}
+
+.ac-library-cover h1 {
+  color: #fff;
+  max-width: 20ch;
+}
+
+.ac-library-cover p:not(.ac-kicker) {
+  color: #e2f3e5;
+  max-width: 60ch;
+}
+
+.ac-library-cover .ac-kicker {
+  color: var(--ac-lime);
+}
+
+.ac-library-cover img {
+  width: clamp(4rem, 12vw, 7rem);
+  height: auto;
+  outline: 1px solid rgb(255 255 255 / 24%);
+  border-radius: var(--ac-radius);
+}
+
+.ac-library-section {
+  display: grid;
+  gap: var(--ac-space-4);
+  margin-bottom: var(--ac-space-8);
+}
+
+.ac-library-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--ac-space-3);
+}
+
+.ac-swatch {
+  min-height: 7.5rem;
+  border-radius: var(--ac-radius);
+  display: grid;
+  align-content: end;
+  gap: var(--ac-space-1);
+  padding: var(--ac-space-4);
+  font-size: var(--ac-text-sm);
+}
+
+.ac-swatch strong {
+  font-size: var(--ac-text-lg);
+}
+
+.ac-swatch-brand {
+  background: var(--ac-brand);
+  color: #fff;
+}
+
+.ac-swatch-dark {
+  background: var(--ac-dark);
+  color: #fff;
+}
+
+.ac-swatch-lime {
+  background: var(--ac-lime);
+  color: var(--ac-dark);
+}
+
+.ac-swatch-paper {
+  background: var(--ac-surface);
+  color: var(--ac-ink);
+  border: 1px solid var(--ac-border);
+}
+
+.ac-type-display {
+  font-size: var(--ac-heading-lg);
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  line-height: 1.16;
+}
+
+.ac-library-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--ac-space-4);
+}
+
+@media (max-width: 575.98px) {
+  .ac-library-cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-library-cover img {
+    grid-row: 1;
+  }
+}

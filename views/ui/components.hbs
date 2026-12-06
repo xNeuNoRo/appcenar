@@ -1,0 +1,70 @@
+<div class="ac-system-library">
+  <a href="/ui" class="d-inline-flex align-items-center gap-2 mb-3"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a las referencias</a>
+  <header class="ac-card ac-library-cover mb-4">
+    <div>
+      <p class="ac-kicker mb-2">AppCenar · Design system</p>
+      <h1 class="mb-3">Una identidad, cuatro experiencias.</h1>
+      <p class="mb-0">Componentes reales de la plataforma, con datos ilustrativos exclusivamente de QA. Esta biblioteca no ejecuta operaciones de negocio.</p>
+    </div>
+    <img src="/assets/images/brand-mark.svg" width="112" height="112" alt="Marca AppCenar">
+  </header>
+  <section class="ac-library-section" aria-labelledby="palette-title">
+    <div><p class="ac-kicker mb-1">01 · Fundamentos</p><h2 id="palette-title">Color y contraste</h2><p class="ac-muted">Bosque para acción, cítrico para identidad, estados con significado independiente.</p></div>
+    <div class="ac-library-swatches">
+      <div class="ac-swatch ac-swatch-brand"><strong>Acción</strong><span>Marca</span></div>
+      <div class="ac-swatch ac-swatch-dark"><strong>Bosque</strong><span>Superficie inversa</span></div>
+      <div class="ac-swatch ac-swatch-lime"><strong>Cítrico</strong><span>Acento de identidad</span></div>
+      <div class="ac-swatch ac-swatch-paper"><strong>Papel</strong><span>Superficie base</span></div>
+    </div>
+    <div class="ac-card">
+      <p class="ac-kicker mb-2">Jerarquía tipográfica</p>
+      <p class="ac-type-display mb-3">Tu próximo antojo.</p>
+      <h3 class="h4">Descubre comercios</h3>
+      <p class="mb-2">Texto de lectura para explicar el contexto de una acción sin competir con ella.</p>
+      <p class="small ac-muted mb-0">Texto auxiliar y metadatos · RD$ 1,250.00</p>
+    </div>
+  </section>
+  <section class="ac-library-section" aria-labelledby="actions-title">
+    <div><p class="ac-kicker mb-1">02 · Interacción</p><h2 id="actions-title">Acciones, formularios y estados</h2></div>
+    <div class="ac-library-columns">
+      <article class="ac-card">
+        <h3 class="h5 mb-3">Jerarquía de acciones</h3>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="#empty-sample" class="btn ac-btn">Continuar <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>
+          <a href="#palette-title" class="btn ac-btn-secondary">Volver</a>
+          <button type="button" class="btn ac-btn-danger" disabled>Eliminar</button>
+          <button type="button" class="btn ac-btn" disabled>No disponible</button>
+        </div>
+        <h3 class="h5 mb-3">Estado del pedido y la cuenta</h3>
+        <div class="d-flex flex-wrap gap-2 mb-4" data-status-samples>
+          {{> status-pill tone="pending" label="Pendiente"}}
+          {{> status-pill tone="in_progress" label="En proceso"}}
+          {{> status-pill tone="completed" label="Completado"}}
+          {{> status-pill tone="active" label="Activo"}}
+          {{> status-pill tone="inactive" label="Inactivo"}}
+          {{> status-pill tone="danger" label="Error"}}
+        </div>
+        {{> notice message="Tu pedido conserva los precios al momento de confirmarlo."}}
+      </article>
+      <article class="ac-card">
+        <h3 class="h5 mb-3">Campos con contexto</h3>
+        <div class="d-grid gap-3">
+          {{> field id="library-name" name="name" type="text" label="Nombre" placeholder="Ej. Café del barrio" required=true hint="Nombre que verán tus clientes."}}
+          {{> field id="library-email" name="email" type="email" label="Correo electrónico" value="correo" error="Introduce un correo válido." hint="Solo se utiliza para tu cuenta." required=true}}
+          <div class="ac-field"><label for="library-category">Categoría</label><select id="library-category" class="form-select"><option>Restaurantes</option><option>Mercados</option></select></div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="ac-library-section" aria-labelledby="metrics-title">
+    <div><p class="ac-kicker mb-1">03 · Operación</p><h2 id="metrics-title">Métricas y contenido</h2><p class="ac-muted">Ejemplos ficticios de las tarjetas reutilizadas en administración.</p></div>
+    <div class="ac-grid">
+      {{> metric-card id="library-orders" label="Pedidos históricos" icon="shopping-bag" value="128" primary=true}}
+      {{> metric-card id="library-today" label="Pedidos de hoy" icon="calendar" value="24"}}
+      {{> metric-card id="library-products" label="Productos creados" icon="package" value="56"}}
+    </div>
+    <div id="empty-sample">
+      {{> empty heading="Todavía no hay productos" message="El estado vacío explica cómo empezar y ofrece una salida útil." icon="package" actionUrl="#actions-title" actionLabel="Ver acciones"}}
+    </div>
+  </section>
+</div>

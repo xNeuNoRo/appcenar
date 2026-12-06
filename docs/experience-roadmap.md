@@ -8,8 +8,8 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 
 | Tarea | Alcance | Salida verificable | Estado |
 | --- | --- | --- | --- |
-| UX-00 | Estabilización y auditoría inicial | Inventario completo, baseline, problemas de navegación y compra; CI verde antes de avanzar. | En curso |
-| UX-01 | Identidad y sistema de diseño | Tokens semánticos, escala tipográfica, iconografía, superficies, componentes y muestras renderizadas. | Pendiente |
+| UX-00 | Estabilización y auditoría inicial | Inventario completo, baseline, problemas de navegación y compra; CI verde antes de avanzar. | Estabilización aprobada (CI 47660779270) |
+| UX-01 | Identidad y sistema de diseño | Tokens semánticos, escala tipográfica, iconografía, superficies, componentes y muestras renderizadas. | Implementado; CI y revisión visual pendientes |
 | UX-02 | Shells y navegación | Cliente orientado a compra; comercio/admin orientados a operación; delivery mobile-first; rutas activas, teclado, retorno contextual. | Pendiente |
 | UX-03 | Autenticación y onboarding | Login, registro personal/comercial, activación, reenvío, recuperación, reset y resultados; W01–W07. | Pendiente |
 | UX-04 | Marketplace | Inicio, tipos, descubrimiento, comercios, búsqueda, conteos y estados vacíos; W08–W14. | Pendiente |
@@ -66,3 +66,8 @@ El PR #20 ya contiene cambios transversales sin publicar; se conserva como rama 
 ## Certificación final
 
 Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-web.md). Registrar evidencia de los 54 criterios web y nueve obligaciones, incluyendo entrega de correo real, persistencia, administrador y smoke en Railway según [production.md](production.md). La evaluación académica incluye defensa; no prometer puntuación. ApiCenar permanece fuera de este roadmap.
+
+## Registro de avances
+
+- UX-00: CI completo aprobado en el commit `7dca38371a7b0d9f39f59aaa935e6b41232c365c` ([ejecución 47660779270](https://github.com/xNeuNoRo/appcenar/actions/runs/47660779270)).
+- UX-01: identidad local, tokens semánticos, primitivas compartidas y biblioteca real en QA. Se aplican las primitivas a rutas productivas sin cambiar el dominio. La revisión visual y la regresión deben verificarse antes de cerrar el incremento. No se considera terminado el rediseño de los flujos restantes.
