@@ -1,0 +1,21 @@
+<header class="ac-header">
+  <div class="ac-container ac-header-inner">
+    {{> brand}}
+    {{#if preview}}
+      <span class="ac-chip">Vista de diseño</span>
+    {{else if currentUser}}
+      <div class="ac-session-tools">
+        <div class="ac-header-context">
+          <span class="ac-account-mark"><img class="ac-icon" src="/assets/icons/user-round.svg" alt="" width="20" height="20"></span>
+          <div class="ac-session-identity">
+            <strong>{{currentUser.name}}</strong>
+            <span class="d-block">{{#if adminWorkspace}}Administración{{else if commerceWorkspace}}Comercio{{else if deliveryWorkspace}}Delivery{{else}}Mi cuenta{{/if}}</span>
+          </div>
+        </div>
+        {{#if adminWorkspace}}{{> sign-out}}{{else if commerceWorkspace}}{{> sign-out}}{{else if deliveryWorkspace}}{{> sign-out}}{{else if clientWorkspace}}{{> sign-out}}{{/if}}
+      </div>
+    {{else}}
+      <span class="ac-muted small">Tu próxima comida empieza aquí</span>
+    {{/if}}
+  </div>
+</header>

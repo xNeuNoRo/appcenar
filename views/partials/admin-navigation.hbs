@@ -1,11 +1,1 @@
-<aside class="ac-side ac-operational-nav">
-  <div class="ac-operational-menu">
-    <p class="ac-nav-caption">Administración · Navegación</p>
-    <div class="ac-side-heading"><span class="ac-kicker">Gestión de plataforma</span><strong>{{currentUser.name}}</strong></div>
-    {{> navigation}}
-    <form method="post" action="/logout" class="mt-3">
-      <input type="hidden" name="_csrf" value="{{csrfToken}}">
-      <button class="btn btn-outline-secondary w-100" type="submit">Cerrar sesión</button>
-    </form>
-  </div>
-</aside>
+{{> operational-navigation roleTitle="Administración" roleDescription="Gestión de plataforma" roleIcon="shield-check"}}
