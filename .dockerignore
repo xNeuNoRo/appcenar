@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+**/.env
+**/.env.*
+node_modules
+coverage
+playwright-report
+test-results
+*.log
+public/uploads
+tests
+docs
