@@ -32,7 +32,7 @@ export function renderClient(req, res, page, title, data, status = 200) {
       ...item,
       current:
         path === item.href ||
-        (item.href === '/client' && /^\/client\/(?:types|commerces)\//.test(path)) ||
+        (item.href === '/client' && /^\/client\/(?:types|commerces)(?:\/|$)/.test(path)) ||
         (item.href !== '/client' && path.startsWith(item.href + '/')),
     })),
     csrfToken: getCsrfToken(req),

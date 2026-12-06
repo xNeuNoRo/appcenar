@@ -2,7 +2,7 @@ import { clientActor as actor, renderClient as render } from './client.presenter
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
 import { OrderService } from '../orders/order.service.js';
 import { MarketplaceService } from './marketplace.service.js';
-import { searchText } from './marketplace.query.js';
+import { marketplaceUrl } from './marketplace.query.js';
 
 /** @param {import('express').Response} res */
 function missing(res) {
@@ -32,20 +32,49 @@ export class ClientController {
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async commerces(req, res) {
+    return ClientController.renderMarketplace(req, res, String(req.params.typeId));
+  }
+
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static async discover(req, res) {
+    return ClientController.renderMarketplace(req, res, null);
+  }
+
+  /**
+   * @private
+   * @param {import('express').Request} req
+   * @param {import('express').Response} res
+   * @param {string | null} typeId
+   */
+  static async renderMarketplace(req, res, typeId) {
     const result = await MarketplaceService.commerces(
       actor(res),
-      req.params.typeId,
+      typeId,
       req.query.q,
       req.query.cursor,
     );
     if (!result) return missing(res);
-    const query = new URLSearchParams({ q: result.search });
-    if (result.nextCursor) query.set('cursor', result.nextCursor);
-    render(req, res, 'commerces', result.type.name, {
+
+    const { type, search, cursor, nextCursor, types, total, matching } = result;
+    const selectedType = type?.id ?? null;
+    const action = marketplaceUrl(selectedType, '');
+    render(req, res, 'commerces', type?.name ?? 'Explora comercios', {
       ...result,
-      nextUrl: result.nextCursor
-        ? '/client/types/' + result.type.id + '?' + query.toString()
-        : null,
+      allTypes: !type,
+      action,
+      totalLabel: total === 1 ? '1 comercio disponible' : total + ' comercios disponibles',
+      matchingLabel: matching === 1 ? '1 resultado de búsqueda' : matching + ' resultados de búsqueda',
+      typeLinks: [
+        { name: 'Todos', href: marketplaceUrl(null, search), current: !type },
+        ...types.map((item) => ({
+          ...item,
+          href: marketplaceUrl(item.id, search),
+          current: item.id === selectedType,
+        })),
+      ],
+      clearUrl: action,
+      firstUrl: cursor ? marketplaceUrl(selectedType, search) : null,
+      nextUrl: nextCursor ? marketplaceUrl(selectedType, search, nextCursor) : null,
     });
   }
 
@@ -73,8 +102,8 @@ export class ClientController {
     const id = String(req.params.id);
     const typeId = String(req.params.typeId);
     if (!(await MarketplaceService.addFavorite(actor(res), id, typeId))) return missing(res);
-    const query = new URLSearchParams({ q: searchText(req.body?.q) });
-    res.redirect(303, '/client/types/' + typeId + '?' + query.toString());
+    const scope = req.body?.scope === 'all' ? null : typeId;
+    res.redirect(303, marketplaceUrl(scope, req.body?.q, req.body?.cursor));
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */

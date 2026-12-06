@@ -12,3 +12,19 @@ export function searchText(value) {
 export function literalSearch(value) {
   return new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 }
+
+/**
+ * URLs internas del descubrimiento. Solo se conservan filtros normalizados.
+ * @param {string | null} typeId
+ * @param {unknown} search
+ * @param {unknown} [cursor]
+ */
+export function marketplaceUrl(typeId, search, cursor) {
+  const path = typeId ? '/client/types/' + typeId : '/client/commerces';
+  const query = new URLSearchParams();
+  const value = searchText(search);
+  if (value) query.set('q', value);
+  if (isClientResourceId(cursor)) query.set('cursor', cursor);
+  const suffix = query.toString();
+  return suffix ? path + '?' + suffix : path;
+}
