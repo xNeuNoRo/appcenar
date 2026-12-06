@@ -310,7 +310,6 @@
   color: var(--ac-neutral-ink);
   max-width: 100%;
   overflow-wrap: normal;
-  white-space: nowrap;
 }
 
 .ac-status::before {

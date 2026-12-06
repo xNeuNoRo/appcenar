@@ -8,6 +8,8 @@ import { hashPassword } from '../../src/modules/auth/password.js';
 test('cliente: selecciona productos, dirección y crea un pedido pendiente', async ({
   page,
   isMobile,
+  browser,
+  baseURL,
 }) => {
   const suffix = randomUUID().slice(0, 12);
   const username = 'order-client-' + suffix;
@@ -70,6 +72,31 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
       await expect(page).toHaveURL(/#cart-summary$/);
     } else {
       await expect(jump).toBeHidden();
+    }
+    const add = page.getByRole('button', { name: 'Agregar al carrito' });
+    const mutation = '**/cart/add*';
+    await page.route(mutation, (route) => route.abort());
+    await add.click();
+    await expect(page.getByText(/No pudimos confirmar el cambio/)).toBeVisible();
+    await expect(add).toBeDisabled();
+    await page.unroute(mutation);
+    await page.getByRole('link', { name: 'Actualizar catálogo' }).click();
+    await expect(add).toBeEnabled();
+    const fallbackContext = await browser.newContext({
+      baseURL,
+      storageState: await page.context().storageState(),
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 780 },
+    });
+    try {
+      const fallback = await fallbackContext.newPage();
+      await fallback.goto('/client/commerces/' + commerce.insertedId + '?p=Plato');
+      await fallback.getByRole('button', { name: 'Agregar al carrito' }).click();
+      await expect(fallback.getByText('Agregado al carrito')).toBeVisible();
+      await fallback.getByRole('button', { name: 'Quitar Plato QA' }).click();
+      await expect(fallback.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+    } finally {
+      await fallbackContext.close();
     }
     const documentTime = await page.evaluate(() => performance.timeOrigin);
     await page.getByRole('button', { name: 'Agregar al carrito' }).click();

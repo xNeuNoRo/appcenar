@@ -22,7 +22,8 @@ document.addEventListener('submit', async (event) => {
   }
 
   cartPending = true;
-  const submitButtons = view.querySelectorAll('[data-cart-mutation] button[type="submit"]:not(:disabled)');
+  const selector = '[data-cart-mutation] button[type="submit"]:not(:disabled)';
+  const submitButtons = view.querySelectorAll(selector);
   const buttons = [...submitButtons].filter((button) => button instanceof HTMLButtonElement);
   for (const button of buttons) button.disabled = true;
   view.setAttribute('aria-busy', 'true');

@@ -101,6 +101,9 @@ test('administración muestra indicadores reales y conteos de pedidos por rol', 
       await captureScreen(page, 'admin-directorio-' + path);
       const row = page.getByRole('row').filter({ hasText: email + '@example.test' });
       await expect(row.locator('[data-order-count]')).toHaveText(count);
+      await expect(row.locator('.ac-status')).toHaveCSS('white-space', 'nowrap');
+      const action = row.locator('.ac-table-actions .btn');
+      expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     }
     await expect(page.getByRole('columnheader', { name: 'Entregados' })).toBeVisible();
   } finally {

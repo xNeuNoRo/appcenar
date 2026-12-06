@@ -79,6 +79,13 @@ for (const model of roles) {
             }),
           );
           expect(labelsFit).toBe(true);
+          const reserve = await nav.evaluate((element) => {
+            const body = element.ownerDocument.body;
+            const style = body.ownerDocument.defaultView?.getComputedStyle(body);
+            return Number.parseFloat(style?.paddingBottom ?? '0');
+          });
+          const bounds = await nav.boundingBox();
+          expect(reserve).toBeGreaterThanOrEqual(bounds?.height ?? 0);
         }
         if (!model.personal && width >= 992) expect(metrics.mainAfterRail).toBe(true);
         await captureScreen(page, 'shell-' + model.role.toLowerCase() + '-' + width);

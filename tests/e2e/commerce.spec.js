@@ -65,10 +65,26 @@ test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
     await page
       .locator('#image')
       .setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: image });
-    await expect(page.locator('[data-image-preview] img')).toBeVisible();
+    const preview = page.locator('[data-image-preview] img');
+    await expect(preview).toBeVisible();
+    await page.locator('#image').setInputFiles({
+      name: 'oversize.png',
+      mimeType: 'image/png',
+      buffer: Buffer.alloc(2 * 1024 * 1024 + 1),
+    });
+    await expect(preview).toBeHidden();
+    await expect(page.getByText(/La imagen supera los 2 MB/)).toBeVisible();
+    await page
+      .locator('#image')
+      .setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: image });
+    await expect(preview).toBeVisible();
     await page.getByRole('button', { name: 'Crear producto' }).click();
     const row = page.getByRole('row').filter({ hasText: 'Empanada QA' });
     await expect(row).toContainText('125.50');
+    const actions = row.locator('.ac-table-actions .btn');
+    for (const action of await actions.all()) {
+      expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
     await captureScreen(page, 'comercio-productos-filtrados');
     await page.getByLabel('Buscar por nombre').fill('Empanada');
     await page.getByRole('button', { name: 'Buscar', exact: true }).click();

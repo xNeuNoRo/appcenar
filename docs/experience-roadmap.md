@@ -20,8 +20,8 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 | UX-09 | Catálogo del comercio | Perfil, categorías, productos, imágenes, edición y confirmaciones; W31–W38. | CI aprobado; revisión visual realizada |
 | UX-10 | Delivery | Pedido activo, dirección autorizada, entrega, historial y perfil; W39–W42. | CI aprobado; revisión visual pendiente |
 | UX-11 | Dashboard y directorios administrativos | Indicadores reales, tablas, estados y acciones de clientes, deliveries, comercios; W43–W46. | CI aprobado; revisión visual realizada |
-| UX-12 | Mantenimientos administrativos | ITBIS, administradores, tipos de comercio, validación y acciones destructivas; W47–W54. | Implementado; CI y revisión visual pendientes |
-| UX-13 | Calidad transversal | Feedback, errores, carga, estados vacíos, accesibilidad, teclado, movimiento reducido, conflictos, desbordamientos y fallback sin JS. | Pendiente |
+| UX-12 | Mantenimientos administrativos | ITBIS, administradores, tipos de comercio, validación y acciones destructivas; W47–W54. | CI aprobado; revisión visual pendiente |
+| UX-13 | Calidad transversal | Feedback, errores, carga, estados vacíos, accesibilidad, teclado, movimiento reducido, conflictos, desbordamientos y fallback sin JS. | Implementado; CI y revisión visual pendientes |
 | UX-14 | Certificación visual y funcional | Revisar pantallas y estados reales en desktop/móvil; W01–W54, T01–T09, regresión completa y evidencia. | Pendiente |
 | UX-15 | Integración y producción | CI aprobado, revisión, rebase merge, CI de main, limpieza de rama, despliegue certificado, PROD-01 y QA-02. | Pendiente |
 
@@ -106,3 +106,6 @@ Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-we
 
 - UX-11: [CI 47676587946](https://github.com/xNeuNoRo/appcenar/actions/runs/47676587946) aprobado en los tres jobs (56 unitarias, 67 integración). Revisadas 10 capturas de dashboard y directorios en escritorio/móvil. Pendiente UX-13: evitar que las etiquetas de estado se dividan dentro de una palabra, preservar acciones y teléfonos legibles y mejorar la ergonomía de las tablas con desplazamiento horizontal.
 - UX-12: configuración del ITBIS, editores de administradores y tipos de comercio, confirmaciones de estado y eliminación con alcance explícito. Búsqueda literal de tipos antes de paginar, retorno contextual y mensajes tras persistencia. Se mantienen las restricciones de credenciales, CSRF, impuestos y transacciones de eliminación. Pendiente CI y revisión visual.
+
+- UX-12: [CI 47678551376](https://github.com/xNeuNoRo/appcenar/actions/runs/47678551376) aprobado en los tres jobs.
+- UX-13: tablas con columnas legibles, acciones táctiles compartidas, indicaciones de desplazamiento, selector con indicador visible, reserva inferior de navegación, reducción de animaciones y captura dual viewport/página completa para móvil. Recuperación contextual de conflictos, bloqueo de mutaciones de carrito tras resultado incierto hasta recargar, avisos de imagen y foco en campos inválidos. Regresión de carrito sin JS, fallo de red, imagen sobredimensionada, espacio de navegación y acciones. Pendientes CI y revisión visual; no equivale a auditoría WCAG completa.
