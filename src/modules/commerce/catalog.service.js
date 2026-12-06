@@ -8,7 +8,7 @@ import { literalSearch, searchText } from '../../shared/search.js';
 
 const PAGE_SIZE = 30;
 
-/** @param {unknown} id */
+/** @param {unknown} id @returns {id is string} */
 export function isCatalogId(id) {
   return typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id);
 }
