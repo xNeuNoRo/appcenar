@@ -1,12 +1,16 @@
-<section class="ac-card ac-confirmation mx-auto ac-register-complete" data-enter>
-  <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/alert-triangle.svg" alt="" width="24" height="24"></span>
-  <h1 class="h2">{{title}}</h1>
-  <p>{{#if address}}¿Estás seguro de que deseas eliminar esta dirección?{{else}}¿Estás seguro de que deseas quitar este comercio de tus favoritos?{{/if}}</p>
-  <div class="alert alert-warning"><strong class="text-break">{{name}}</strong>{{#if address}}<p class="mb-0 mt-2">Esta acción es irreversible.</p>{{/if}}</div>
-  <form method="post" action="/client/{{collection}}/{{id}}/delete" class="d-flex flex-wrap justify-content-between gap-3">
-    <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <input type="hidden" name="confirm" value="true">
-    <a class="btn btn-outline-secondary" href="/client/{{collection}}">Cancelar</a>
-    <button class="btn btn-danger" type="submit">{{#if address}}Confirmar eliminación{{else}}Confirmar retiro{{/if}}</button>
-  </form>
+<section class="ac-account-confirm" data-enter>
+  <div class="ac-card">
+    <span class="ac-icon-tile ac-confirm-danger"><img class="ac-icon" src="/assets/icons/alert-triangle.svg" alt="" width="24" height="24"></span>
+    <p class="ac-kicker mb-2">Confirma tu decisión</p>
+    <h1 class="h2">{{title}}</h1>
+    <p>{{#if address}}¿Estás seguro de que deseas eliminar esta dirección?{{else}}¿Estás seguro de que deseas quitar este comercio de tus favoritos?{{/if}}</p>
+    <div class="ac-confirm-target"><img class="ac-icon" src="/assets/icons/{{#if address}}map-pin{{else}}heart{{/if}}.svg" alt="" width="24" height="24"><strong class="text-break">{{name}}</strong></div>
+    <p class="small ac-muted mt-3">{{#if address}}Esta dirección dejará de aparecer al realizar nuevos pedidos. No se modifican los pedidos anteriores.{{else}}Podrás volver a guardar el comercio si está disponible.{{/if}}</p>
+    <form method="post" action="/client/{{collection}}/{{id}}/delete" class="ac-account-actions ac-account-form-actions">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <input type="hidden" name="confirm" value="true">
+      <a class="btn ac-btn-secondary" href="/client/{{collection}}">Cancelar</a>
+      <button class="btn ac-btn-danger" type="submit">{{#if address}}Confirmar eliminación{{else}}Confirmar retiro{{/if}}</button>
+    </form>
+  </div>
 </section>

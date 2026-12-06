@@ -1,17 +1,13 @@
-<section data-enter>
-  <p class="ac-kicker mb-2">Mi cuenta</p>
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <h1 class="h2 mb-0">{{title}}</h1><a class="btn ac-btn" href="/client/addresses/new">Nueva dirección</a>
-  </div>
-  <p class="ac-muted mb-4">Administra los lugares donde quieres recibir tus pedidos.</p>
+<section class="ac-account-page" data-enter>
+  <header class="ac-account-heading"><div><p class="ac-kicker mb-2">Mi cuenta · Entregas</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-0">Administra tus destinos para elegirlos al hacer un pedido.</p></div><a class="btn ac-btn" href="/client/addresses/new"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20">Nueva dirección</a></header>
+  {{> account-notice}}
   {{#if rows}}
-    <div class="ac-grid">
+    <div class="ac-address-grid">
       {{#each rows}}
-        <article class="ac-card ac-market-card">
-          <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/map-pin.svg" alt="" width="24" height="24"></span>
-          <h2 class="h5 text-break mb-0">{{name}}</h2>
+        <article class="ac-card ac-address-card">
+          <div class="ac-address-card-head"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/map-pin.svg" alt="" width="24" height="24"></span><h2 class="h5 text-break mb-0">{{name}}</h2></div>
           <p class="ac-muted text-break mb-0">{{description}}</p>
-          <div class="d-flex flex-wrap gap-2 mt-auto"><a class="btn btn-outline-secondary" href="/client/addresses/{{id}}/edit">Editar</a><a class="btn btn-outline-danger" href="/client/addresses/{{id}}/delete">Eliminar</a></div>
+          <div class="ac-address-actions"><a class="btn ac-btn-secondary" href="/client/addresses/{{id}}/edit"><img class="ac-icon" src="/assets/icons/pencil.svg" alt="" width="18" height="18">Editar</a><a class="btn ac-btn-secondary ac-remove-link" href="/client/addresses/{{id}}/delete"><img class="ac-icon" src="/assets/icons/trash-2.svg" alt="" width="18" height="18">Eliminar</a></div>
         </article>
       {{/each}}
     </div>

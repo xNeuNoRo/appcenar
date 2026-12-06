@@ -60,7 +60,12 @@ async function detail(req, res, audience) {
     } catch (error) {
       if (!(error instanceof RangeError)) throw error;
     }
-    return renderClient(req, res, 'order-detail', 'Detalle del pedido', { ...data, backUrl });
+    const refreshUrl = data.href + backUrl.slice('/client/orders'.length);
+    return renderClient(req, res, 'order-detail', 'Detalle del pedido', {
+      ...data,
+      backUrl,
+      refreshUrl,
+    });
   }
   if (audience === 'delivery')
     return res.render('delivery/order-detail', deliveryView(req, 'Detalle del pedido', data));

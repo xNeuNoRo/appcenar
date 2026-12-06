@@ -66,6 +66,7 @@ export function createApp({ config, logger, sessionStore, isReady, accountMailer
     'operational-navigation',
     'auth-flow-heading',
     'marketplace-search',
+    'account-notice',
   ]) {
     hbs.registerPartial(
       name,

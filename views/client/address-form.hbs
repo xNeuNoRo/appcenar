@@ -1,6 +1,9 @@
-<section class="ac-card ac-form-panel" data-enter>
+<section class="ac-address-editor" data-enter>
+  <a href="{{#if checkoutUrl}}{{checkoutUrl}}{{else}}/client/addresses{{/if}}" class="ac-discovery-back"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">{{#if checkoutUrl}}Regresar a la compra{{else}}Mis direcciones{{/if}}</a>
+  <div class="ac-card ac-address-editor-card">
   <p class="ac-kicker mb-2">Mis direcciones</p>
   <h1 class="h2">{{title}}</h1>
+  <p class="ac-muted mb-4">Identifica el lugar y describe cómo llegar para facilitar la entrega.</p>
   {{#if checkoutUrl}}<p class="ac-notice">Estás creando una dirección para tu pedido. Volverás a la compra al guardarla.</p>{{/if}}
   <form method="post" action="{{#if editing}}/client/addresses/{{id}}/edit{{else}}/client/addresses/new{{/if}}" class="d-grid gap-4">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
@@ -18,6 +21,7 @@
       <textarea class="form-control{{#if errors.description}} is-invalid{{/if}}" id="description" name="description" rows="4" maxlength="500" required aria-describedby="description-hint{{#if errors.description}} description-error{{/if}}" {{#if errors.description}}aria-invalid="true"{{/if}}>{{values.description}}</textarea>
       {{#if errors.description}}<p class="invalid-feedback d-block mb-0" id="description-error">{{errors.description}}</p>{{/if}}
     </div>
-    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="{{#if checkoutUrl}}{{checkoutUrl}}{{else}}/client/addresses{{/if}}">{{#if checkoutUrl}}Volver al pedido{{else}}Volver{{/if}}</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear dirección{{/if}}</button></div>
+    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn ac-btn-secondary" href="{{#if checkoutUrl}}{{checkoutUrl}}{{else}}/client/addresses{{/if}}">{{#if checkoutUrl}}Volver al pedido{{else}}Volver{{/if}}</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear dirección{{/if}}</button></div>
   </form>
+  </div>
 </section>
