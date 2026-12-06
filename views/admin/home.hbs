@@ -1,41 +1,36 @@
-<section data-enter>
-  <p class="ac-kicker">Administración</p>
-  <h1>Hola, {{currentUser.name}}.</h1>
-  <p class="ac-muted">Resumen operativo de AppCenar. Supervisa pedidos, catálogo y cuentas desde un solo lugar.</p>
-  <h2 class="h4 mt-4 mb-3">Pedidos y catálogo</h2>
-  <div class="row g-3">
-    <div class="col-12 col-md-4">{{> metric-card id="total-orders" label="Pedidos históricos" icon="shopping-bag" value=metrics.orders metric="orders" primary=true}}</div>
-    <div class="col-12 col-md-4">{{> metric-card id="today-orders" label="Pedidos de hoy" icon="calendar" value=metrics.today metric="today" date=metrics.date}}</div>
-    <div class="col-12 col-md-4">{{> metric-card id="products" label="Productos creados" icon="package" value=metrics.products metric="products"}}</div>
+<section class="ac-admin-dashboard" data-enter>
+  <header class="ac-admin-heading">
+    <div><p class="ac-kicker mb-2">Administración · Resumen operativo</p><h1 class="mb-2">Hola, {{currentUser.name}}.</h1><p class="ac-muted mb-0">Supervisa la actividad y las cuentas de AppCenar.</p></div>
+    <a href="/admin" class="btn ac-btn-secondary"><img class="ac-icon" src="/assets/icons/refresh-cw.svg" alt="" width="20" height="20">Actualizar indicadores</a>
+  </header>
+  <section class="ac-admin-overview" aria-label="Actividad de pedidos">
+    <div><p class="ac-kicker mb-2">Actividad del día</p><h2 class="h4 mb-2">Pedidos recibidos hoy</h2><p class="ac-admin-overview-count mb-2" data-metric="today">{{metrics.today}}</p><p class="small mb-0"><time datetime="{{metrics.date}}">{{metrics.date}}</time> · Día civil dominicano</p></div>
+    <div class="ac-admin-overview-aside"><img class="ac-icon" src="/assets/icons/shopping-bag.svg" alt="" width="36" height="36"><p class="mb-0">Incluye todos los estados del pedido. No representa ventas cobradas ni ingresos.</p></div>
+  </section>
+  <div class="ac-admin-section-heading"><div><h2 class="h4 mb-1">Pedidos y catálogo</h2><p class="small ac-muted mb-0">Totales registrados en la plataforma.</p></div></div>
+  <div class="ac-admin-kpis">
+    {{> metric-card id="total-orders" label="Pedidos históricos" icon="shopping-bag" value=metrics.orders metric="orders"}}
+    {{> metric-card id="products" label="Productos creados" icon="package" value=metrics.products metric="products"}}
   </div>
-  <h2 class="h4 mt-4 mb-3">Cuentas registradas</h2>
-  <div class="row g-3">
-    <div class="col-12 col-md-4"><article class="ac-card h-100">
-      <div class="d-flex gap-2 align-items-center mb-2"><span class="ac-icon-tile mb-0"><img class="ac-icon" src="/assets/icons/store.svg" alt="" width="24" height="24"></span><h3 class="h5 mb-0">Comercios</h3></div>
-      <dl class="mb-0">
-        <div class="d-flex justify-content-between gap-2 py-2"><dt class="fw-normal">Activos</dt><dd class="fw-semibold ac-role-count mb-0" data-metric="commerces-active">{{metrics.commerces.active}}</dd></div>
-        <div class="d-flex justify-content-between gap-2 border-top py-2"><dt class="fw-normal">Inactivos</dt><dd class="fw-semibold ac-role-count mb-0" data-metric="commerces-inactive">{{metrics.commerces.inactive}}</dd></div>
-      </dl>
-    </article></div>
-    <div class="col-12 col-md-4"><article class="ac-card h-100">
-      <div class="d-flex gap-2 align-items-center mb-2"><span class="ac-icon-tile mb-0"><img class="ac-icon" src="/assets/icons/users.svg" alt="" width="24" height="24"></span><h3 class="h5 mb-0">Clientes</h3></div>
-      <dl class="mb-0">
-        <div class="d-flex justify-content-between gap-2 py-2"><dt class="fw-normal">Activos</dt><dd class="fw-semibold ac-role-count mb-0" data-metric="clients-active">{{metrics.clients.active}}</dd></div>
-        <div class="d-flex justify-content-between gap-2 border-top py-2"><dt class="fw-normal">Inactivos</dt><dd class="fw-semibold ac-role-count mb-0" data-metric="clients-inactive">{{metrics.clients.inactive}}</dd></div>
-      </dl>
-    </article></div>
-    <div class="col-12 col-md-4"><article class="ac-card h-100">
-      <div class="d-flex gap-2 align-items-center mb-2"><span class="ac-icon-tile mb-0"><img class="ac-icon" src="/assets/icons/bike.svg" alt="" width="24" height="24"></span><h3 class="h5 mb-0">Delivery</h3></div>
-      <dl class="mb-0">
-        <div class="d-flex justify-content-between gap-2 py-2"><dt class="fw-normal">Activos</dt><dd class="fw-semibold ac-role-count mb-0" data-metric="deliveries-active">{{metrics.deliveries.active}}</dd></div>
-        <div class="d-flex justify-content-between gap-2 border-top py-2"><dt class="fw-normal">Inactivos</dt><dd class="fw-semibold ac-role-count mb-0" data-metric="deliveries-inactive">{{metrics.deliveries.inactive}}</dd></div>
-      </dl>
-    </article></div>
-  </div>
-  <h2 class="h4 mt-4 mb-3">Mantenimientos</h2>
-  <div class="ac-grid">
-    {{#each navigation}}
-      {{#unless current}}<a class="ac-card ac-link-card" href="{{href}}"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span><h3 class="h5">{{label}}</h3></a>{{/unless}}
+  <div class="ac-admin-section-heading"><div><h2 class="h4 mb-1">Cuentas registradas</h2><p class="small ac-muted mb-0">Distribución por estado y acceso a cada directorio.</p></div></div>
+  <div class="ac-admin-account-grid">
+    {{#each accounts}}
+      <article class="ac-card ac-admin-account-card">
+        <div class="ac-admin-account-head"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span><div><h3 class="h5 mb-1">{{label}}</h3><span class="small ac-muted">Total de cuentas</span></div><strong class="ac-admin-account-total">{{total}}</strong></div>
+        {{#if total}}<meter class="ac-admin-account-meter" min="0" max="100" value="{{percent}}" aria-label="Porcentaje de cuentas activas">{{percent}}%</meter><p class="small ac-muted mb-0">{{percent}}% activas</p>{{else}}<p class="small ac-muted mb-0">Aún no hay cuentas registradas.</p>{{/if}}
+        <dl class="ac-admin-account-counts mb-0">
+          <div><dt><a href="{{href}}?state=active">Activos</a></dt><dd class="mb-0" data-metric="{{activeMetric}}">{{active}}</dd></div>
+          <div><dt><a href="{{href}}?state=inactive">Inactivos</a></dt><dd class="mb-0" data-metric="{{inactiveMetric}}">{{inactive}}</dd></div>
+        </dl>
+        <a class="btn ac-btn-secondary w-100" href="{{href}}">Ver directorio <img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></a>
+      </article>
     {{/each}}
   </div>
+  <div class="ac-admin-section-heading"><div><h2 class="h4 mb-1">Mantenimientos</h2><p class="small ac-muted mb-0">Gestiona las cuentas y configuración de la plataforma.</p></div></div>
+  <div class="ac-admin-shortcuts">
+    {{#each navigation}}
+      {{#unless current}}<a class="ac-card ac-admin-shortcut" href="{{href}}"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span><strong>{{label}}</strong><img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></a>{{/unless}}
+    {{/each}}
+  </div>
+  <p class="ac-muted small mt-4 mb-0">Los indicadores se consultan al cargar la página. Las cuentas activas tienen acceso habilitado; no indican presencia en línea.</p>
 </section>

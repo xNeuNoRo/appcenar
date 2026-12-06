@@ -1,0 +1,220 @@
+/* Resumen administrativo y directorios: métricas reales y navegación contextual. */
+.ac-admin-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ac-space-4);
+  margin-bottom: var(--ac-space-6);
+}
+
+.ac-admin-heading > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ac-admin-heading .btn,
+.ac-admin-back,
+.ac-admin-account-card .btn,
+.ac-admin-filters .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ac-space-2);
+}
+
+.ac-admin-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ac-space-6);
+  padding: clamp(var(--ac-space-4), 3vw, var(--ac-space-8));
+  border-radius: var(--ac-radius-lg);
+  color: #e1ede4;
+  background: var(--ac-dark);
+}
+
+.ac-admin-overview .ac-kicker {
+  color: var(--ac-lime);
+}
+
+.ac-admin-overview h2,
+.ac-admin-overview-count {
+  color: #fff;
+}
+
+.ac-admin-overview-count {
+  font-size: clamp(3rem, 6vw, 4.75rem);
+  font-weight: 750;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ac-admin-overview-aside {
+  display: grid;
+  gap: var(--ac-space-3);
+  border-inline-start: 1px solid rgb(255 255 255 / 25%);
+  padding-inline-start: var(--ac-space-6);
+}
+
+.ac-admin-overview-aside img {
+  filter: invert(1);
+}
+
+.ac-admin-section-heading {
+  margin-top: var(--ac-space-6);
+  margin-bottom: var(--ac-space-3);
+}
+
+.ac-admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ac-space-3);
+}
+
+.ac-admin-account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--ac-space-3);
+}
+
+.ac-admin-account-card {
+  display: grid;
+  gap: var(--ac-space-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.ac-admin-account-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+}
+
+.ac-admin-account-head .ac-icon-tile,
+.ac-admin-shortcut .ac-icon-tile {
+  flex: none;
+  margin: 0;
+}
+
+.ac-admin-account-head > div {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+
+.ac-admin-account-total {
+  font-size: var(--ac-heading-md);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ac-admin-account-meter {
+  width: 100%;
+  height: 1rem;
+  accent-color: var(--ac-brand);
+}
+
+.ac-admin-account-counts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ac-space-3);
+  padding-block: var(--ac-space-2);
+  border-top: 1px solid var(--ac-border);
+}
+
+.ac-admin-account-counts dt {
+  font-weight: 500;
+}
+
+.ac-admin-account-counts dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-admin-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--ac-space-3);
+}
+
+.ac-admin-shortcut {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ac-space-3);
+  color: var(--ac-ink);
+  text-decoration: none;
+}
+
+.ac-admin-shortcut:hover {
+  color: var(--ac-brand-hover);
+  border-color: var(--ac-brand);
+}
+
+.ac-admin-back {
+  margin-bottom: var(--ac-space-3);
+  min-height: var(--ac-hit);
+}
+
+.ac-admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ac-space-3);
+}
+
+.ac-admin-filters .ac-field {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.ac-admin-directory-table td:first-child {
+  min-width: 10rem;
+}
+
+.ac-admin-directory-table .ac-admin-email {
+  min-width: 12rem;
+  max-width: 19rem;
+  overflow-wrap: anywhere;
+}
+
+.ac-admin-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+  min-width: 6rem;
+}
+
+.ac-admin-row-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ac-hit);
+  white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+  .ac-admin-heading > .btn,
+  .ac-admin-filters > .btn {
+    width: 100%;
+  }
+
+  .ac-admin-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-admin-overview-aside {
+    border-inline-start: 0;
+    border-top: 1px solid rgb(255 255 255 / 25%);
+    padding-inline-start: 0;
+    padding-top: var(--ac-space-3);
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .ac-admin-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
