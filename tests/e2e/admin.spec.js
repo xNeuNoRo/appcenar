@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID, randomInt } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { connectQaDatabase } from './database.fixture.js';
@@ -30,6 +31,7 @@ test('administración: navegación, creación, edición, confirmación y estado'
     await expect(page).toHaveURL('/admin');
     await page.getByRole('link', { name: 'Administradores', exact: true }).last().click();
     await page.getByRole('link', { name: 'Nuevo administrador' }).click();
+    await captureScreen(page, 'admin-crear');
     await page.getByLabel('Nombre', { exact: true }).fill('Nuevo QA');
     await page.getByLabel('Apellido').fill('Prueba');
     await page.getByLabel('Cédula').fill(nationalId);
@@ -82,6 +84,7 @@ test('administración: navegación, creación, edición, confirmación y estado'
       .getByRole('link', { name: 'Configuración' })
       .click();
     await page.getByRole('link', { name: 'Editar configuración' }).click();
+    await captureScreen(page, 'admin-itbis');
     await expect(page.getByLabel('ITBIS (%)')).not.toHaveValue('');
   } finally {
     try {

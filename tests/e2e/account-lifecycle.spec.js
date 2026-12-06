@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
@@ -37,10 +38,12 @@ test('registro, activación por correo y restablecimiento real en navegador', as
     const activation = await latestAccountLink(email, 'activate');
     expect(activation.origin).toBe(baseURL);
     await page.goto(activation.pathname + activation.search);
+    await captureScreen(page, 'activar-cuenta');
     await page.getByRole('button', { name: 'Activar cuenta' }).click();
     await expect(page.getByRole('heading', { name: 'Cuenta activada' })).toBeVisible();
     await page.getByRole('link', { name: 'Volver al inicio de sesión' }).click();
     await page.getByRole('link', { name: 'Restablecer contraseña' }).click();
+    await captureScreen(page, 'solicitar-recuperacion');
     await page.getByLabel('Correo o nombre de usuario').fill(email);
     await page.getByRole('button', { name: 'Enviar enlace' }).click();
     await expect(page.getByRole('status')).toContainText('Si la cuenta existe');
@@ -48,6 +51,7 @@ test('registro, activación por correo y restablecimiento real en navegador', as
     const reset = await latestAccountLink(email, 'reset-password');
     expect(reset.origin).toBe(baseURL);
     await page.goto(reset.pathname + reset.search);
+    await captureScreen(page, 'recuperar-contrasena');
     await page.locator('#password').fill(newPassword);
     await page.getByLabel('Confirmar contraseña').fill(newPassword);
     await page.getByRole('button', { name: 'Guardar nueva contraseña' }).click();

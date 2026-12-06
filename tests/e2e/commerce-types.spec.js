@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
@@ -34,6 +35,7 @@ test('tipos de comercio: creación, edición, cancelación y eliminación', asyn
     await expect(page).toHaveURL('/admin');
     await page.getByRole('link', { name: 'Tipos de comercio', exact: true }).last().click();
     await page.getByRole('link', { name: 'Nuevo tipo de comercio' }).click();
+    await captureScreen(page, 'admin-tipo-formulario');
     await page.getByLabel('Nombre', { exact: true }).fill(name);
     await page.getByLabel('Descripción').fill('Descripción de prueba');
     await page.locator('#icon').setInputFiles({
@@ -43,6 +45,7 @@ test('tipos de comercio: creación, edición, cancelación y eliminación', asyn
     });
     await page.getByRole('button', { name: 'Crear tipo de comercio' }).click();
     await expect(page).toHaveURL('/admin/commerce-types');
+    await captureScreen(page, 'admin-tipos');
     const row = page.getByRole('row').filter({ hasText: name });
     await expect(row).toBeVisible();
     await row.getByRole('link', { name: 'Editar' }).click();
