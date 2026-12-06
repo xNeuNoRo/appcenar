@@ -1,7 +1,9 @@
 import { matchedData, validationResult } from 'express-validator';
+import { setAccountNotice, takeAccountNotice } from '../auth/auth.session.js';
 import { clientActor, renderClient } from './client.presenter.js';
 import { AddressService } from './address.service.js';
 import { FavoriteService } from './favorite.service.js';
+import { catalogContext, checkoutUrl, isClientResourceId } from './marketplace.query.js';
 
 /** @param {import('express').Response} res */
 function missing(res) {
@@ -28,11 +30,29 @@ function values(req, fields) {
   );
 }
 
+/**
+ * El retorno al checkout acepta exclusivamente un ID, nunca una URL del cliente.
+ * @param {Record<string, unknown>} input
+ * @param {boolean} editing
+ */
+function checkoutContext(input, editing) {
+  const commerceId = input.checkoutCommerceId;
+  if (editing || !isClientResourceId(commerceId)) return {};
+  return {
+    checkoutCommerceId: commerceId,
+    catalogContext: catalogContext(input),
+    checkoutUrl: checkoutUrl(commerceId, input),
+  };
+}
+
 export class ClientAccountController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async addresses(req, res) {
     const rows = await AddressService.list(clientActor(res));
-    renderClient(req, res, 'addresses', 'Mis direcciones', { rows });
+    renderClient(req, res, 'addresses', 'Mis direcciones', {
+      rows,
+      accountNotice: takeAccountNotice(req, '/client/addresses'),
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -45,6 +65,7 @@ export class ClientAccountController {
       editing,
       id,
       values: address,
+      ...checkoutContext(req.query, editing),
     });
   }
 
@@ -54,6 +75,7 @@ export class ClientAccountController {
     const editing = req.params.id !== undefined;
     const id = editing ? String(req.params.id) : undefined;
     if (editing && !(await AddressService.find(clientId, id))) return missing(res);
+    const context = checkoutContext(req.body ?? {}, editing);
     const invalid = errors(req);
     if (Object.keys(invalid).length) {
       return renderClient(
@@ -66,19 +88,27 @@ export class ClientAccountController {
           id,
           values: values(req, ['name', 'description']),
           errors: invalid,
+          ...context,
         },
         422,
       );
     }
     const input = matchedData(req, { locations: ['body'] });
-    if (
-      !(await AddressService.save(
-        clientId,
-        { name: input.name, description: input.description },
-        id,
-      ))
-    )
-      return missing(res);
+    const saved = await AddressService.save(
+      clientId,
+      { name: input.name, description: input.description },
+      id,
+    );
+    if (!saved) return missing(res);
+    if (context.checkoutUrl) {
+      const separator = context.checkoutUrl.includes('?') ? '&' : '?';
+      return res.redirect(303, context.checkoutUrl + separator + 'addressId=' + saved);
+    }
+    setAccountNotice(
+      req,
+      '/client/addresses',
+      editing ? 'Dirección actualizada.' : 'Dirección creada.',
+    );
     res.redirect(303, '/client/addresses');
   }
 
@@ -98,13 +128,19 @@ export class ClientAccountController {
   static async removeAddress(req, res) {
     if (!validationResult(req).isEmpty()) return res.sendStatus(422);
     if (!(await AddressService.remove(clientActor(res), req.params.id))) return missing(res);
+    setAccountNotice(req, '/client/addresses', 'Dirección eliminada.');
     res.redirect(303, '/client/addresses');
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async favorites(req, res) {
     const rows = await FavoriteService.list(clientActor(res));
-    renderClient(req, res, 'favorites', 'Mis favoritos', { rows });
+    renderClient(req, res, 'favorites', 'Mis favoritos', {
+      rows,
+      availableCount: rows.filter((row) => row.available).length,
+      unavailableCount: rows.filter((row) => !row.available).length,
+      accountNotice: takeAccountNotice(req, '/client/favorites'),
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -121,6 +157,7 @@ export class ClientAccountController {
   static async removeFavorite(req, res) {
     if (!validationResult(req).isEmpty()) return res.sendStatus(422);
     if (!(await FavoriteService.remove(clientActor(res), req.params.id))) return missing(res);
+    setAccountNotice(req, '/client/favorites', 'Comercio retirado de tus favoritos.');
     res.redirect(303, '/client/favorites');
   }
 }

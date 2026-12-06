@@ -4,11 +4,20 @@
   <header class="ac-card d-flex align-items-center gap-3 mb-4">
     <img class="ac-market-logo" src="{{logoUrl}}" alt="" width="64" height="64">
     <div class="min-w-0">
-      <span class="ac-order-status ac-order-status-{{status}}">{{statusLabel}}</span>
+      {{> status-pill tone=status label=statusLabel}}
       <h2 class="h4 text-break mt-2 mb-1">{{commerceName}}</h2>
       <time class="ac-muted small" datetime="{{timestamp}}">{{date}}</time>
     </div>
   </header>
+  <section class="ac-card ac-tracking mb-4" aria-label="Progreso del pedido">
+    <h2 class="h5 mb-3">Seguimiento</h2>
+    <ol class="ac-order-progress" data-order-status="{{status}}">
+      <li><span class="ac-progress-dot"><img class="ac-icon" src="/assets/icons/check.svg" alt="" width="20" height="20"></span><strong>Pedido recibido</strong></li>
+      <li><span class="ac-progress-dot"><img class="ac-icon" src="/assets/icons/bike.svg" alt="" width="20" height="20"></span><strong>Entrega en proceso</strong></li>
+      <li><span class="ac-progress-dot"><img class="ac-icon" src="/assets/icons/package.svg" alt="" width="20" height="20"></span><strong>Pedido entregado</strong></li>
+    </ol>
+    <p class="small ac-muted mb-0 mt-3">Estado actual: {{statusLabel}}</p>
+  </section>
   <div class="ac-order-layout">
     <section class="ac-card">
       <h2 class="h4 mb-3">Productos del pedido</h2>
@@ -24,9 +33,10 @@
       <h2 class="h4 mb-3">Resumen</h2>
       <div class="d-flex justify-content-between gap-2 mb-2"><span>Subtotal</span><strong>RD$ {{subtotal}}</strong></div>
       <div class="d-flex justify-content-between gap-2 mb-2"><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div>
-      <div class="d-flex justify-content-between gap-2 border-top pt-3"><strong>Total</strong><strong>RD$ {{total}}</strong></div>
+      <div class="d-flex justify-content-between gap-2 border-top pt-3"><strong>Total</strong><strong class="ac-total">RD$ {{total}}</strong></div>
       {{#if actionError}}<div class="alert alert-warning mt-3" role="alert">{{actionError}}</div>{{/if}}
       {{#if pendingAssignment}}
+        <p class="ac-muted small mt-3 mb-0">Se asignará automáticamente un repartidor disponible.</p>
         <form method="post" action="{{href}}/assign" class="mt-3">
           <input type="hidden" name="_csrf" value="{{csrfToken}}">
           <button class="btn ac-btn w-100" type="submit">Asignar delivery</button>
@@ -40,6 +50,7 @@
         </section>
       {{/if}}
       {{#if canComplete}}
+        <p class="ac-muted small mt-3 mb-0">Confirma únicamente cuando el cliente haya recibido el pedido.</p>
         <form method="post" action="{{href}}/complete" class="mt-3">
           <input type="hidden" name="_csrf" value="{{csrfToken}}">
           <button class="btn ac-btn w-100" type="submit">Completar pedido</button>

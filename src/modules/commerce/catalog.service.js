@@ -4,10 +4,11 @@ import { Product } from './product.model.js';
 import { User } from '../users/user.model.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { normalizeImage } from '../../infrastructure/storage/image.js';
+import { literalSearch, searchText } from '../../shared/search.js';
 
 const PAGE_SIZE = 30;
 
-/** @param {unknown} id */
+/** @param {unknown} id @returns {id is string} */
 export function isCatalogId(id) {
   return typeof id === 'string' && /^[a-f0-9]{24}$/i.test(id);
 }
@@ -37,9 +38,14 @@ async function mutate(commerceId, operation) {
 }
 
 export class CatalogService {
-  /** @param {string} commerceId @param {unknown} cursor */
-  static async categories(commerceId, cursor) {
-    const filter = isCatalogId(cursor) ? { commerceId, _id: { $gt: cursor } } : { commerceId };
+  /** @param {string} commerceId @param {unknown} cursor @param {unknown} [search] */
+  static async categories(commerceId, cursor, search) {
+    const q = searchText(search);
+    const filter = {
+      commerceId,
+      ...(q ? { name: literalSearch(q) } : {}),
+      ...(isCatalogId(cursor) ? { _id: { $gt: cursor } } : {}),
+    };
     const all = await Category.find(filter)
       .sort({ _id: 1 })
       .limit(PAGE_SIZE + 1)
@@ -78,6 +84,11 @@ export class CatalogService {
     return Category.findOne({ commerceId, _id: id }).lean().exec();
   }
 
+  /** @param {string} commerceId @param {string} categoryId */
+  static categoryProductCount(commerceId, categoryId) {
+    return Product.countDocuments({ commerceId, categoryId }).exec();
+  }
+
   /** @param {string} commerceId @param {CategoryInput} input @param {string} [id] */
   static async saveCategory(commerceId, input, id) {
     if (id !== undefined && !isCatalogId(id)) return false;
@@ -106,9 +117,20 @@ export class CatalogService {
     });
   }
 
-  /** @param {string} commerceId @param {unknown} cursor */
-  static async products(commerceId, cursor) {
-    const filter = isCatalogId(cursor) ? { commerceId, _id: { $gt: cursor } } : { commerceId };
+  /**
+   * @param {string} commerceId
+   * @param {unknown} cursor
+   * @param {unknown} [search]
+   * @param {unknown} [categoryId]
+   */
+  static async products(commerceId, cursor, search, categoryId) {
+    const q = searchText(search);
+    const filter = {
+      commerceId,
+      ...(q ? { name: literalSearch(q) } : {}),
+      ...(isCatalogId(categoryId) ? { categoryId } : {}),
+      ...(isCatalogId(cursor) ? { _id: { $gt: cursor } } : {}),
+    };
     const all = await Product.find(filter)
       .sort({ _id: 1 })
       .limit(PAGE_SIZE + 1)

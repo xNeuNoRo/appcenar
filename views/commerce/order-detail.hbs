@@ -1,1 +1,47 @@
-{{> order-detail}}
+<section class="ac-operations" data-enter>
+  <a href="{{backUrl}}" class="ac-operations-back"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a pedidos</a>
+  <header class="ac-operations-heading">
+    <div><p class="ac-kicker mb-2">Operación · Pedido recibido</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-0">Consulta los productos solicitados y gestiona la entrega.</p></div>
+    <a class="btn ac-btn-secondary" href="{{refreshUrl}}"><img class="ac-icon" src="/assets/icons/refresh-cw.svg" alt="" width="20" height="20">Actualizar estado</a>
+  </header>
+  {{> account-notice}}
+  <header class="ac-operations-order-head">
+    <div class="ac-operations-identity"><img class="ac-market-logo" src="{{logoUrl}}" alt="" width="64" height="64"><div>{{> status-pill tone=status label=statusLabel}}<h2 class="h4 mb-1 mt-2 text-break">{{commerceName}}</h2><time class="small" datetime="{{timestamp}}">{{date}}</time></div></div>
+    <div><span class="small d-block">Referencia del pedido</span><strong class="ac-order-reference">{{id}}</strong></div>
+  </header>
+  <div class="ac-order-layout mt-4">
+    <div class="ac-operations-detail-main">
+      <section class="ac-card">
+        <div class="ac-operations-section-heading"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/package.svg" alt="" width="24" height="24"></span><div><h2 class="h5 mb-1">Productos del pedido</h2><p class="small ac-muted mb-0">{{itemCount}} productos · Información registrada al comprar</p></div></div>
+        {{#each lines}}
+          <div class="ac-order-line border-bottom py-3"><img class="ac-market-logo" src="{{imageUrl}}" alt="Imagen de {{name}}" width="64" height="64" loading="lazy"><div class="flex-grow-1 min-w-0"><h3 class="h6 text-break mb-0">{{name}}</h3></div><strong class="ac-order-line-price">RD$ {{price}}</strong></div>
+        {{/each}}
+      </section>
+      <section class="ac-card" aria-label="Progreso del pedido">
+        <h2 class="h5 mb-3">Seguimiento de entrega</h2>
+        <ol class="ac-operations-timeline">
+          {{#each progress}}
+            <li class="{{#if reached}}ac-operation-reached{{/if}}" {{#if current}}aria-current="step"{{/if}}>
+              <span class="ac-operation-step-icon"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="20" height="20"></span>
+              <div><strong>{{title}}</strong>{{#if reached}}{{#if date}}<time datetime="{{timestamp}}" class="small ac-muted d-block">{{date}}</time>{{/if}}{{else}}<p class="small ac-muted mb-0">Aún no alcanzado</p>{{/if}}</div>
+            </li>
+          {{/each}}
+        </ol>
+      </section>
+    </div>
+    <aside class="ac-card ac-order-summary ac-operations-action-panel" aria-label="Gestión del pedido">
+      <h2 class="h5 mb-3">Gestión del pedido</h2>
+      {{#if actionError}}<div class="alert alert-warning" role="alert">{{actionError}}</div>{{/if}}
+      {{#if pendingAssignment}}
+        <div class="ac-operation-assignment"><strong>Asignación pendiente</strong><p class="small mb-0">Al confirmar, se buscará automáticamente un repartidor activo y disponible.</p></div>
+        <form method="post" action="{{assignUrl}}" class="mt-3">
+          <input type="hidden" name="_csrf" value="{{csrfToken}}">
+          <button class="btn ac-btn w-100" type="submit">Asignar delivery <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></button>
+        </form>
+      {{else}}
+        <p class="ac-muted small mb-0">La asignación ya fue registrada. Consulta el seguimiento para conocer el estado de la entrega.</p>
+      {{/if}}
+      <div class="ac-operations-totals"><h3 class="h6 mb-3">Importes del pedido</h3><div><span>Subtotal</span><strong>RD$ {{subtotal}}</strong></div><div><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div><div class="ac-operations-total"><strong>Total</strong><strong class="ac-total">RD$ {{total}}</strong></div><p class="small ac-muted mb-0">Importes históricos del pedido, no un registro de cobro.</p></div>
+    </aside>
+  </div>
+</section>

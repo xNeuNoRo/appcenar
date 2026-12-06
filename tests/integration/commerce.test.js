@@ -175,6 +175,10 @@ test('edita únicamente el perfil propio, valida campos y conserva el logo', asy
   await multipart(base + '/profile', { ...fields, role: 'Admin', name: 'Alterado' }, null).expect(
     303,
   );
+  const saved = await shop.get(base + '/profile').expect(200);
+  assert.match(saved.text, /Perfil comercial actualizado/);
+  const refreshed = await shop.get(base + '/profile').expect(200);
+  assert.doesNotMatch(refreshed.text, /Perfil comercial actualizado/);
   const updated = await User.findById(shopId).select('+image').exec();
   assert.ok(updated?.image);
   assert.equal(updated.email, fields.email);
@@ -253,8 +257,50 @@ test('valida propiedad de categoría, precio e imagen y permite editar y elimina
   assert.equal(Buffer.compare(updated.image, product.image), 0);
   const categories = await CatalogService.categories(shopId, undefined);
   assert.equal(categories.rows.find((row) => row.id === String(own._id))?.count, 1);
+  const filtered = await CatalogService.products(shopId, undefined, 'POLLO', String(own._id));
+  assert.equal(filtered.rows.length, 1);
+  assert.equal(filtered.rows[0].id, String(product._id));
+  const literal = await CatalogService.products(shopId, undefined, '.*');
+  assert.equal(literal.rows.length, 0);
+  const foreignId = String(foreign._id);
+  const foreignFilter = await CatalogService.products(shopId, undefined, '', foreignId);
+  assert.equal(foreignFilter.rows.length, 0);
+  const deletePath = base + '/categories/' + own._id + '/delete';
+  const confirm = await shop.get(deletePath).expect(200);
+  assert.match(confirm.text, /Actualmente contiene 1 productos/);
   await post(resource + '/delete', { confirm: 'true' }).expect(303);
   assert.equal(await Product.exists({ _id: product._id }), null);
+});
+
+test('la búsqueda del catálogo precede a la paginación y aísla propietarios', async () => {
+  const created = await Category.insertMany(
+    Array.from({ length: 31 }, (_, index) => ({
+      commerceId: shopId,
+      name: 'Filtro QA ' + index,
+      description: 'QA',
+    })),
+  );
+  const foreign = await category(otherId, 'Filtro QA ajeno');
+  try {
+    const first = await CatalogService.categories(shopId, undefined, 'Filtro QA');
+    assert.equal(first.rows.length, 30);
+    assert.ok(first.nextCursor);
+    const second = await CatalogService.categories(shopId, first.nextCursor, 'Filtro QA');
+    assert.equal(second.rows.length, 1);
+    const repeated = first.rows.some((row) => row.id === second.rows[0].id);
+    assert.equal(repeated, false);
+    assert.equal(second.nextCursor, null);
+    const page = await shop
+      .get(base + '/categories')
+      .query({ q: 'Filtro QA' })
+      .expect(200);
+    assert.doesNotMatch(page.text, /Filtro QA ajeno/);
+    const html = page.text.replaceAll('&#x3D;', '=').replaceAll('&amp;', '&');
+    assert.ok(html.includes('/commerce/categories?q=Filtro+QA&cursor='));
+  } finally {
+    const createdIds = created.map((row) => row._id);
+    await Category.deleteMany({ _id: { $in: [...createdIds, foreign._id] } });
+  }
 });
 
 test('requiere rol comercial, sesión y CSRF en cada mantenimiento', async () => {

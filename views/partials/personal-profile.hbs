@@ -1,20 +1,35 @@
-<section class="ac-card" data-enter>
-  <p class="ac-kicker mb-2">Mi cuenta</p>
-  <h1 class="h2">{{title}}</h1>
-  <form method="post" action="{{homePath}}/profile" enctype="multipart/form-data" class="d-grid gap-4">
+<section class="ac-profile-page" data-enter>
+  <header class="ac-account-heading"><div><p class="ac-kicker mb-2">Mi cuenta</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-0">Mantén actualizada tu información personal y de contacto.</p></div></header>
+  {{> account-notice}}
+  <form method="post" action="{{homePath}}/profile" enctype="multipart/form-data" class="ac-profile-layout">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <div class="ac-field">
-      <img src="/account/image" class="ac-market-logo mb-3 d-block" width="64" height="64" alt="Foto actual">
-      <label for="image">Foto de perfil (opcional)</label>
-      <input class="form-control{{#if errors.image}} is-invalid{{/if}}" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help{{#if errors.image}} image-error{{/if}}" {{#if errors.image}}aria-invalid="true"{{/if}}>
-      <p class="form-text mb-0" id="image-help">JPEG, PNG o WebP de hasta 2 MB. Si no seleccionas otra foto, se conserva la actual.</p>
-      {{#if errors.image}}<p class="invalid-feedback d-block" id="image-error">{{errors.image}}</p>{{/if}}
-    </div>
-    <div class="row g-3">
-      <div class="col-md-6">{{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name autocomplete="given-name" required=true}}</div>
-      <div class="col-md-6">{{> field id="lastName" name="lastName" type="text" label="Apellido" value=values.lastName error=errors.lastName autocomplete="family-name" required=true}}</div>
-      <div class="col-md-6">{{> field id="phone" name="phone" type="tel" label="Teléfono" value=values.phone error=errors.phone autocomplete="tel" required=true}}</div>
-    </div>
-    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="{{homePath}}">Volver</a><button class="btn ac-btn" type="submit">Guardar cambios</button></div>
+    <section class="ac-card ac-profile-photo">
+      <div class="ac-profile-photo-head">
+        <img src="/account/image" class="ac-profile-avatar" width="96" height="96" alt="Foto actual">
+        <div><h2 class="h5 text-break mb-1">{{currentUser.name}}</h2><p class="small ac-muted mb-0">Foto de perfil</p></div>
+      </div>
+      <div class="ac-field">
+        <label for="image">Foto de perfil (opcional)</label>
+        <input class="form-control{{#if errors.image}} is-invalid{{/if}}" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help{{#if errors.image}} image-error{{/if}}" {{#if errors.image}}aria-invalid="true"{{/if}}>
+        <p class="form-text mb-0" id="image-help">JPEG, PNG o WebP de hasta 2 MB. Si no seleccionas otra foto, se conserva la actual.</p>
+        {{#if errors.image}}<p class="invalid-feedback d-block" id="image-error">{{errors.image}}</p>{{/if}}
+      </div>
+    </section>
+    <section class="ac-card ac-profile-fields">
+      <h2 class="h4 mb-1">Información personal</h2><p class="small ac-muted mb-4">Los campos obligatorios están marcados.</p>
+      <div class="row g-3">
+        <div class="col-md-6">{{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name autocomplete="given-name" required=true maxlength="80"}}</div>
+        <div class="col-md-6">{{> field id="lastName" name="lastName" type="text" label="Apellido" value=values.lastName error=errors.lastName autocomplete="family-name" required=true maxlength="80"}}</div>
+        <div class="col-md-6">{{> field id="phone" name="phone" type="tel" label="Teléfono" value=values.phone error=errors.phone autocomplete="tel" required=true maxlength="32"}}</div>
+      </div>
+      <div class="ac-profile-note"><img class="ac-icon" src="/assets/icons/shield-check.svg" alt="" width="20" height="20"><span>Editar tu perfil no modifica tus credenciales de acceso.</span></div>
+      <div class="ac-account-actions ac-account-form-actions"><a class="btn ac-btn-secondary" href="{{homePath}}">Volver</a><button class="btn ac-btn" type="submit">Guardar cambios</button></div>
+    </section>
   </form>
+  {{#if clientWorkspace}}
+    <div class="ac-discovery-shortcuts mt-4">
+      <a href="/client/addresses" class="ac-shortcut"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/map-pin.svg" alt="" width="24" height="24"></span><span><strong>Gestionar direcciones</strong><small>Configura tus destinos de entrega</small></span><img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></a>
+      <a href="/client/favorites" class="ac-shortcut"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="24" height="24"></span><span><strong>Comercios favoritos</strong><small>Vuelve a tus negocios guardados</small></span><img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></a>
+    </div>
+  {{/if}}
 </section>

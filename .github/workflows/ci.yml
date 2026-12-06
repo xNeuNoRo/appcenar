@@ -73,11 +73,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: docker compose up -d --wait --wait-timeout 120
       - run: npm run test:e2e
-      - name: Upload browser failure diagnostics
-        if: failure()
+      - name: Upload browser and visual review evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-failure
+          name: browser-review
           path: |
             playwright-report/
             test-results/

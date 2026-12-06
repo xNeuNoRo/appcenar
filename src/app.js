@@ -59,6 +59,14 @@ export function createApp({ config, logger, sessionStore, isReady, accountMailer
     'order-list',
     'order-detail',
     'personal-profile',
+    'status-pill',
+    'metric-card',
+    'shell-header',
+    'sign-out',
+    'operational-navigation',
+    'auth-flow-heading',
+    'marketplace-search',
+    'account-notice',
   ]) {
     hbs.registerPartial(
       name,

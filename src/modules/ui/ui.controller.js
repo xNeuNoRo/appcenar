@@ -10,6 +10,14 @@ export class UiController {
   }
 
   /**
+   * @param {import('express').Request} _req
+   * @param {import('express').Response} res
+   */
+  static components(_req, res) {
+    res.render('ui/components', { title: 'Sistema de diseño', preview: true });
+  }
+
+  /**
    * @param {import('express').Request} req
    * @param {import('express').Response} res
    * @param {import('express').NextFunction} next

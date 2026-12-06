@@ -1,8 +1,10 @@
 import { clientActor as actor, renderClient as render } from './client.presenter.js';
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
 import { OrderService } from '../orders/order.service.js';
+import { OrderHistoryService } from '../orders/order-history.service.js';
 import { MarketplaceService } from './marketplace.service.js';
-import { searchText } from './marketplace.query.js';
+import { catalogContext, catalogUrl, literalSearch, marketplaceUrl } from './marketplace.query.js';
+import { FavoriteService } from './favorite.service.js';
 
 /** @param {import('express').Response} res */
 function missing(res) {
@@ -24,28 +26,66 @@ function sendImage(res, image) {
 export class ClientController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async home(req, res) {
-    const types = await MarketplaceService.types();
+    const [types, placedOrder] = await Promise.all([
+      MarketplaceService.types(),
+      OrderHistoryService.detail('client', actor(res), req.query.placed),
+    ]);
     render(req, res, 'home', 'Inicio', {
+      placedOrder,
       types: types.map((type) => ({ id: String(type._id), name: type.name })),
     });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async commerces(req, res) {
+    return ClientController.renderMarketplace(req, res, String(req.params.typeId));
+  }
+
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static async discover(req, res) {
+    return ClientController.renderMarketplace(req, res, null);
+  }
+
+  /**
+   * @private
+   * @param {import('express').Request} req
+   * @param {import('express').Response} res
+   * @param {string | null} typeId
+   */
+  static async renderMarketplace(req, res, typeId) {
     const result = await MarketplaceService.commerces(
       actor(res),
-      req.params.typeId,
+      typeId,
       req.query.q,
       req.query.cursor,
     );
     if (!result) return missing(res);
-    const query = new URLSearchParams({ q: result.search });
-    if (result.nextCursor) query.set('cursor', result.nextCursor);
-    render(req, res, 'commerces', result.type.name, {
+
+    const { type, search, cursor, nextCursor, types, total, matching } = result;
+    const selectedType = type?.id ?? null;
+    const action = marketplaceUrl(selectedType, '');
+    render(req, res, 'commerces', type?.name ?? 'Explora comercios', {
       ...result,
-      nextUrl: result.nextCursor
-        ? '/client/types/' + result.type.id + '?' + query.toString()
-        : null,
+      allTypes: !type,
+      rows: result.rows.map((row) => ({
+        ...row,
+        catalogHref: catalogUrl(row.id, { from: type ? 'type' : 'all', q: search, cursor }),
+      })),
+      action,
+      totalLabel: total === 1 ? '1 comercio disponible' : total + ' comercios disponibles',
+      matchingLabel:
+        matching === 1 ? '1 resultado de búsqueda' : matching + ' resultados de búsqueda',
+      typeLinks: [
+        { name: 'Todos', href: marketplaceUrl(null, search), current: !type },
+        ...types.map((item) => ({
+          ...item,
+          href: marketplaceUrl(item.id, search),
+          current: item.id === selectedType,
+        })),
+      ],
+      clearUrl: action,
+      firstUrl: cursor ? marketplaceUrl(selectedType, search) : null,
+      nextUrl: nextCursor ? marketplaceUrl(selectedType, search, nextCursor) : null,
     });
   }
 
@@ -53,18 +93,49 @@ export class ClientController {
   static async catalog(req, res) {
     const result = await MarketplaceService.catalog(req.params.id);
     if (!result) return missing(res);
-    const cart = await OrderService.cartView(actor(res), result.commerce.id);
+    const clientId = actor(res);
+    const { commerce, categories } = result;
+    const [cart, favorite] = await Promise.all([
+      OrderService.cartView(clientId, commerce.id),
+      FavoriteService.find(clientId, commerce.id),
+    ]);
+    const context = catalogContext(req.query);
+    const pattern = context.productSearch ? literalSearch(context.productSearch) : null;
     const selected = new Set(cart.rows.map((row) => row.id));
-    render(req, res, 'catalog', result.commerce.name, {
-      ...result,
-      cart,
-      categories: result.categories.map((category) => ({
+    const groups = categories
+      .map((category) => ({
         ...category,
-        products: category.products.map((product) => ({
-          ...product,
-          selected: selected.has(product.id),
-        })),
-      })),
+        products: category.products
+          .filter((product) => !pattern || pattern.test(product.name))
+          .map((product) => ({ ...product, selected: selected.has(product.id) })),
+      }))
+      .filter((category) => category.products.length > 0);
+    const totalProducts = categories.reduce((sum, category) => sum + category.products.length, 0);
+    const visibleProducts = groups.reduce((sum, category) => sum + category.products.length, 0);
+    const backUrl =
+      context.from === 'favorites'
+        ? '/client/favorites'
+        : marketplaceUrl(
+            context.from === 'all' ? null : commerce.typeId || null,
+            context.search,
+            context.cursor,
+          );
+    render(req, res, 'catalog', commerce.name, {
+      commerce,
+      cart,
+      checkoutHref: '/client/commerces/' + commerce.id + '/checkout' + context.suffix,
+      favorite: Boolean(favorite),
+      context,
+      backUrl,
+      backLabel: context.from === 'favorites' ? 'Volver a favoritos' : 'Volver a comercios',
+      totalProducts,
+      visibleProducts,
+      categories: groups,
+      clearProductUrl: catalogUrl(commerce.id, {
+        from: context.from,
+        q: context.search,
+        cursor: context.cursor,
+      }),
     });
   }
 
@@ -73,8 +144,11 @@ export class ClientController {
     const id = String(req.params.id);
     const typeId = String(req.params.typeId);
     if (!(await MarketplaceService.addFavorite(actor(res), id, typeId))) return missing(res);
-    const query = new URLSearchParams({ q: searchText(req.body?.q) });
-    res.redirect(303, '/client/types/' + typeId + '?' + query.toString());
+    if (req.body?.returnToCatalog === 'true') {
+      return res.redirect(303, catalogUrl(id, req.query));
+    }
+    const scope = req.body?.scope === 'all' ? null : typeId;
+    res.redirect(303, marketplaceUrl(scope, req.body?.q, req.body?.cursor));
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */

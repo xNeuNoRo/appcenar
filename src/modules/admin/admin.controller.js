@@ -1,9 +1,11 @@
 import { matchedData, validationResult } from 'express-validator';
 import { getCurrentUser } from '../auth/auth.middleware.js';
+import { setAccountNotice, takeAccountNotice } from '../auth/auth.session.js';
 import { getDirectory } from './admin.constants.js';
 import { AdminConflict, AdminService, isUserId } from './admin.service.js';
 import { AdminMetricsService } from './admin-metrics.service.js';
-import { adminView } from './admin.presenter.js';
+import { adminView, dashboardAccounts } from './admin.presenter.js';
+import { directoryFilters, directorySuffix } from './directory.query.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { User } from '../users/user.model.js';
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
@@ -35,19 +37,22 @@ function values(req) {
 
 /** @param {import('express').Request} req @param {import('express').Response} res @param {Record<string, unknown>} data @param {number} [status] */
 function renderForm(req, res, data, status = 200) {
-  res
-    .status(status)
-    .render(
-      'admin/administrator-form',
-      adminView(req, data.editing ? 'Editar administrador' : 'Nuevo administrador', data),
-    );
+  const title = data.editing ? 'Editar administrador' : 'Nuevo administrador';
+  const view = adminView(req, title, {
+    ...data,
+    suffix: directorySuffix(directoryFilters(req.query)),
+  });
+  res.status(status).render('admin/administrator-form', view);
 }
 
 export class AdminController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async home(req, res) {
     const metrics = await AdminMetricsService.dashboard();
-    res.render('admin/home', adminView(req, 'Administración', { metrics }));
+    res.render(
+      'admin/home',
+      adminView(req, 'Administración', { metrics, accounts: dashboardAccounts(metrics) }),
+    );
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -56,10 +61,10 @@ export class AdminController {
     const directory = getDirectory(key);
     if (!directory) return errorPage(res, 404, 'Listado no disponible.');
 
-    const result = await AdminService.list(
-      directory.role,
-      typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
-    );
+    const filters = directoryFilters(req.query);
+    const result = await AdminService.list(directory.role, filters.cursor, filters);
+    const base = '/admin/' + key;
+    const suffix = directorySuffix(filters);
     const administrators = directory.role === USER_ROLE.ADMIN;
     const commerce = directory.role === USER_ROLE.COMMERCE;
     const deliveries = directory.role === USER_ROLE.DELIVERY;
@@ -78,7 +83,17 @@ export class AdminController {
         administrators,
         commerce,
         deliveries,
+        accountNotice: takeAccountNotice(req, base),
         nextCursor: result.nextCursor,
+        filters,
+        suffix,
+        filtered: Boolean(filters.q || filters.state),
+        activeFilter: filters.state === 'active',
+        inactiveFilter: filters.state === 'inactive',
+        firstUrl: filters.cursor ? base + directorySuffix({ ...filters, cursor: '' }) : null,
+        nextUrl: result.nextCursor
+          ? base + directorySuffix({ ...filters, cursor: result.nextCursor })
+          : null,
       }),
     );
   }
@@ -144,7 +159,10 @@ export class AdminController {
       }
       throw error;
     }
-    res.redirect(303, '/admin/administrators');
+    const base = '/admin/administrators';
+    const suffix = directorySuffix(directoryFilters(req.query));
+    setAccountNotice(req, base, editing ? 'Administrador actualizado.' : 'Administrador creado.');
+    res.redirect(303, base + suffix);
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -163,7 +181,11 @@ export class AdminController {
         key: req.params.directory,
         name: user.name,
         desired: String(!user.active),
+        deactivating: user.active,
+        directoryLabel: directory.label,
+        accountEmail: user.email,
         actionLabel: user.active ? 'Inactivar' : 'Activar',
+        suffix: directorySuffix(directoryFilters(req.query)),
       }),
     );
   }
@@ -180,12 +202,26 @@ export class AdminController {
       return errorPage(res, 404, 'La cuenta no existe.');
     const { active } = matchedData(req, { locations: ['body'] });
     try {
-      await AdminService.setActive(actor(res), directory.role, id, active === 'true');
+      const desired = active === 'true';
+      const changed = await AdminService.setActive(actor(res), directory.role, id, desired);
+      const message = changed
+        ? active === 'true'
+          ? 'Cuenta activada.'
+          : 'Cuenta inactivada.'
+        : 'La cuenta ya tenía el estado solicitado.';
+      setAccountNotice(req, '/admin/' + req.params.directory, message);
     } catch (error) {
       if (!(error instanceof AdminConflict)) throw error;
-      return errorPage(res, 409, error.message);
+      const suffix = directorySuffix(directoryFilters(req.query));
+      const view = adminView(req, 'Operación no permitida', {
+        message: error.message,
+        backUrl: '/admin/' + req.params.directory + suffix,
+        backLabel: 'Volver al directorio',
+      });
+      return res.status(409).render('shared/error', view);
     }
-    res.redirect(303, '/admin/' + req.params.directory);
+    const suffix = directorySuffix(directoryFilters(req.query));
+    res.redirect(303, '/admin/' + req.params.directory + suffix);
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */

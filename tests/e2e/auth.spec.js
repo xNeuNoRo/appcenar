@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { captureScreen } from './visual.fixture.js';
 
 import { connectQaDatabase } from './database.fixture.js';
 import { USER_ROLE } from '../../src/modules/users/user.constants.js';
@@ -25,6 +26,14 @@ test('login real, visibilidad de contraseña y cierre de sesión', async ({ page
     const passwordInput = page.locator('#password');
     await expect(identifier).toBeVisible();
     await expect(passwordInput).toBeVisible();
+    await captureScreen(page, 'login-real');
+    await identifier.fill(username);
+    await passwordInput.fill('Credencial-incorrecta');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page.getByRole('alert')).toContainText('son incorrectos');
+    await expect(identifier).toHaveValue(username);
+    await expect(passwordInput).toHaveValue('');
+    await captureScreen(page, 'login-error');
     await identifier.fill(username);
     await passwordInput.fill(password);
     await page.getByRole('button', { name: 'Mostrar contraseña' }).click();

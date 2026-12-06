@@ -1,4 +1,6 @@
 import { matchedData, validationResult } from 'express-validator';
+import { setAccountNotice, takeAccountNotice } from '../auth/auth.session.js';
+import { catalogFilterSuffix, catalogNavigation } from './catalog-navigation.js';
 import { CatalogConflict, CatalogService } from './catalog.service.js';
 import { CommerceProfileService } from './profile.service.js';
 import { commerceActor, commerceView } from './commerce.presenter.js';
@@ -42,12 +44,15 @@ function formFailure(error) {
   throw error;
 }
 
-/** @param {import('express').Response} res @param {unknown} error */
-function mutationFailure(res, error) {
+/** @param {import('express').Request} req @param {import('express').Response} res @param {unknown} error @param {'categories' | 'products'} collection */
+function mutationFailure(req, res, error, collection) {
   if (!(error instanceof CatalogConflict)) throw error;
-  res
-    .status(409)
-    .render('shared/error', { title: 'Operación no disponible', message: error.message });
+  const view = commerceView(req, 'Operación no disponible', {
+    message: error.message,
+    backUrl: catalogNavigation(collection, req.query).backUrl,
+    backLabel: 'Volver al listado',
+  });
+  res.status(409).render('shared/error', view);
 }
 
 /** @param {string} commerceId @param {unknown} selected */
@@ -65,7 +70,10 @@ export class CommerceController {
   static async profile(req, res) {
     const profile = await CommerceProfileService.find(commerceActor(res));
     if (!profile) return notFound(res);
-    render(req, res, 'profile', 'Mi perfil', { values: profile });
+    render(req, res, 'profile', 'Mi perfil', {
+      values: profile,
+      accountNotice: takeAccountNotice(req, '/commerce/profile'),
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -92,13 +100,22 @@ export class CommerceController {
       const failure = formFailure(error);
       return render(req, res, 'profile', 'Mi perfil', { ...data, ...failure }, failure.status);
     }
+    setAccountNotice(req, '/commerce/profile', 'Perfil comercial actualizado.');
     res.redirect(303, '/commerce/profile');
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async categories(req, res) {
-    const data = await CatalogService.categories(commerceActor(res), req.query.cursor);
-    render(req, res, 'categories', 'Categorías', data);
+    const nav = catalogNavigation('categories', req.query);
+    const data = await CatalogService.categories(commerceActor(res), nav.cursor, nav.q);
+    render(req, res, 'categories', 'Categorías', {
+      ...data,
+      ...nav,
+      nextUrl: data.nextCursor
+        ? nav.clearUrl + catalogFilterSuffix({ ...nav, cursor: data.nextCursor })
+        : null,
+      accountNotice: takeAccountNotice(req, nav.clearUrl),
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -111,6 +128,7 @@ export class CommerceController {
       editing,
       id,
       values: category,
+      ...catalogNavigation('categories', req.query),
     });
   }
 
@@ -121,7 +139,8 @@ export class CommerceController {
     const actor = commerceActor(res);
     if (editing && !(await CatalogService.category(actor, id))) return notFound(res);
     const title = editing ? 'Editar categoría' : 'Nueva categoría';
-    const data = { editing, id, values: values(req, ['name', 'description']) };
+    const nav = catalogNavigation('categories', req.query);
+    const data = { editing, id, ...nav, values: values(req, ['name', 'description']) };
     const invalid = errors(req);
     if (Object.keys(invalid).length) {
       return render(req, res, 'category-form', title, { ...data, errors: invalid }, 422);
@@ -141,7 +160,8 @@ export class CommerceController {
       const failure = formFailure(error);
       return render(req, res, 'category-form', title, { ...data, ...failure }, failure.status);
     }
-    res.redirect(303, '/commerce/categories');
+    setAccountNotice(req, nav.clearUrl, editing ? 'Categoría actualizada.' : 'Categoría creada.');
+    res.redirect(303, nav.backUrl);
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -153,6 +173,11 @@ export class CommerceController {
       name: category.name,
       collection: 'categories',
       category: true,
+      productCount: await CatalogService.categoryProductCount(
+        commerceActor(res),
+        String(category._id),
+      ),
+      ...catalogNavigation('categories', req.query),
     });
   }
 
@@ -164,16 +189,29 @@ export class CommerceController {
         return notFound(res);
       }
     } catch (error) {
-      return mutationFailure(res, error);
+      return mutationFailure(req, res, error, 'categories');
     }
-    res.redirect(303, '/commerce/categories');
+    const nav = catalogNavigation('categories', req.query);
+    setAccountNotice(req, nav.clearUrl, 'Categoría y sus productos eliminados.');
+    res.redirect(303, nav.backUrl);
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async products(req, res) {
-    const data = await CatalogService.products(commerceActor(res), req.query.cursor);
+    const actor = commerceActor(res);
+    const nav = catalogNavigation('products', req.query);
+    const [data, categories] = await Promise.all([
+      CatalogService.products(actor, nav.cursor, nav.q, nav.categoryId),
+      categoryOptions(actor, nav.categoryId),
+    ]);
     render(req, res, 'products', 'Productos', {
       ...data,
+      ...nav,
+      categories,
+      nextUrl: data.nextCursor
+        ? nav.clearUrl + catalogFilterSuffix({ ...nav, cursor: data.nextCursor })
+        : null,
+      accountNotice: takeAccountNotice(req, nav.clearUrl),
       rows: data.rows.map((row) => ({ ...row, price: formatPrice(row.priceCents) })),
     });
   }
@@ -185,11 +223,13 @@ export class CommerceController {
     const id = String(req.params.id ?? '');
     const product = editing ? await CatalogService.product(actor, id) : null;
     if (editing && !product) return notFound(res);
-    const categories = await categoryOptions(actor, product?.categoryId);
+    const nav = catalogNavigation('products', req.query);
+    const categories = await categoryOptions(actor, product?.categoryId ?? nav.categoryId);
     render(req, res, 'product-form', editing ? 'Editar producto' : 'Nuevo producto', {
       editing,
       id,
       categories,
+      ...nav,
       values: product
         ? {
             name: product.name,
@@ -208,9 +248,11 @@ export class CommerceController {
     if (editing && !(await CatalogService.product(actor, id))) return notFound(res);
     const title = editing ? 'Editar producto' : 'Nuevo producto';
     const fields = values(req, ['name', 'description', 'price', 'categoryId']);
+    const nav = catalogNavigation('products', req.query);
     const data = {
       editing,
       id,
+      ...nav,
       values: fields,
       categories: await categoryOptions(actor, fields.categoryId),
     };
@@ -239,7 +281,8 @@ export class CommerceController {
       const failure = formFailure(error);
       return render(req, res, 'product-form', title, { ...data, ...failure }, failure.status);
     }
-    res.redirect(303, '/commerce/products');
+    setAccountNotice(req, nav.clearUrl, editing ? 'Producto actualizado.' : 'Producto creado.');
+    res.redirect(303, nav.backUrl);
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -257,6 +300,7 @@ export class CommerceController {
       id: String(product._id),
       name: product.name,
       collection: 'products',
+      ...catalogNavigation('products', req.query),
     });
   }
 
@@ -268,8 +312,10 @@ export class CommerceController {
         return notFound(res);
       }
     } catch (error) {
-      return mutationFailure(res, error);
+      return mutationFailure(req, res, error, 'products');
     }
-    res.redirect(303, '/commerce/products');
+    const nav = catalogNavigation('products', req.query);
+    setAccountNotice(req, nav.clearUrl, 'Producto eliminado.');
+    res.redirect(303, nav.backUrl);
   }
 }

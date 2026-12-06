@@ -25,18 +25,21 @@ export class MarketplaceService {
 
   /** @param {string} clientId @param {unknown} typeId @param {unknown} query @param {unknown} cursor */
   static async commerces(clientId, typeId, query, cursor) {
-    if (!isClientResourceId(typeId)) return null;
-    const type = await CommerceType.findById(typeId).select('name').lean().exec();
-    if (!type) return null;
+    if (typeId !== null && !isClientResourceId(typeId)) return null;
+    const types = await this.types();
+    const type = typeId === null ? null : types.find((item) => String(item._id) === typeId);
+    if (typeId !== null && !type) return null;
     const search = searchText(query);
-    const base = { ...activeCommerce, commerceType: typeId };
+    const base = type
+      ? { ...activeCommerce, commerceType: type._id }
+      : { ...activeCommerce, commerceType: { $in: types.map((item) => item._id) } };
     const filter = search ? { ...base, name: literalSearch(search) } : base;
     const pageFilter = isClientResourceId(cursor) ? { ...filter, _id: { $gt: cursor } } : filter;
     const [total, matching, rows] = await Promise.all([
       User.countDocuments(base).exec(),
       search ? User.countDocuments(filter).exec() : Promise.resolve(null),
       User.find(pageFilter)
-        .select('name openingTime closingTime')
+        .select('name commerceType openingTime closingTime')
         .sort({ _id: 1 })
         .limit(PAGE_SIZE + 1)
         .lean()
@@ -51,14 +54,19 @@ export class MarketplaceService {
       .lean()
       .exec();
     const marked = new Set(favorites.map((row) => String(row.commerceId)));
+    const typeNames = new Map(types.map((item) => [String(item._id), item.name]));
     return {
-      type: { id: String(type._id), name: type.name },
+      type: type ? { id: String(type._id), name: type.name } : null,
+      types: types.map((item) => ({ id: String(item._id), name: item.name })),
+      cursor: isClientResourceId(cursor) ? cursor : '',
       search,
       total,
       matching: matching ?? total,
       rows: page.map((row) => ({
         id: String(row._id),
         name: row.name,
+        typeId: String(row.commerceType),
+        typeName: typeNames.get(String(row.commerceType)),
         openingTime: row.openingTime,
         closingTime: row.closingTime,
         favorite: marked.has(String(row._id)),

@@ -1,11 +1,11 @@
-<div class="ac-card mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
-  <nav class="ac-nav" aria-label="Navegación de la cuenta">
+<div class="ac-personal-navigation">
+  <nav class="ac-nav ac-container" aria-label="Navegación de la cuenta">
     {{#each navigation}}
-      <a href="{{href}}" {{#if current}}aria-current="page"{{/if}}><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="20" height="20">{{label}}</a>
+      <a href="{{href}}" aria-label="{{label}}" {{#if current}}aria-current="page"{{/if}}>
+        <img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24">
+        <span class="ac-nav-label">{{label}}</span>
+        <span class="ac-nav-label-mobile" aria-hidden="true">{{shortLabel}}</span>
+      </a>
     {{/each}}
   </nav>
-  <form method="post" action="/logout">
-    <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <button class="btn btn-outline-secondary" type="submit">Cerrar sesión</button>
-  </form>
 </div>

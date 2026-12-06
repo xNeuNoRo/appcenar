@@ -134,6 +134,10 @@ test('edita el perfil propio y conserva credenciales y foto cuando no se reempla
     role: 'Admin',
     active: 'false',
   }).expect(303);
+  const saved = await client.get('/client/profile').expect(200);
+  assert.match(saved.text, /Tus datos se guardaron correctamente/);
+  const refreshed = await client.get('/client/profile').expect(200);
+  assert.doesNotMatch(refreshed.text, /Tus datos se guardaron correctamente/);
   const user = await User.findById(clientId).select('+image').exec();
   assert.ok(user?.image);
   assert.equal(user.name, fields.name);
@@ -188,7 +192,10 @@ test('crea y edita direcciones, valida datos y restringe el acceso por propietar
     .expect('Location', base);
   const own = await Address.findOne({ clientId, name: fields.name }).exec();
   assert.ok(own);
-  assert.doesNotMatch((await client.get(base).expect(200)).text, /Privada ajena/);
+  const created = await client.get(base).expect(200);
+  assert.match(created.text, /Dirección creada/);
+  assert.doesNotMatch(created.text, /Privada ajena/);
+  assert.doesNotMatch((await client.get(base).expect(200)).text, /Dirección creada/);
   assert.doesNotMatch((await other.get(base).expect(200)).text, /Casa QA/);
   await client.get(base + '/' + foreign._id + '/edit').expect(404);
   await client

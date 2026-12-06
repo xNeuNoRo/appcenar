@@ -1,43 +1,77 @@
 # Sistema visual de AppCenar
 
-## Referencias
-
-- [DoorDash / Mobbin, storefront web](https://mobbin.com/explore/screens/3514a909-264b-44c5-b8b7-677a5a0423f1): descubrimiento de comercios y catálogo.
-- [Shopify / Mobbin, dashboard web](https://mobbin.com/explore/screens/f762e81b-05b8-431d-87ee-4447d33a4007): separación entre navegación operativa y contenido.
-- [Swiggy / Pixlpin](https://pixlpin.com/apps/swiggy?type=home): búsqueda, categorías y barra de carrito móvil.
-- [Uber Eats / Pixlpin](https://pixlpin.com/apps/uber-eats?type=home): categorías y descubrimiento de restaurantes en pantallas pequeñas.
-
-Las referencias públicas permiten consultar los patrones y las descripciones de las pantallas. No se han copiado capturas, marcas ni recursos privados. Los diseños de AppCenar son propios.
-
 ## Identidad
 
-Verde bosque para acciones, crema cálida para el fondo y naranja terracota para acentos no interactivos. Tipografía del sistema (sin descargas de fuentes), títulos compactos, superficies blancas y bordes discretos. Las imágenes reales de comercios y productos pertenecen al catálogo, no a esta capa. Se evita inventar ratings, promociones o tiempos de entrega.
+Bosque profundo para superficies inversas, verde para acciones, cítrico como acento de identidad y papel cálido como fondo. El isotipo original combina plato y campana de servicio; se sirve localmente como SVG y favicon. Tipografía del sistema con escala fluida, sin CDN ni fuentes descargadas. La imagen del producto es contenido real del comercio, no decoración artificial.
 
-## Uso
+## Fundamentos y contratos
 
-- Bootstrap local aporta grid, formularios y controles interactivos; las clases de AppCenar definen la identidad.
-- Los tokens están en public/css/tokens.css. Base y componentes se mantienen separados de los layouts.
-- El documento común views/layout.hbs incluye cabecera, skip link, contenido y pie; la navegación operativa se activa con el contexto workspace y el partial workspace-navigation.
-- Los componentes de campo, aviso, estado vacío y navegación son partials de hbs. El atributo id de cada campo debe ser único; usar errores de servidor con aria-describedby.
-- Lucide se sirve localmente como SVG decorativo (alt vacío). Un control de solo icono debe llevar un nombre accesible.
-- Motion se utiliza para entradas breves y no esenciales. Sin JavaScript el contenido sigue visible. Se respeta prefers-reduced-motion.
-- No se utiliza innerHTML con datos del usuario, estilos inline ni scripts inline. Se mantiene Helmet.
-- Los cuatro perfiles tienen una vista de referencia en /ui/client, /ui/commerce, /ui/delivery y /ui/admin, disponibles solo en development/qa. No son pantallas funcionales ni contienen información real. Se sustituyen por los módulos reales conforme avance el roadmap.
-- AUTH-01 sustituye el inicio provisional por el login; las referencias permanecen en /ui. El login reutiliza los campos y botones del sistema visual e incluye un control accesible de visibilidad de contraseña.
+- `public/css/tokens.css`: roles semánticos de color, pares de estado, escala tipográfica, espaciado de 4 px, radios, elevación, transición y objetivo táctil de 44 px. Bootstrap consume esos mismos tokens donde corresponde.
+- `base.css`: tipografía, foco, accesibilidad y movimiento reducido; `components.css`: primitivas reutilizables; `layout.css`: composición de página; `auth.css`: autenticación; `experience.css`: interacciones específicas en evolución. `library.css` solo se carga en previews.
+- Priorizar una acción primaria por contexto. `ac-btn`, `ac-btn-secondary` y `ac-btn-danger` distinguen intención sin depender exclusivamente del color. Los enlaces navegan; las mutaciones usan formularios POST con CSRF.
+- `status-pill` muestra texto y un indicador visual; los tonos de pedido son pending, in_progress y completed; las cuentas usan active/inactive. Success, warning, info y danger son variantes de presentación, no nuevos estados de dominio.
+- `metric-card` usa un ID único, etiqueta, icono y valor del servidor. Puede mostrar fecha y variante primaria. No se agregan cifras ni tendencias inventadas. Los identificadores data-metric siguen disponibles para pruebas.
+- `field` conserva label, id, name, error, autocomplete y required; acepta hint opcional. El asterisco es visual, required es nativo y los mensajes están asociados mediante aria-describedby. No reemplaza express-validator.
+- `empty` acepta título, descripción e icono y, cuando existe un destino real, actionUrl/actionLabel. Evitar CTAs sin comportamiento. `notice` informa con texto y no bloquea.
+- Lucide se sirve localmente como SVG decorativo. Acciones de solo icono necesitan nombre accesible. Motion es una mejora no esencial y respeta prefers-reduced-motion. No usar innerHTML con datos de usuarios ni scripts/estilos inline; conservar Helmet.
+- Las tablas mantienen semántica y desplazamiento horizontal contenido con una región enfocable por teclado. No se truncan datos relevantes.
 
-- El registro personal/comercial comparte una vista y un partial de contraseñas. Los formularios conservan entradas no sensibles, muestran errores asociados a campos y usan controles nativos de archivo, rol, tipo y horario. Las imágenes deben seleccionarse nuevamente si el formulario falla; el servidor no conserva archivos de registros inválidos.
+## Biblioteca renderizada
 
-- Activación y recuperación reutilizan campos, tarjetas y el partial de nueva contraseña. Los enlaces inválidos muestran una salida accionable; la confirmación de activación evita que un GET consuma el token.
+`/ui/components` está disponible solo en development y QA. Renderiza los mismos parciales usados por pedidos, cuentas, métricas y formularios reales, con datos ilustrativos claramente identificados. Los cuatro previews de rol permanecen en `/ui/client`, `/ui/commerce`, `/ui/delivery` y `/ui/admin`. No ejecutan operaciones ni sustituyen evidencia de rutas reales.
 
-- El espacio administrativo usa navegación lateral reutilizable, colapsable en móvil, indicador de ruta actual, tablas con desplazamiento contenido, estados textuales y confirmación de mutaciones. Los listados y el dashboard consultan los indicadores persistidos del dominio de pedidos y productos.
+Las capturas de la biblioteca a 320, 390, 768, 1024 y 1440 px se adjuntan al artefacto browser-review. Playwright comprueba el contraste de las etiquetas de estado (4.5:1 mínimo), campos con error y ayuda, foco, acciones, ausencia de desbordamiento y recursos fallidos. Esto no equivale a una auditoría WCAG integral ni a aprobación humana de las capturas.
 
-## Criterios de diseño
+## Composición por rol
 
-Cliente: navegación superior, búsqueda, categorías y catálogo; carrito lateral y acceso móvil al resumen de una unidad por producto. Comercio/admin: navegación operativa lateral en escritorio, navegación colapsable en móvil. Delivery: contenido compacto, acciones accesibles y prioridad de entrega. Las reglas de pedidos, visibilidad de dirección y permisos se implementan en sus tareas de negocio, no en CSS.
+Cliente: descubrimiento y catálogo, navegación contextual, carrito lateral y acceso móvil al resumen. Comercio/admin: espacios operativos con navegación lateral en escritorio y acceso visible a los módulos en móvil. Delivery: mobile-first, prioridad del pedido activo y acciones táctiles. Los flujos se reconstruyen en el [roadmap de experiencia](experience-roadmap.md); la biblioteca no certifica todos los módulos.
 
-## Refinamiento de interfaces funcionales
+Las referencias de DoorDash, Shopify, Swiggy y Uber Eats se utilizaron para estudiar patrones generales, no para copiar capturas, marcas o implementación. No se inventan ratings, promociones, comercios ni tiempos de entrega en producción.
 
-- Navegación lateral a partir de 992 px; por debajo, el menú operativo usa `details` nativo. Sin JavaScript queda abierto y usable. Se indica el módulo activo también en rutas de edición, confirmación y detalle.
-- Los pedidos dentro del espacio comercial usan una columna hasta 1199 px; el catálogo de cliente incluye un enlace de salto al carrito en móvil. Las líneas de producto separan nombre y precio en pantallas estrechas, sin truncar información.
-- Las tablas administrativas y de catálogo conservan su semántica y permiten desplazamiento horizontal por teclado en una región con nombre accesible. Los controles de formularios tienen un borde de mayor contraste, foco visible y estados de error diferenciados.
-- El login precede al contenido promocional en el orden del documento y en móvil. Las vistas comparten el layout, los tokens y los componentes existentes; no se incorpora un segundo sistema de diseño.
+## Shells autenticados
+
+La cabecera común (shell-header) contiene identidad y un solo formulario sign-out con CSRF. El contenido real es el landmark main, fuera de la navegación; el skip link lo enfoca directamente. Los layouts de comercio y administración reutilizan operational-navigation: barra lateral oscura con módulo activo en escritorio y navegación horizontal desplazable por debajo de 992 px, sin módulos ocultos. JavaScript solo desplaza la fila hacia la ruta activa; sin JS sigue navegable. Cliente y delivery comparten navegación personal: superior en escritorio y tablet, fija al pie por debajo de 768 px, con nombres accesibles, etiquetas cortas y reserva de espacio para controles y safe area. El espacio de delivery limita su ancho para facilitar la lectura. Los presentadores conservan la selección de módulo en subrutas; se traducen las etiquetas de inicio según el rol. Las referencias QA mantienen su navegación de demostración y no sustituyen los shells reales. Los tests autenticados verifican los cuatro roles, cinco resoluciones, rutas activas, tamaño táctil, cierre de sesión, fallback sin JS y capturas.
+
+## Acceso y onboarding
+
+El login prioriza el formulario, separa recuperación, activación y alta de cuentas, y utiliza una composición de dos paneles en escritorio. El registro personal presenta radios nativos para cliente y delivery; el comercio conserva tipo, horario y logo. Ambos registros usan un único formulario multipart con dos etapas de presentación. El módulo de navegador valida los controles visibles al continuar y todas las etapas antes de enviar; sin JS el formulario completo sigue disponible con validación nativa y del servidor. Volver a una etapa no elimina datos ni imágenes; no se almacena ninguna credencial en el navegador. Los errores del servidor requieren seleccionar de nuevo la imagen. Los requisitos de contraseña reflejan únicamente la política real (8–128 caracteres y coincidencia), no una puntuación arbitraria de fortaleza. Las pantallas de activación, solicitudes de enlace, recuperación y resultados comparten una cabecera y mantienen el comportamiento genérico contra enumeración de cuentas, tokens y CSRF. No se modifican los contratos del dominio ni la entrega de correo.
+
+## Descubrimiento del marketplace
+
+La portada prioriza la búsqueda global y los tipos registrados; las tarjetas muestran los iconos reales. La ruta GET /client/commerces comparte la consulta de descubrimiento con /client/types/:typeId: búsqueda literal por nombre, comercios activos de tipos existentes, proyección acotada, orden estable por ID y páginas de 24. Los filtros por tipo preservan el texto y reinician el cursor. Guardar un favorito conserva el ámbito, la búsqueda y el cursor mediante una URL interna generada en el servidor; la mutación sigue requiriendo CSRF y comprueba el tipo y comercio. Las tarjetas de resultados solo muestran nombre, logo, tipo y horario registrados; no inventan fotografías, puntuaciones, promociones ni disponibilidad horaria. Los formularios y enlaces funcionan sin JavaScript. La navegación de catálogo y la gestión avanzada de favoritos se abordan en el siguiente incremento.
+
+## Catálogo y favoritos
+
+La identidad del comercio, búsqueda literal por nombre de producto, categorías con conteo y tarjetas de producto (cuadrícula desktop, lista con imagen lateral móvil) preceden al carrito existente. La búsqueda opera sobre las categorías ya consultadas sin cambiar las reglas de compra ni cargar binarios adicionales. Los parámetros from, q, cursor y p se normalizan en catalogContext; el retorno solo puede apuntar al descubrimiento, al tipo del comercio o a favoritos. Las mutaciones del carrito y de guardado conservan ese contexto, sin aceptar URLs de retorno arbitrarias. El guardado sigue siendo idempotente y protegido por CSRF; se reutiliza la operación existente. La colección privada de favoritos diferencia comercios disponibles y suspendidos; un suspendido no carga el logo ni ofrece acceso al catálogo y puede retirarse mediante la confirmación existente. Todos los enlaces, búsquedas y formularios funcionan sin JavaScript. La reestructuración del checkout queda para UX-06.
+
+## Compra y confirmación
+
+El carrito mantiene una unidad por producto, un único comercio y hasta 30 productos distintos. El vaciado exige el identificador del carrito observado, junto al propietario, para no eliminar un carrito sustituto desde otra pestaña. El checkout muestra las líneas de la cotización calculada en servidor, subtotal, ITBIS vigente y total. La dirección recién creada se selecciona al regresar únicamente si pertenece al cliente; los parámetros del catálogo conservan el contexto. Si un POST recibe un conflicto de dominio, el servidor intenta presentar una nueva cotización con HTTP 409 y aviso explícito; no realiza reintentos automáticos ni acepta importes del cliente. Si no es posible cotizar, presenta el error y retorno al catálogo. El POST exitoso redirige al inicio con el ID del pedido; la confirmación se renderiza exclusivamente si el pedido pertenece al cliente y ofrece acceso al detalle. El botón de compra se deshabilita durante el envío como mejora progresiva, pero la garantía de no duplicación sigue en la transacción del servidor. No se introduce cobro electrónico ni nuevos estados de pedido.
+
+## Cuenta y seguimiento del cliente
+
+El historial reutiliza la consulta y el cursor estable por fecha/ID de pedidos, con filtros de estado y día civil dominicano. Los enlaces de detalle y retorno preservan únicamente filtros validados; los filtros nunca modifican el propietario de la consulta. El detalle del cliente presenta tres hitos derivados del estado real y fechas de creación, asignación y finalización cuando existen. Actualizar es un GET explícito; no hay simulación de GPS, ETA ni polling. Los importes, nombres e imágenes siguen siendo snapshots históricos. Se conserva la proyección privada de la dirección del pedido: solo el delivery asignado en proceso puede consultarla. La cuenta personal comparte formulario multipart entre cliente y delivery, sin cambiar credenciales ni validaciones. Las confirmaciones de perfil, direcciones y favoritos usan un mensaje de sesión de una sola lectura, vinculado al destino del redirect; no dependen de un parámetro de éxito manipulable. Las mutaciones y confirmaciones conservan los POST con CSRF y funcionan sin JS.
+
+## Operación del comercio
+
+El panel de pedidos prioriza la atención mediante un resumen de pendientes y accesos por estado con conteos reales. Los conteos corresponden a pedidos recibidos en el día seleccionado (o todas las fechas), independientemente del cursor y estado de la página. La consulta agrupada se acota al comercio autenticado; no carga imágenes, líneas ni direcciones. El listado mantiene orden por fecha e ID, con 24 filas por página. Conteos y listado son lecturas independientes y pueden variar durante operaciones concurrentes. El detalle conserva los filtros validados en la asignación, retorno, actualización y HTTP 409. El presentador comparte la composición de GET y conflicto. El servicio transaccional sigue seleccionando un delivery activo sin pedido en proceso, con índice único parcial y coordinación de escrituras. No se muestran disponibilidades precalculadas ni nombres o direcciones de terceros. Solo se proyectan los hitos de asignación y finalización y los datos históricos autorizados. Un aviso de sesión confirma la asignación exitosa sin duplicar estados en el frontend. Todos los flujos operan mediante formularios y enlaces SSR.
+
+## Mantenimiento comercial del catálogo
+
+Las tablas conservan semántica y desplazamiento horizontal acotado en pantallas estrechas. La búsqueda literal por nombre se aplica en MongoDB antes del límite de 30 filas, con propietario obligatorio y filtro opcional por categoría de productos. El contexto del mantenimiento solo incluye búsqueda, categoría y cursor normalizados; las rutas de regreso son internas. El enlace del conteo de productos de una categoría abre su listado y permite crear un producto con categoría preseleccionada. Los formularios mantienen las validaciones de servidor y vista previa local existente; no persisten archivos antes del POST. El conteo de eliminación es informativo y puede variar antes de confirmar: la eliminación transaccional sigue retirando todos los productos de la categoría. No se alteran snapshots de pedidos. Las confirmaciones de éxito reutilizan los mensajes de sesión de una sola lectura. No se añaden dependencias ni cambios de esquema.
+
+## Experiencia del delivery
+
+La consulta de entrega activa se ejecuta por deliveryId y estado in_progress, independientemente del cursor de historial completado. Aprovecha el índice existente y proyecta únicamente el resumen autorizado, sin direcciones. El detalle conserva la proyección condicional de dirección para el repartidor asignado mientras el pedido está en proceso. La revisión GET de finalización no muta estado ni muestra la dirección; el POST existente aplica CSRF, propiedad y transacción idempotente. Cancelar vuelve al detalle sin cambios. Después de completar, la dirección desaparece y el servicio libera al repartidor para nuevas asignaciones. La navegación histórica conserva el cursor validado; no se añade disponibilidad manual, geolocalización ni polling. El perfil personal compartido conserva sus validaciones y aviso de guardado. Las lecturas independientes de entrega activa e historial pueden observar estados diferentes durante una transición concurrente; la decisión final siempre pertenece al servicio de dominio.
+
+## Dashboard y directorios administrativos
+
+El dashboard conserva los nueve indicadores de AdminMetricsService, con el día civil dominicano y conteo de pedidos de todos los estados, no ingresos. Las proporciones de cuentas activas se derivan de los mismos conteos; cuando no hay cuentas se omite el medidor. Activo significa acceso habilitado, no presencia en línea. Los directorios filtran por rol obligatorio, estado y búsqueda literal de nombre, apellido, usuario o correo antes del límite de 30 filas. Los predicados de búsqueda y cursor se combinan mediante AND para no sobrescribir condiciones OR. Se conserva el índice de rol y fecha, proyección explícita de campos visibles y agregación de pedidos para los IDs de la página. Los cambios de estado conservan el contexto validado; la confirmación GET no muta datos y el POST mantiene CSRF y restricciones del dominio. La búsqueda parcial no requiere otro motor de búsqueda para el alcance académico. Se conservan tablas semánticas con desplazamiento acotado y acciones táctiles. Los indicadores son lecturas independientes y no constituyen un snapshot transaccional.
+
+## Mantenimientos administrativos
+
+Los editores separan identidad, credenciales e imágenes, conservando las validaciones existentes. El ITBIS sigue siendo un singleton con precisión de puntos básicos; se explica el alcance sobre nuevos pedidos y la revisión de cotización. Los cambios de administrador conservan la revocación de sesiones y enlaces de recuperación. El listado de tipos permite búsqueda literal previa a paginación y retorno a filtros normalizados. Las confirmaciones identifican la cuenta o tipo afectado y distinguen activación, inactivación y eliminación. El conteo de comercios asociados es informativo; la transacción elimina las dependencias existentes al confirmar y rechaza pedidos pendientes o en proceso, conservando snapshots completados. Los mensajes de sesión se generan tras persistencia, distinguiendo un cambio de estado efectivo de una solicitud idempotente. Se conservan formularios SSR y CSRF, sin dependencias ni cambios de esquema.
+
+## Calidad transversal
+
+Las tablas conservan sus encabezados y el desplazamiento horizontal accesible, evitando romper teléfonos, horarios, estados y acciones. Los controles de acciones comparten el mínimo táctil de 44 px. La barra móvil reserva espacio al final de la página y en el desplazamiento del documento; el resumen móvil del carrito no intercepta el foco mediante una segunda barra fija. La captura QA usa movimiento reducido desde la navegación y guarda el viewport real y una vista completa con la barra trasladada al final únicamente durante la captura. El contenido no comienza invisible. Los errores de dominio preservan destinos internos normalizados; un resultado incierto del carrito bloquea nuevas mutaciones hasta recargar, sin reenvío automático. Los avisos de tamaño y formato de imagen son orientativos; la validación autoritativa sigue en el servidor. El foco de errores de campo es mejora progresiva y los formularios conservan sus asociaciones accesibles sin JavaScript.

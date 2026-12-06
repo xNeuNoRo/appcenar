@@ -1,15 +1,13 @@
-<section class="ac-card mx-auto ac-register-complete" data-enter>
-  <p class="ac-kicker mb-2">Tipos de comercio</p>
-  <h1 class="h2">{{title}}</h1>
-  <p>¿Estás seguro de que deseas eliminar este tipo de comercio y todos los comercios asociados?</p>
-  <div class="alert alert-warning">
-    <strong>{{name}}</strong> · {{commerceCount}} comercios asociados actualmente.
-    <p class="mb-0 mt-2">Esta acción es irreversible e incluye todos los comercios asociados al confirmar, aunque la cantidad haya cambiado.</p>
+<section class="ac-admin-confirm" data-enter>
+  <a class="ac-admin-back" href="{{backUrl}}"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a tipos de comercio</a>
+  <div class="ac-card ac-admin-confirm-card">
+    <span class="ac-icon-tile ac-admin-danger-icon"><img class="ac-icon" src="/assets/icons/alert-triangle.svg" alt="" width="28" height="28"></span><p class="ac-kicker mb-2">Eliminar clasificación</p><h1 class="h2">{{title}}</h1>
+    <p>¿Estás seguro de que deseas eliminar este tipo de comercio y todos los comercios asociados?</p>
+    <div class="ac-admin-target"><strong class="text-break">{{name}}</strong><span>{{commerceCount}} comercios asociados actualmente.</span></div>
+    <div class="ac-admin-impact ac-admin-impact-danger mt-3"><div><strong>Esta acción es irreversible.</strong><p class="small mb-0 mt-2">Se eliminarán los comercios asociados al confirmar, aunque la cantidad haya cambiado, junto con sus categorías, productos, carritos y favoritos. Los pedidos completados conservan su información histórica. Si hay pedidos pendientes o en proceso, el servidor rechazará la eliminación.</p></div></div>
+    <form method="post" action="/admin/commerce-types/{{id}}/delete{{suffix}}" class="ac-admin-editor-actions mt-4">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}"><input type="hidden" name="confirm" value="true">
+      <a class="btn ac-btn-secondary" href="{{backUrl}}">Cancelar</a><button class="btn ac-btn-danger" type="submit">Confirmar eliminación</button>
+    </form>
   </div>
-  <form method="post" action="/admin/commerce-types/{{id}}/delete" class="d-flex flex-wrap justify-content-between gap-3">
-    <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <input type="hidden" name="confirm" value="true">
-    <a class="btn btn-outline-secondary" href="/admin/commerce-types">Cancelar</a>
-    <button class="btn btn-danger" type="submit">Confirmar eliminación</button>
-  </form>
 </section>

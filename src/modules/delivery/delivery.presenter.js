@@ -2,8 +2,8 @@ import { getCsrfToken } from '../auth/auth.session.js';
 import { getCurrentUser } from '../auth/auth.middleware.js';
 
 const navigation = [
-  { label: 'Home', href: '/delivery', icon: 'layout-grid' },
-  { label: 'Mi perfil', href: '/delivery/profile', icon: 'user-round' },
+  { label: 'Entregas', shortLabel: 'Entregas', href: '/delivery', icon: 'layout-grid' },
+  { label: 'Mi perfil', shortLabel: 'Perfil', href: '/delivery/profile', icon: 'user-round' },
 ];
 
 /** @param {import('express').Response} res */

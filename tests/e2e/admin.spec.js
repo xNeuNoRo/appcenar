@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID, randomInt } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { connectQaDatabase } from './database.fixture.js';
@@ -30,6 +31,7 @@ test('administración: navegación, creación, edición, confirmación y estado'
     await expect(page).toHaveURL('/admin');
     await page.getByRole('link', { name: 'Administradores', exact: true }).last().click();
     await page.getByRole('link', { name: 'Nuevo administrador' }).click();
+    await captureScreen(page, 'admin-crear');
     await page.getByLabel('Nombre', { exact: true }).fill('Nuevo QA');
     await page.getByLabel('Apellido').fill('Prueba');
     await page.getByLabel('Cédula').fill(nationalId);
@@ -39,6 +41,7 @@ test('administración: navegación, creación, edición, confirmación y estado'
     await page.getByLabel('Confirmar contraseña').fill(password);
     await page.getByRole('button', { name: 'Crear administrador' }).click();
     await expect(page).toHaveURL('/admin/administrators');
+    await expect(page.getByText('Administrador creado.')).toBeVisible();
 
     const tableRegion = page.locator('.ac-table-scroll');
     await expect(tableRegion).toHaveAttribute('role', 'region');
@@ -54,7 +57,10 @@ test('administración: navegación, creación, edición, confirmación y estado'
     await expect(row).toBeVisible();
     const own = page.getByRole('row').filter({ hasText: actor });
     await expect(own.getByRole('link', { name: 'Editar' })).toHaveCount(0);
+    await page.getByLabel('Buscar cuenta').fill(suffix);
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     await row.getByRole('link', { name: 'Editar' }).click();
+    await captureScreen(page, 'admin-editar-administrador');
     await expect(page.locator('.ac-nav a[href="/admin/administrators"]')).toHaveAttribute(
       'aria-current',
       'page',
@@ -64,7 +70,10 @@ test('administración: navegación, creación, edición, confirmación y estado'
     await page.getByLabel('Confirmar contraseña').fill(password);
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(row).toContainText('Editado QA');
+    await expect(page.getByLabel('Buscar cuenta')).toHaveValue(suffix);
+    await expect(page.getByText('Administrador actualizado.')).toBeVisible();
     await row.getByRole('link', { name: 'Inactivar', exact: true }).click();
+    await captureScreen(page, 'admin-confirmar-estado');
     await page.getByRole('link', { name: 'Cancelar' }).click();
     await expect(row).toContainText('Activo');
     await row.getByRole('link', { name: 'Inactivar', exact: true }).click();
@@ -76,13 +85,16 @@ test('administración: navegación, creación, edición, confirmación y estado'
       .locator('body')
       .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
-    if (isMobile) await page.locator('details[data-responsive-nav] summary').click();
     await page
       .getByRole('navigation', { name: 'Navegación del espacio' })
       .getByRole('link', { name: 'Configuración' })
       .click();
     await page.getByRole('link', { name: 'Editar configuración' }).click();
+    await captureScreen(page, 'admin-itbis');
     await expect(page.getByLabel('ITBIS (%)')).not.toHaveValue('');
+    await expect(page.getByLabel('ITBIS (%)')).toHaveAccessibleDescription(
+      'Entre 0 y 100, con hasta dos decimales.',
+    );
   } finally {
     try {
       await users.deleteMany({ username: { $in: [actor, target] } });

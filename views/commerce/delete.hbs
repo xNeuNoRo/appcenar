@@ -1,11 +1,13 @@
-<section class="ac-card mx-auto ac-register-complete" data-enter>
+<section class="ac-card ac-catalog-confirm mx-auto" data-enter>
+  <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/alert-triangle.svg" alt="" width="24" height="24"></span>
   <h1 class="h2">{{title}}</h1>
   <p>¿Estás seguro de que deseas eliminar {{#if category}}esta categoría{{else}}este producto{{/if}}?</p>
-  <div class="alert alert-warning"><strong>{{name}}</strong><p class="mb-0 mt-2">Esta acción es irreversible.{{#if category}} También se eliminarán todos los productos de esta categoría.{{/if}}</p></div>
-  <form method="post" action="/commerce/{{collection}}/{{id}}/delete" class="d-flex flex-wrap justify-content-between gap-3">
+  <div class="alert alert-warning"><strong>{{name}}</strong><p class="mb-0 mt-2">Esta acción es irreversible.{{#if category}} También se eliminarán todos los productos de esta categoría. Actualmente contiene {{productCount}} productos (el conteo puede cambiar antes de confirmar).{{/if}}</p></div>
+  <p class="small ac-muted">Los pedidos históricos conservan sus datos. Esta acción no puede deshacerse.</p>
+  <form method="post" action="/commerce/{{collection}}/{{id}}/delete{{suffix}}" class="d-flex flex-wrap justify-content-between gap-3">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
     <input type="hidden" name="confirm" value="true">
-    <a class="btn btn-outline-secondary" href="/commerce/{{collection}}">Cancelar</a>
-    <button class="btn btn-danger" type="submit">Confirmar eliminación</button>
+    <a class="btn ac-btn-secondary" href="{{backUrl}}">Cancelar</a>
+    <button class="btn ac-btn-danger" type="submit">Confirmar eliminación</button>
   </form>
 </section>

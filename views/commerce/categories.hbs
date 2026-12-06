@@ -1,19 +1,28 @@
 <section data-enter>
-  <p class="ac-kicker mb-2">Catálogo</p>
-  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <h1 class="h2 mb-0">{{title}}</h1><a class="btn ac-btn" href="/commerce/categories/new">Nueva categoría</a>
-  </div>
+  <header class="ac-operations-heading">
+    <div><p class="ac-kicker mb-2">Catálogo · Gestión comercial</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-0">Organiza los productos que tus clientes encuentran en el catálogo.</p></div>
+    <a class="btn ac-btn" href="/commerce/categories/new{{suffix}}"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20">Nueva categoría</a>
+  </header>
+  {{> account-notice}}
+  <form class="ac-card ac-operations-filters mb-4" method="get" action="/commerce/categories" aria-label="Buscar categorías">
+    <div class="ac-field"><label for="catalog-search">Buscar por nombre</label><input class="form-control" id="catalog-search" name="q" type="search" value="{{q}}" maxlength="160" placeholder="Nombre de categoría"></div>
+    
+    <button type="submit" class="btn ac-btn"><img class="ac-icon" src="/assets/icons/search.svg" alt="" width="20" height="20">Buscar</button>
+    {{#if filtered}}<a href="{{clearUrl}}" class="btn ac-btn-secondary">Limpiar filtros</a>{{/if}}
+  </form>
+  <div class="ac-operations-list-heading"><h2 class="h5 mb-1">{{#if filtered}}Resultados{{else}}Categorías registradas{{/if}}</h2><p class="small ac-muted mb-0" role="status">{{rows.length}} categorías en esta página</p></div>
   {{#if rows}}
-    <div class="ac-card p-0 overflow-hidden"><div class="table-responsive ac-table-scroll" role="region" aria-label="Tabla de Categorías" tabindex="0">
-      <table class="table align-middle mb-0 ac-admin-table">
+    <div class="ac-card p-0 overflow-hidden"><p class="ac-table-hint" id="table-hint">Desliza la tabla horizontalmente para consultar todas las columnas y acciones.</p>
+      <div class="table-responsive ac-table-scroll" role="region" aria-label="Tabla de Categorías" tabindex="0" aria-describedby="table-hint">
+      <table class="table align-middle mb-0 ac-admin-table ac-catalog-table">
           <caption class="visually-hidden">Categorías</caption>
-        <thead><tr><th scope="col">Nombre</th><th scope="col">Descripción</th><th scope="col">Productos</th><th scope="col">Acciones</th></tr></thead>
+        <thead><tr><th scope="col">Nombre</th><th scope="col">Productos</th><th scope="col">Acciones</th></tr></thead>
         <tbody>{{#each rows}}<tr>
-          <td><strong>{{name}}</strong></td><td class="text-break">{{description}}</td><td>{{count}}</td>
-          <td><div class="d-flex flex-wrap gap-2"><a class="btn btn-sm btn-outline-secondary" href="/commerce/categories/{{id}}/edit">Editar</a><a class="btn btn-sm btn-outline-danger" href="/commerce/categories/{{id}}/delete">Eliminar</a></div></td>
+          <td><strong class="text-break">{{name}}</strong><p class="small ac-muted mb-0 text-break">{{description}}</p></td><td><a class="ac-catalog-tag" href="/commerce/products?categoryId={{id}}">{{count}} productos <img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="16" height="16"></a></td>
+          <td><div class="ac-table-actions"><a class="btn btn-sm btn-outline-secondary" href="/commerce/categories/{{id}}/edit{{../suffix}}">Editar</a><a class="btn btn-sm btn-outline-danger" href="/commerce/categories/{{id}}/delete{{../suffix}}">Eliminar</a></div></td>
         </tr>{{/each}}</tbody>
       </table>
     </div></div>
-    {{#if nextCursor}}<a class="btn btn-outline-secondary mt-3" href="/commerce/categories?cursor={{nextCursor}}">Siguiente página</a>{{/if}}
-  {{else}}{{> empty heading="No hay categorías" message="Crea una categoría para organizar tu catálogo."}}{{/if}}
+  {{else}}{{#if filtered}}{{> empty heading="No hay categorías" message="No encontramos coincidencias para estos filtros." icon="search" actionUrl=clearUrl actionLabel="Ver todos"}}{{else}}{{> empty heading="No hay categorías" message="Crea una categoría para organizar tu catálogo." icon="layers" actionUrl="/commerce/categories/new" actionLabel="Crear categoría"}}{{/if}}{{/if}}
+  <div class="d-flex flex-wrap gap-2 mt-4">{{#if firstUrl}}<a class="btn ac-btn-secondary" href="{{firstUrl}}">Primera página</a>{{/if}}{{#if nextUrl}}<a class="btn ac-btn" href="{{nextUrl}}">Siguiente página</a>{{/if}}</div>
 </section>

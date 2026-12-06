@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
@@ -31,19 +32,32 @@ test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/commerce');
-    await page.getByRole('link', { name: 'Mi perfil', exact: true }).last().click();
+    await captureScreen(page, 'comercio-inicio');
+    const navigation = page.getByRole('navigation', { name: 'Navegación del espacio' });
+    await expect(navigation.getByRole('link', { name: 'Mi perfil' })).toBeVisible();
+    await navigation.getByRole('link', { name: 'Mi perfil' }).click();
+    await captureScreen(page, 'comercio-perfil');
     await page.getByLabel('Teléfono').fill('8095550199');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page.getByLabel('Teléfono')).toHaveValue('8095550199');
+    await expect(page.getByText('Perfil comercial actualizado.')).toBeVisible();
+    await captureScreen(page, 'comercio-perfil-guardado');
     await page.getByRole('link', { name: 'Volver' }).click();
-    await page.getByRole('link', { name: 'Categorías', exact: true }).last().click();
+    await navigation.getByRole('link', { name: 'Categorías', exact: true }).click();
     await page.getByRole('link', { name: 'Nueva categoría' }).click();
+    await captureScreen(page, 'comercio-categoria-formulario');
     await page.getByLabel('Nombre', { exact: true }).fill('Entradas');
     await page.getByLabel('Descripción').fill('Descripción de prueba');
     await page.getByRole('button', { name: 'Crear categoría' }).click();
     await expect(page.getByRole('row').filter({ hasText: 'Entradas' })).toBeVisible();
-    await page.goto('/commerce/products');
+    await page.getByLabel('Buscar por nombre').fill('Entradas');
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await captureScreen(page, 'comercio-categorias-filtradas');
+    await page.getByRole('link', { name: '0 productos' }).click();
+    await expect(page.getByLabel('Categoría', { exact: true })).not.toHaveValue('');
     await page.getByRole('link', { name: 'Nuevo producto' }).click();
+    await expect(page.getByLabel('Categoría', { exact: true })).not.toHaveValue('');
+    await captureScreen(page, 'comercio-producto-formulario');
     await page.getByLabel('Nombre', { exact: true }).fill('Empanada QA');
     await page.getByLabel('Descripción').fill('Producto de prueba');
     await page.getByLabel('Precio (RD$)').fill('125.50');
@@ -51,16 +65,39 @@ test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
     await page
       .locator('#image')
       .setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: image });
+    const preview = page.locator('[data-image-preview] img');
+    await expect(preview).toBeVisible();
+    await page.locator('#image').setInputFiles({
+      name: 'oversize.png',
+      mimeType: 'image/png',
+      buffer: Buffer.alloc(2 * 1024 * 1024 + 1),
+    });
+    await expect(preview).toBeHidden();
+    await expect(page.getByText(/La imagen supera los 2 MB/)).toBeVisible();
+    await page
+      .locator('#image')
+      .setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: image });
+    await expect(preview).toBeVisible();
     await page.getByRole('button', { name: 'Crear producto' }).click();
     const row = page.getByRole('row').filter({ hasText: 'Empanada QA' });
     await expect(row).toContainText('125.50');
+    const actions = row.locator('.ac-table-actions .btn');
+    for (const action of await actions.all()) {
+      expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
+    await captureScreen(page, 'comercio-productos-filtrados');
+    await page.getByLabel('Buscar por nombre').fill('Empanada');
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
     await row.getByRole('link', { name: 'Editar' }).click();
     await expect(page.getByRole('img', { name: 'Imagen actual' })).toBeVisible();
     await page.getByLabel('Precio (RD$)').fill('130.00');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(row).toContainText('130.00');
+    await expect(page.getByLabel('Buscar por nombre')).toHaveValue('Empanada');
     await row.getByRole('link', { name: 'Eliminar' }).click();
+    await captureScreen(page, 'comercio-producto-eliminar');
     await page.getByRole('link', { name: 'Cancelar' }).click();
+    await expect(page.getByLabel('Buscar por nombre')).toHaveValue('Empanada');
     await expect(row).toBeVisible();
     await row.getByRole('link', { name: 'Eliminar' }).click();
     await page.getByRole('button', { name: 'Confirmar eliminación' }).click();

@@ -4,6 +4,7 @@ import { CommerceType } from './commerce-type.model.js';
 import { User } from '../users/user.model.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { normalizeImage } from '../../infrastructure/storage/image.js';
+import { literalSearch, searchText } from '../../shared/search.js';
 
 import { Category } from '../commerce/category.model.js';
 import { Favorite } from '../client/favorite.model.js';
@@ -26,9 +27,14 @@ export class CommerceTypeService {
   /**
    * Cuenta comercios de la página en una sola consulta, sin cargar sus perfiles.
    * @param {unknown} cursor
+   * @param {unknown} [search]
    */
-  static async list(cursor) {
-    const filter = isCommerceTypeId(cursor) ? { _id: { $gt: cursor } } : {};
+  static async list(cursor, search) {
+    const q = searchText(search);
+    const filter = {
+      ...(q ? { name: literalSearch(q) } : {}),
+      ...(isCommerceTypeId(cursor) ? { _id: { $gt: cursor } } : {}),
+    };
     const types = await CommerceType.find(filter)
       .select('name description')
       .sort({ _id: 1 })

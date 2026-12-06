@@ -1,5 +1,17 @@
 <section class="ac-register" data-enter>
   <a href="/" class="d-inline-flex align-items-center gap-2 mb-4"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20"> Volver al inicio de sesión</a>
+  <div class="ac-register-shell">
+  <aside class="ac-onboarding-intro">
+    <p class="ac-kicker mb-2">Comienza aquí</p>
+    <h2>{{#if commerce}}Tu negocio, más cerca de tus clientes.{{else}}Tu próximo pedido empieza con una cuenta.{{/if}}</h2>
+    <p>{{#if commerce}}Organiza tu catálogo y recibe pedidos desde tu propio espacio de trabajo.{{else}}Elige cómo participar y configura tu perfil.{{/if}}</p>
+    <ol class="ac-onboarding-steps">
+      <li data-step-indicator="0"><span>01</span><div><strong>{{#if commerce}}Datos del negocio{{else}}Tu perfil{{/if}}</strong><small>Identidad, contacto e imagen</small></div></li>
+      <li data-step-indicator="1"><span>02</span><div><strong>Acceso a tu cuenta</strong><small>Correo y contraseña</small></div></li>
+      <li><span>03</span><div><strong>Activación</strong><small>Confirma el enlace en tu correo</small></div></li>
+    </ol>
+    <p class="ac-onboarding-note mb-0"><img class="ac-icon" src="/assets/icons/shield-check.svg" alt="" width="20" height="20"> La activación protege el acceso a tu cuenta.</p>
+  </aside>
   <div class="ac-card ac-register-card">
     <p class="ac-kicker mb-2">{{#if commerce}}Para negocios{{else}}Para personas{{/if}}</p>
     <h1 class="mb-2">{{title}}</h1>
@@ -8,10 +20,11 @@
     {{#if commerce}}
       {{#unless hasTypes}}<div class="alert alert-warning" role="status">Todavía no hay tipos de comercio disponibles. Contacta con un administrador.</div>{{/unless}}
     {{/if}}
-    <form action="{{#if commerce}}/register/commerce{{else}}/register{{/if}}" method="post" enctype="multipart/form-data" class="d-grid gap-4">
+    <form action="{{#if commerce}}/register/commerce{{else}}/register{{/if}}" method="post" enctype="multipart/form-data" class="d-grid gap-4" data-registration>
       <input type="hidden" name="_csrf" value="{{csrfToken}}">
-      <fieldset class="d-grid gap-3">
-        <legend class="ac-register-legend"><span>01</span> {{#if commerce}}Tu comercio{{else}}Tus datos{{/if}}</legend>
+      <p class="ac-registration-progress" data-registration-progress role="status" hidden></p>
+      <fieldset class="d-grid gap-3" data-registration-step>
+        <legend class="ac-register-legend" tabindex="-1"><span>01</span> {{#if commerce}}Tu comercio{{else}}Tus datos{{/if}}</legend>
         {{#if commerce}}
           {{> field id="name" name="name" type="text" label="Nombre del comercio" value=values.name error=errors.name required=true autocomplete="organization"}}
           <div class="ac-field">
@@ -27,15 +40,22 @@
             <div class="col-md-6">{{> field id="closingTime" name="closingTime" type="time" label="Hora de cierre" value=values.closingTime error=errors.closingTime required=true}}</div>
           </div>
         {{else}}
-          <div class="ac-field">
-            <label for="role">Tipo de cuenta</label>
-            <select class="form-select{{#if errors.role}} is-invalid{{/if}}" id="role" name="role" required {{#if errors.role}}aria-invalid="true" aria-describedby="role-error"{{/if}}>
-              <option value="">Selecciona tu rol</option>
-              <option value="Client" {{#if clientSelected}}selected{{/if}}>Cliente — quiero realizar pedidos</option>
-              <option value="Delivery" {{#if deliverySelected}}selected{{/if}}>Delivery — quiero realizar entregas</option>
-            </select>
-            {{#if errors.role}}<p id="role-error" class="invalid-feedback d-block">{{errors.role}}</p>{{/if}}
-          </div>
+          <fieldset class="ac-role-choices" {{#if errors.role}}aria-describedby="role-error"{{/if}}>
+            <legend class="ac-role-legend">Tipo de cuenta <span class="ac-required" aria-hidden="true">*</span></legend>
+            <div class="ac-role-grid">
+              <label class="ac-role-choice">
+                <input class="form-check-input" type="radio" name="role" value="Client" required {{#if clientSelected}}checked{{/if}} {{#if errors.role}}aria-invalid="true" aria-describedby="role-error"{{/if}}>
+                <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/shopping-bag.svg" alt="" width="24" height="24"></span>
+                <span><strong>Cliente</strong><small>Quiero realizar pedidos</small></span>
+              </label>
+              <label class="ac-role-choice">
+                <input class="form-check-input" type="radio" name="role" value="Delivery" required {{#if deliverySelected}}checked{{/if}} {{#if errors.role}}aria-invalid="true" aria-describedby="role-error"{{/if}}>
+                <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/bike.svg" alt="" width="24" height="24"></span>
+                <span><strong>Delivery</strong><small>Quiero realizar entregas</small></span>
+              </label>
+            </div>
+            {{#if errors.role}}<p id="role-error" class="invalid-feedback d-block mb-0">{{errors.role}}</p>{{/if}}
+          </fieldset>
           <div class="row g-3">
             <div class="col-md-6">{{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true autocomplete="given-name"}}</div>
             <div class="col-md-6">{{> field id="lastName" name="lastName" type="text" label="Apellido" value=values.lastName error=errors.lastName required=true autocomplete="family-name"}}</div>
@@ -49,16 +69,20 @@
           {{#if errors.image}}<p id="image-error" class="invalid-feedback d-block mb-0">{{errors.image}}</p>{{/if}}
         </div>
       </fieldset>
-      <fieldset class="d-grid gap-3">
-        <legend class="ac-register-legend"><span>02</span> Acceso a tu cuenta</legend>
+      <fieldset class="d-grid gap-3" data-registration-step>
+        <legend class="ac-register-legend" tabindex="-1"><span>02</span> Acceso a tu cuenta</legend>
         {{> field id="email" name="email" type="email" label="Correo electrónico" value=values.email error=errors.email required=true autocomplete="email"}}
         {{#unless commerce}}{{> field id="username" name="username" type="text" label="Nombre de usuario" value=values.username error=errors.username required=true autocomplete="username"}}{{/unless}}
         {{> registration-passwords}}
+        <div class="ac-notice"><img class="ac-icon" src="/assets/icons/mail.svg" alt="" width="20" height="20"><span>Después de crear la cuenta, recibirás un enlace para activarla.</span></div>
       </fieldset>
-      <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center">
-        <a href="/" class="btn btn-outline-secondary">Cancelar</a>
-        <button type="submit" class="btn ac-btn" {{#if commerce}}{{#unless hasTypes}}disabled{{/unless}}{{/if}}>Crear cuenta <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></button>
+      <div class="ac-registration-actions">
+        <a href="/" class="btn ac-btn-secondary" data-registration-cancel>Cancelar</a>
+        <button type="button" class="btn ac-btn-secondary" data-registration-back hidden>Anterior</button>
+        <button type="button" class="btn ac-btn" data-registration-next hidden {{#if commerce}}{{#unless hasTypes}}disabled{{/unless}}{{/if}}>Continuar <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></button>
+        <button type="submit" class="btn ac-btn" data-registration-submit {{#if commerce}}{{#unless hasTypes}}disabled{{/unless}}{{/if}}>Crear cuenta <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></button>
       </div>
     </form>
+  </div>
   </div>
 </section>

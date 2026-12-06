@@ -5,6 +5,7 @@ import { User } from '../users/user.model.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { AdminMetricsService } from './admin-metrics.service.js';
 import { hashPassword } from '../auth/password.js';
+import { directoryFilters, directoryMatch } from './directory.query.js';
 
 /** @typedef {import('../users/user.constants.js').UserRole} UserRole */
 
@@ -30,21 +31,34 @@ export class AdminService {
    * Listado paginado por cursor, sin traer fotos, hashes ni tokens.
    * @param {UserRole} role
    * @param {string | undefined} cursor
+   * @param {ReturnType<typeof directoryFilters>} [filters]
    */
-  static async list(role, cursor) {
+  static async list(role, cursor, filters = directoryFilters({})) {
     const anchor = isUserId(cursor)
       ? await User.findOne({ _id: cursor, role }).select('createdAt').lean().exec()
       : null;
-    const filter = anchor
-      ? {
-          role,
-          $or: [
-            { createdAt: { $lt: anchor.createdAt } },
-            { createdAt: anchor.createdAt, _id: { $lt: anchor._id } },
-          ],
-        }
-      : { role };
-    const users = await User.find(filter).sort({ createdAt: -1, _id: -1 }).limit(31).lean().exec();
+    const filter = {
+      role,
+      $and: [
+        directoryMatch(filters),
+        ...(anchor
+          ? [
+              {
+                $or: [
+                  { createdAt: { $lt: anchor.createdAt } },
+                  { createdAt: anchor.createdAt, _id: { $lt: anchor._id } },
+                ],
+              },
+            ]
+          : []),
+      ],
+    };
+    const users = await User.find(filter)
+      .select('name lastName username email nationalId phone active openingTime closingTime')
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(31)
+      .lean()
+      .exec();
     const hasMore = users.length > 30;
     const page = users.slice(0, 30);
     const counts = await AdminMetricsService.countsForDirectory(

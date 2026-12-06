@@ -2,8 +2,9 @@
 <html lang="es">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#20543d">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#14382e">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/brand-mark.svg">
     <title>{{title}} · AppCenar</title>
     <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/css/tokens.css">
@@ -11,41 +12,44 @@
     <link rel="stylesheet" href="/assets/css/components.css">
     <link rel="stylesheet" href="/assets/css/layout.css">
     <link rel="stylesheet" href="/assets/css/auth.css">
+    <link rel="stylesheet" href="/assets/css/experience.css">
+    {{#if clientWorkspace}}<link rel="stylesheet" href="/assets/css/marketplace.css"><link rel="stylesheet" href="/assets/css/purchase.css">{{/if}}
+    {{#if clientWorkspace}}<link rel="stylesheet" href="/assets/css/account.css">{{else if deliveryWorkspace}}<link rel="stylesheet" href="/assets/css/account.css"><link rel="stylesheet" href="/assets/css/delivery.css">{{else if commerceWorkspace}}<link rel="stylesheet" href="/assets/css/operations.css">{{/if}}
+    {{#if adminWorkspace}}<link rel="stylesheet" href="/assets/css/admin.css">{{/if}}
+    {{#if preview}}<link rel="stylesheet" href="/assets/css/library.css">{{/if}}
     <script src="/assets/js/password.js" defer></script>
+    <script src="/assets/js/registration.js" defer></script>
     <script src="/assets/motion/motion.js" defer></script>
     <script src="/assets/js/motion.js" defer></script>
     <script src="/assets/js/navigation.js" defer></script>
     <script src="/assets/js/checkout.js" defer></script>
+    <script src="/assets/js/cart.js" defer></script>
+    <script src="/assets/js/image-preview.js" defer></script>
+    <script src="/assets/js/form-feedback.js" defer></script>
   </head>
-  <body>
+  <body class="{{#if adminWorkspace}}ac-shell-operational{{else if commerceWorkspace}}ac-shell-operational{{else if deliveryWorkspace}}ac-shell-delivery ac-shell-personal{{else if clientWorkspace}}ac-shell-client ac-shell-personal{{else}}ac-shell-public{{/if}}">
     <a class="ac-skip" href="#main-content">Saltar al contenido</a>
-    <header class="ac-header">
-      <div class="ac-container ac-header-inner">
-        {{> brand}}
-        {{#if preview}}<span class="ac-chip">Vista de diseño</span>{{else}}<span class="ac-muted small">Pedidos y entregas</span>{{/if}}
+    {{> shell-header}}
+    {{#if adminWorkspace}}
+      <div class="ac-container ac-workspace ac-operational-shell">
+        {{> admin-navigation}}
+        <main id="main-content" class="ac-main ac-workspace-content" tabindex="-1">
+          {{{body}}}
+        </main>
       </div>
-    </header>
-    <main id="main-content" class="ac-container ac-main" tabindex="-1">
-      {{#if adminWorkspace}}
-        <div class="ac-workspace">
-          {{> admin-navigation}}
-          <div class="ac-preview-content">{{{body}}}</div>
-        </div>
-      {{else if commerceWorkspace}}
-        <div class="ac-workspace">
-          {{> commerce-navigation}}
-          <div class="ac-preview-content">{{{body}}}</div>
-        </div>
-      {{else if deliveryWorkspace}}
-        {{> client-navigation}}
+    {{else if commerceWorkspace}}
+      <div class="ac-container ac-workspace ac-operational-shell">
+        {{> commerce-navigation}}
+        <main id="main-content" class="ac-main ac-workspace-content" tabindex="-1">
+          {{{body}}}
+        </main>
+      </div>
+    {{else}}
+      {{#if deliveryWorkspace}}{{> client-navigation}}{{else if clientWorkspace}}{{> client-navigation}}{{/if}}
+      <main id="main-content" class="ac-container ac-main" tabindex="-1">
         {{{body}}}
-      {{else if clientWorkspace}}
-        {{> client-navigation}}
-        {{{body}}}
-      {{else}}
-        {{{body}}}
-      {{/if}}
-    </main>
+      </main>
+    {{/if}}
     <footer class="ac-footer">
       <div class="ac-container d-flex flex-wrap justify-content-between gap-2">
         <span>AppCenar</span><span>Proyecto final · ITLA</span>

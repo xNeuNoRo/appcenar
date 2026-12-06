@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import { expect, test } from '@playwright/test';
@@ -58,8 +59,20 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await page.getByRole('link', { name: 'Mis pedidos' }).click();
+    await captureScreen(page, 'cliente-historial');
+    await page.getByLabel('Estado', { exact: true }).selectOption('completed');
+    await page.getByRole('button', { name: 'Filtrar' }).click();
+    await expect(page.getByRole('heading', { name: 'No hay pedidos' })).toBeVisible();
+    await captureScreen(page, 'cliente-historial-sin-resultados');
+    await page.getByLabel('Estado', { exact: true }).selectOption('pending');
+    await page.getByLabel('Fecha del pedido').fill('2026-12-05');
+    await page.getByRole('button', { name: 'Filtrar' }).click();
     await page.getByRole('link', { name: /Comercio histórico QA/ }).click();
-    await expect(page).toHaveURL('/client/orders/' + order.insertedId);
+    const detailPath = '/client/orders/' + order.insertedId;
+    await expect(page).toHaveURL(detailPath + '?status=pending&date=2026-12-05');
+    const step = page.locator('.ac-client-timeline [aria-current="step"]');
+    await expect(step).toContainText('Pedido recibido');
+    await captureScreen(page, 'cliente-detalle');
     await expect(page.getByText('Plato histórico QA')).toBeVisible();
     await expect(page.getByText('RD$ 118.00')).toBeVisible();
     const productImage = page.getByRole('img', { name: 'Imagen de Plato histórico QA' });
@@ -70,13 +83,42 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
         (element) => /** @type {HTMLImageElement} */ (element).naturalWidth > 0,
       ),
     ).toBe(true);
+    await orders.updateOne(
+      { _id: order.insertedId },
+      { $set: { status: 'in_progress', assignedAt: new Date('2026-12-05T14:10:00Z') } },
+    );
+    await page.getByRole('link', { name: 'Actualizar estado' }).click();
+    await expect(step).toContainText('Entrega en proceso');
+    await expect(step.locator('time')).toHaveAttribute('datetime', '2026-12-05T14:10:00.000Z');
+    await captureScreen(page, 'cliente-seguimiento-en-proceso');
+    await orders.updateOne(
+      { _id: order.insertedId },
+      { $set: { status: 'completed', completedAt: new Date('2026-12-05T14:40:00Z') } },
+    );
+    await page.getByRole('link', { name: 'Actualizar estado' }).click();
+    await expect(step).toContainText('Pedido entregado');
+    await expect(step.locator('time')).toHaveAttribute('datetime', '2026-12-05T14:40:00.000Z');
+    await captureScreen(page, 'cliente-seguimiento-completado');
     await page.getByRole('link', { name: 'Volver a pedidos' }).click();
-    await expect(page).toHaveURL('/client/orders');
+    await expect(page).toHaveURL('/client/orders?status=pending&date=2026-12-05');
+    await expect(page.getByRole('heading', { name: 'No hay pedidos' })).toBeVisible();
+    await page.getByRole('link', { name: 'Limpiar filtros' }).click();
+    await expect(page.getByRole('link', { name: /Comercio histórico QA/ })).toBeVisible();
+    // Restablece la fixture para el escenario independiente del comercio.
+    await orders.updateOne(
+      { _id: order.insertedId },
+      { $set: { status: 'pending' }, $unset: { assignedAt: '', completedAt: '' } },
+    );
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     await page.getByLabel('Correo o nombre de usuario').fill(shop);
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/commerce');
+    const tabs = page.getByRole('navigation', { name: 'Filtrar pedidos por estado' });
+    await expect(tabs.getByRole('link', { name: 'Pendiente 1' })).toBeVisible();
+    await captureScreen(page, 'comercio-cola-pedidos');
+    await tabs.getByRole('link', { name: 'Pendiente 1' }).click();
+    await expect(page).toHaveURL('/commerce?status=pending');
     await page.getByLabel('Estado', { exact: true }).selectOption('completed');
     await page.getByRole('button', { name: 'Filtrar' }).click();
     await expect(page.getByRole('heading', { name: 'No hay pedidos' })).toBeVisible();
@@ -84,7 +126,13 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
     await page.getByLabel('Fecha del pedido').fill('2026-12-05');
     await page.getByRole('button', { name: 'Filtrar' }).click();
     await page.getByRole('link', { name: /Comercio histórico QA/ }).click();
-    await expect(page).toHaveURL('/commerce/orders/' + order.insertedId);
+    const commerceDetail = '/commerce/orders/' + order.insertedId;
+    await expect(page).toHaveURL(commerceDetail + '?status=pending&date=2026-12-05');
+    await expect(page.getByRole('button', { name: 'Asignar delivery' })).toBeVisible();
+    await expect(page.locator('.ac-operations-timeline [aria-current="step"]')).toContainText(
+      'Pedido recibido',
+    );
+    await captureScreen(page, 'comercio-detalle');
     await expect(page.getByText('Plato histórico QA')).toBeVisible();
     await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
     const metrics = await page
@@ -93,10 +141,8 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
     for (const width of [320, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.locator('details[data-responsive-nav]')).toHaveJSProperty(
-        'open',
-        width >= 992,
-      );
+      await expect(page.getByRole('navigation', { name: 'Navegación del espacio' })).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Mi perfil', exact: true })).toBeVisible();
       const layout = page.locator('.ac-order-layout');
       const columns = await layout.evaluate((element) => {
         const style = element.ownerDocument.defaultView?.getComputedStyle(element);
@@ -110,7 +156,7 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
       expect(size.scroll).toBeLessThanOrEqual(size.width + 1);
     }
     await page.getByRole('link', { name: 'Volver a pedidos' }).click();
-    await expect(page).toHaveURL('/commerce');
+    await expect(page).toHaveURL('/commerce?status=pending&date=2026-12-05');
   } finally {
     try {
       await orders.deleteMany({ clientId: client.insertedId });

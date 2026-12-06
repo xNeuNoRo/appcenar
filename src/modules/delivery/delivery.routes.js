@@ -21,6 +21,7 @@ router.post(
 router.get('/orders/:id', OrderHistoryController.deliveryDetail);
 router.get('/orders/:id/logo', OrderHistoryController.deliveryLogo);
 router.get('/orders/:id/products/:productId/image', OrderHistoryController.deliveryImage);
+router.get('/orders/:id/complete', FulfillmentController.confirmDelivery);
 router.post('/orders/:id/complete', requireCsrf, FulfillmentController.complete);
 
 export default router;

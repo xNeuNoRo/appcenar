@@ -14,7 +14,7 @@ export function getDirectory(key) {
 }
 
 export const ADMIN_NAVIGATION = [
-  { label: 'Home', href: '/admin', icon: 'layout-grid' },
+  { label: 'Inicio', href: '/admin', icon: 'layout-grid' },
   { label: 'Clientes', href: '/admin/clients', icon: 'users' },
   { label: 'Delivery', href: '/admin/deliveries', icon: 'bike' },
   { label: 'Comercios', href: '/admin/commerces', icon: 'store' },

@@ -54,6 +54,7 @@ router.post(
 router.get('/types/:typeId', ClientController.commerces);
 router.get('/types/:typeId/icon', ClientController.typeIcon);
 router.post('/types/:typeId/commerces/:id/favorite', requireCsrf, ClientController.favorite);
+router.get('/commerces', ClientController.discover);
 router.get('/commerces/:id', ClientController.catalog);
 router.post('/commerces/:id/cart/add', requireCsrf, OrderController.add);
 router.post('/commerces/:id/cart/remove', requireCsrf, OrderController.remove);

@@ -1,14 +1,18 @@
-<section class="ac-card" data-enter>
+<section class="ac-catalog-editor" data-enter>
+  <a href="{{backUrl}}" class="ac-operations-back"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Regresar al listado</a>
+  <div class="ac-card ac-catalog-editor-card">
   <p class="ac-kicker mb-2">Categorías</p><h1 class="h2">{{title}}</h1>
+  <p class="ac-muted mb-4">Define un nombre y una descripción que ayuden a encontrar los productos.</p>
   {{#if formError}}<div class="alert alert-danger" role="alert">{{formError}}</div>{{/if}}
-  <form method="post" action="{{#if editing}}/commerce/categories/{{id}}/edit{{else}}/commerce/categories/new{{/if}}" class="d-grid gap-4">
+  <form method="post" action="{{#if editing}}/commerce/categories/{{id}}/edit{{else}}/commerce/categories/new{{/if}}{{suffix}}" class="d-grid gap-4">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    {{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true}}
+    {{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true maxlength="100"}}
     <div class="ac-field">
       <label for="description">Descripción</label>
       <textarea class="form-control{{#if errors.description}} is-invalid{{/if}}" id="description" name="description" rows="3" maxlength="500" required {{#if errors.description}}aria-invalid="true" aria-describedby="description-error"{{/if}}>{{values.description}}</textarea>
       {{#if errors.description}}<p id="description-error" class="invalid-feedback d-block mb-0">{{errors.description}}</p>{{/if}}
     </div>
-    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="/commerce/categories">Volver</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear categoría{{/if}}</button></div>
+    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn ac-btn-secondary" href="{{backUrl}}">Volver</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear categoría{{/if}}</button></div>
   </form>
+  </div>
 </section>

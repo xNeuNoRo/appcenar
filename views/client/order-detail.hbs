@@ -1,1 +1,39 @@
-{{> order-detail}}
+<section class="ac-account-page" data-enter>
+  <a href="{{backUrl}}" class="ac-discovery-back"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a pedidos</a>
+  <header class="ac-account-heading">
+    <div><p class="ac-kicker mb-2">Mi cuenta · Seguimiento</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-0">Consulta los hitos registrados y los importes de tu compra.</p></div>
+    <a class="btn ac-btn-secondary" href="{{refreshUrl}}"><img class="ac-icon" src="/assets/icons/refresh-cw.svg" alt="" width="20" height="20">Actualizar estado</a>
+  </header>
+  <div class="ac-client-order-hero">
+    <div class="ac-history-shop"><img class="ac-market-logo" src="{{logoUrl}}" alt="" width="80" height="80"><div>{{> status-pill tone=status label=statusLabel}}<h2 class="h4 mb-1 mt-2">{{commerceName}}</h2><time datetime="{{timestamp}}" class="small">{{date}}</time></div></div>
+    <div><span class="small d-block">Referencia del pedido</span><strong class="ac-client-order-reference">{{id}}</strong><span class="small d-block">{{itemCount}} productos</span></div>
+  </div>
+  <section class="ac-card ac-client-tracking" aria-label="Progreso del pedido">
+    <div class="ac-section-heading"><div><h2 class="h4 mb-1">Seguimiento</h2><p class="ac-muted small mb-0">Estado actual: {{statusLabel}} · Actualiza para consultar cambios.</p></div></div>
+    <ol class="ac-client-timeline">
+      {{#each progress}}
+        <li class="ac-timeline-step{{#if reached}} ac-timeline-reached{{/if}}" {{#if current}}aria-current="step"{{/if}}>
+          <span class="ac-timeline-icon"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="22" height="22"></span>
+          <div><strong>{{title}}</strong>{{#if reached}}<p class="small mb-1">{{description}}</p>{{#if date}}<time class="small ac-muted" datetime="{{timestamp}}">{{date}}</time>{{/if}}{{else}}<p class="small ac-muted mb-0">Aún no alcanzado</p>{{/if}}</div>
+        </li>
+      {{/each}}
+    </ol>
+  </section>
+  <div class="ac-order-layout mt-4">
+    <section class="ac-card">
+      <div class="ac-purchase-heading"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/shopping-bag.svg" alt="" width="24" height="24"></span><div><h2 class="h5 mb-1">Productos del pedido</h2><p class="small ac-muted mb-0">Detalles conservados al realizar tu compra.</p></div></div>
+      {{#each lines}}
+        <div class="ac-order-line border-bottom py-3">
+          <img class="ac-market-logo" src="{{imageUrl}}" alt="Imagen de {{name}}" width="64" height="64" loading="lazy">
+          <h3 class="h6 mb-0 text-break">{{name}}</h3>
+          <strong class="ac-order-line-price">RD$ {{price}}</strong>
+        </div>
+      {{/each}}
+    </section>
+    <aside class="ac-card ac-order-summary" aria-label="Resumen del pedido">
+      <h2 class="h5 mb-3">Resumen de compra</h2>
+      <div class="ac-purchase-totals"><div><span>Subtotal</span><strong>RD$ {{subtotal}}</strong></div><div><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div><div class="ac-checkout-total"><strong>Total del pedido</strong><strong class="ac-total">RD$ {{total}}</strong></div></div>
+      <p class="small ac-muted mb-0">Los importes reflejan los precios e impuestos al confirmar el pedido.</p>
+    </aside>
+  </div>
+</section>

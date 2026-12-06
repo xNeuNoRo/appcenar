@@ -1,0 +1,315 @@
+/* Cuenta personal y seguimiento: componentes compartidos por cliente y delivery. */
+.ac-account-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ac-space-4);
+  margin-bottom: var(--ac-space-6);
+}
+
+.ac-account-heading > div {
+  min-width: 0;
+}
+
+.ac-account-heading .btn,
+.ac-account-actions .btn,
+.ac-address-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ac-space-2);
+}
+
+.ac-history-filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--ac-space-3);
+}
+
+.ac-history-filters .ac-field {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.ac-history-grid,
+.ac-address-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--ac-space-4);
+}
+
+.ac-history-card {
+  display: grid;
+  gap: var(--ac-space-4);
+  min-width: 0;
+  text-decoration: none;
+  color: var(--ac-ink);
+}
+
+.ac-history-card:hover {
+  color: var(--ac-ink);
+  border-color: var(--ac-brand);
+  box-shadow: var(--ac-shadow-raised);
+}
+
+.ac-history-card-top,
+.ac-history-card-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ac-space-2);
+}
+
+.ac-history-shop {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-3);
+  min-width: 0;
+}
+
+.ac-history-shop > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ac-history-shop img {
+  flex: none;
+}
+
+.ac-history-card-bottom {
+  border-top: 1px solid var(--ac-border);
+  padding-top: var(--ac-space-3);
+}
+
+.ac-history-card-bottom > span {
+  color: var(--ac-brand-hover);
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-1);
+  font-size: var(--ac-text-sm);
+  font-weight: 650;
+}
+
+.ac-client-order-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ac-space-4);
+  padding: clamp(var(--ac-space-4), 3vw, var(--ac-space-8));
+  color: #fff;
+  background: var(--ac-dark);
+  border-radius: var(--ac-radius-lg);
+  margin-bottom: var(--ac-space-4);
+}
+
+.ac-client-order-hero h2 {
+  color: #fff;
+}
+
+.ac-client-order-hero > div {
+  min-width: 0;
+}
+
+.ac-client-order-reference {
+  display: block;
+  font-size: var(--ac-text-sm);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.ac-client-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ac-space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ac-timeline-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--ac-space-3);
+  color: var(--ac-muted);
+  min-width: 0;
+}
+
+.ac-timeline-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.375rem;
+  left: 2.75rem;
+  width: calc(100% + var(--ac-space-4) - 2.75rem);
+  height: 2px;
+  background: var(--ac-border);
+}
+
+.ac-timeline-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--ac-border);
+  border-radius: 50%;
+  background: var(--ac-bg);
+}
+
+.ac-timeline-reached {
+  color: var(--ac-ink);
+}
+
+.ac-timeline-reached .ac-timeline-icon {
+  background: var(--ac-brand-soft);
+  border-color: var(--ac-brand);
+}
+
+.ac-timeline-step[aria-current='step'] .ac-timeline-icon {
+  background: var(--ac-brand);
+  border-color: var(--ac-brand);
+}
+
+.ac-timeline-step[aria-current='step'] img {
+  filter: invert(1);
+}
+
+.ac-profile-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: var(--ac-space-4);
+  align-items: start;
+}
+
+.ac-profile-photo-head,
+.ac-address-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-3);
+  margin-bottom: var(--ac-space-4);
+}
+
+.ac-profile-photo-head > div {
+  min-width: 0;
+}
+
+.ac-profile-avatar {
+  flex: none;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--ac-border);
+}
+
+.ac-profile-note {
+  display: flex;
+  gap: var(--ac-space-2);
+  align-items: start;
+  font-size: var(--ac-text-sm);
+  color: var(--ac-muted);
+  padding: var(--ac-space-3);
+  margin-top: var(--ac-space-4);
+  background: var(--ac-surface-raised);
+  border-radius: var(--ac-radius-sm);
+}
+
+.ac-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-3);
+}
+
+.ac-account-form-actions {
+  justify-content: space-between;
+  border-top: 1px solid var(--ac-border);
+  padding-top: var(--ac-space-4);
+  margin-top: var(--ac-space-6);
+}
+
+.ac-address-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-space-3);
+}
+
+.ac-address-card-head {
+  margin: 0;
+}
+
+.ac-address-card-head .ac-icon-tile {
+  flex: none;
+  margin: 0;
+}
+
+.ac-address-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+  padding-top: var(--ac-space-3);
+  margin-top: auto;
+  border-top: 1px solid var(--ac-border);
+}
+
+.ac-remove-link {
+  color: var(--ac-danger-ink);
+}
+
+.ac-address-editor,
+.ac-account-confirm {
+  width: min(100%, 40rem);
+  margin-inline: auto;
+}
+
+.ac-address-editor-card,
+.ac-account-confirm > .ac-card {
+  padding: clamp(var(--ac-space-4), 4vw, var(--ac-space-8));
+}
+
+.ac-confirm-target {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-3);
+  padding: var(--ac-space-4);
+  background: var(--ac-surface-raised);
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius-sm);
+}
+
+.ac-confirm-danger {
+  background: var(--ac-danger-bg);
+}
+
+@media (max-width: 767.98px) {
+  .ac-profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-client-timeline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-timeline-step {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--ac-space-3);
+  }
+
+  .ac-timeline-step:not(:last-child)::after {
+    top: 2.75rem;
+    left: 1.375rem;
+    width: 2px;
+    height: calc(100% + var(--ac-space-4) - 2.75rem);
+  }
+
+  .ac-account-heading > .btn,
+  .ac-history-filters > .btn {
+    width: 100%;
+  }
+
+  .ac-account-form-actions .btn {
+    flex: 1 1 9rem;
+  }
+}

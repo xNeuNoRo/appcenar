@@ -1,6 +1,36 @@
-<section data-enter>
-  <p class="ac-kicker mb-2">Delivery</p>
-  <h1 class="h2">Hola, {{currentUser.name}}.</h1>
-  <h2 class="h4 mt-4 mb-3">Pedidos asignados</h2>
-  {{> order-list}}
+<section class="ac-delivery-page" data-enter>
+  <header class="ac-delivery-heading">
+    <div><p class="ac-kicker mb-2">Tu espacio de entregas</p><h1 class="mb-1">Hola, {{currentUser.name}}.</h1><p class="ac-muted mb-0">Consulta tu entrega actual y los pedidos completados.</p></div>
+    <a href="{{refreshUrl}}" class="btn ac-btn-secondary"><img class="ac-icon" src="/assets/icons/refresh-cw.svg" alt="" width="20" height="20">Actualizar</a>
+  </header>
+  <section aria-labelledby="active-title" class="ac-delivery-active">
+    <p class="ac-kicker mb-2">Entrega actual</p>
+    {{#if active}}
+      <h2 id="active-title" class="h4 mb-3">Tienes una entrega en proceso</h2>
+      <a class="ac-delivery-active-link" href="{{active.href}}">
+        <div class="ac-delivery-shop"><img src="{{active.logoUrl}}" class="ac-market-logo" alt="" width="72" height="72"><div>{{> status-pill tone=active.status label=active.statusLabel}}<h3 class="h5 mt-2 mb-1">{{active.commerceName}}</h3><span class="small">{{active.itemCount}} productos · RD$ {{active.total}}</span></div></div>
+        <span class="ac-delivery-primary">Ver entrega y dirección <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="24" height="24"></span>
+      </a>
+    {{else}}
+      <span class="ac-delivery-idle-icon"><img class="ac-icon" src="/assets/icons/bike.svg" alt="" width="32" height="32"></span>
+      <h2 id="active-title" class="h4 mb-2">Sin entrega activa</h2>
+      <p class="mb-0">Cuando un comercio te asigne un pedido, aparecerá aquí. Actualiza para consultar nuevas asignaciones.</p>
+    {{/if}}
+  </section>
+  <section class="ac-delivery-history mt-4" aria-labelledby="history-title">
+    <div class="ac-delivery-heading"><div><h2 id="history-title" class="h4 mb-1">Historial de entregas</h2><p class="ac-muted small mb-0">{{rows.length}} entregas completadas en esta página</p></div></div>
+    {{#if rows}}
+      <div class="ac-delivery-history-grid">
+        {{#each rows}}
+          <a class="ac-card ac-delivery-history-card" href="{{href}}">
+            <div class="ac-delivery-shop"><img class="ac-market-logo" src="{{logoUrl}}" alt="" width="56" height="56" loading="lazy"><div>{{> status-pill tone=status label=statusLabel}}<h3 class="h6 mb-1 mt-2">{{commerceName}}</h3><time class="small ac-muted" datetime="{{timestamp}}">{{date}}</time></div></div>
+            <div class="ac-delivery-history-total"><strong>RD$ {{total}}</strong><span>Ver detalle <img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></span></div>
+          </a>
+        {{/each}}
+      </div>
+    {{else}}
+      {{> empty heading="No hay pedidos" message="Las entregas que completes aparecerán en este historial." icon="receipt-text"}}
+    {{/if}}
+    <div class="d-flex flex-wrap gap-2 mt-4">{{#if firstUrl}}<a class="btn ac-btn-secondary" href="{{firstUrl}}">Primera página</a>{{/if}}{{#if nextUrl}}<a class="btn ac-btn" href="{{nextUrl}}">Siguiente página</a>{{/if}}</div>
+  </section>
 </section>

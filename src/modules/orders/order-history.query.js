@@ -89,3 +89,63 @@ export function parseOrderHistoryQuery(query) {
     })),
   };
 }
+
+/** @param {HistoryFilters} query */
+export function orderHistorySuffix(query) {
+  const params = new URLSearchParams();
+  if (query.status) params.set('status', query.status);
+  if (query.date) params.set('date', query.date);
+  if (query.cursor) params.set('cursor', encodeOrderCursor(query.cursor.date, query.cursor.id));
+  const suffix = params.toString();
+  return suffix ? '?' + suffix : '';
+}
+
+/**
+ * Hitos derivados del estado persistido. Las fechas ausentes no se inventan.
+ * @param {import('./order.constants.js').OrderStatus} status
+ * @param {Date} createdAt
+ * @param {Date} [assignedAt]
+ * @param {Date} [completedAt]
+ */
+export function clientOrderProgress(status, createdAt, assignedAt, completedAt) {
+  const stages = [
+    {
+      title: 'Pedido recibido',
+      description: 'Tu solicitud está registrada.',
+      icon: 'receipt-text',
+      date: createdAt,
+    },
+    {
+      title: 'Entrega en proceso',
+      description: 'El pedido tiene un repartidor asignado.',
+      icon: 'bike',
+      date: assignedAt,
+    },
+    {
+      title: 'Pedido entregado',
+      description: 'La entrega fue confirmada.',
+      icon: 'check',
+      date: completedAt,
+    },
+  ];
+  const current = [ORDER_STATUS.PENDING, ORDER_STATUS.IN_PROGRESS, ORDER_STATUS.COMPLETED].indexOf(
+    status,
+  );
+  return stages.map(({ date, ...stage }, index) => ({
+    ...stage,
+    current: index === current,
+    reached: index <= current,
+    timestamp: index <= current && date ? date.toISOString() : null,
+    date: index <= current && date ? formatOrderDate(date) : null,
+  }));
+}
+
+/** @param {Record<string, unknown>} input */
+export function safeHistorySuffix(input) {
+  try {
+    return orderHistorySuffix(parseOrderHistoryQuery(input));
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return '';
+  }
+}

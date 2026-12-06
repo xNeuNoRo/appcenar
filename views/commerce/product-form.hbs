@@ -1,10 +1,15 @@
-<section class="ac-card" data-enter>
+<section class="ac-catalog-editor" data-enter>
+  <a href="{{backUrl}}" class="ac-operations-back"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Regresar al listado</a>
+  <div class="ac-card ac-catalog-editor-card">
   <p class="ac-kicker mb-2">Productos</p><h1 class="h2">{{title}}</h1>
+  <p class="ac-muted mb-4">Completa la información que verá el cliente. El ITBIS se aplica al confirmar pedidos.</p>
   {{#if formError}}<div class="alert alert-danger" role="alert">{{formError}}</div>{{/if}}
   {{#if categories}}
-    <form method="post" enctype="multipart/form-data" action="{{#if editing}}/commerce/products/{{id}}/edit{{else}}/commerce/products/new{{/if}}" class="d-grid gap-4">
+    <form method="post" enctype="multipart/form-data" action="{{#if editing}}/commerce/products/{{id}}/edit{{else}}/commerce/products/new{{/if}}{{suffix}}" class="ac-catalog-product-editor">
       <input type="hidden" name="_csrf" value="{{csrfToken}}">
-      {{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true}}
+      <div class="ac-catalog-fields d-grid gap-4">
+      <h2 class="h5 mb-0">Información del producto</h2>
+      {{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true maxlength="100"}}
       <div class="ac-field">
         <label for="description">Descripción</label>
         <textarea class="form-control{{#if errors.description}} is-invalid{{/if}}" id="description" name="description" rows="3" maxlength="500" required {{#if errors.description}}aria-invalid="true" aria-describedby="description-error"{{/if}}>{{values.description}}</textarea>
@@ -25,17 +30,20 @@
           {{#if errors.categoryId}}<p id="category-error" class="invalid-feedback d-block mb-0">{{errors.categoryId}}</p>{{/if}}
         </div>
       </div>
-      <div class="ac-field">
-        {{#if editing}}<img class="ac-directory-logo mb-3" src="/commerce/products/{{id}}/image" alt="Imagen actual" width="40" height="40">{{/if}}
+      </div>
+      <div class="ac-field ac-catalog-media-editor">
+        <h2 class="h5">Imagen del producto</h2>
+        {{#if editing}}<img class="ac-catalog-editor-image mb-3" src="/commerce/products/{{id}}/image" alt="Imagen actual" width="240" height="180">{{/if}}
         <label for="image">Imagen{{#if editing}} (opcional){{/if}}</label>
         <input class="form-control{{#if errors.image}} is-invalid{{/if}}" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" {{#unless editing}}required{{/unless}} aria-describedby="image-help{{#if errors.image}} image-error{{/if}}" {{#if errors.image}}aria-invalid="true"{{/if}}>
         {{#if errors.image}}<p id="image-error" class="invalid-feedback d-block mb-0">{{errors.image}}</p>{{/if}}
         <p class="form-text mb-0" id="image-help">JPEG, PNG o WebP de hasta 2 MB.</p>
       </div>
-      <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="/commerce/products">Volver</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear producto{{/if}}</button></div>
+      <div class="ac-catalog-editor-actions d-flex flex-wrap justify-content-between gap-3"><a class="btn ac-btn-secondary" href="{{backUrl}}">Volver</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear producto{{/if}}</button></div>
     </form>
   {{else}}
     <p class="ac-muted">Debes crear al menos una categoría antes de agregar productos.</p>
-    <div class="d-flex flex-wrap gap-3"><a class="btn btn-outline-secondary" href="/commerce/products">Volver</a><a class="btn ac-btn" href="/commerce/categories/new">Crear categoría</a></div>
+    <div class="d-flex flex-wrap gap-3"><a class="btn ac-btn-secondary" href="{{backUrl}}">Volver</a><a class="btn ac-btn" href="/commerce/categories/new">Crear categoría</a></div>
   {{/if}}
+  </div>
 </section>

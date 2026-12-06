@@ -64,17 +64,23 @@ test('las referencias UI solo existen en development y QA', async () => {
     assert.match(response.text, /<label for="preview-search">/);
     assert.match(response.text, /id="preview-search"/);
   }
+  const library = await request(app).get('/ui/components').expect(200);
+  assert.match(library.text, /Design system/);
+  assert.match(library.text, /aria-describedby="library-email-error library-email-hint"/);
   await request(app).get('/ui/unknown').expect(404);
   const production = makeApp(true, true);
   const home = await request(production).get('/').expect(200);
   assert.doesNotMatch(home.text, /href="\/ui\//);
   await request(production).get('/ui/admin').expect(404);
+  await request(production).get('/ui/components').expect(404);
 });
 
 test('sirve los recursos de diseño locales', async () => {
   const app = makeApp(true);
   for (const path of [
     '/assets/css/tokens.css',
+    '/assets/css/library.css',
+    '/assets/images/brand-mark.svg',
     '/assets/icons/utensils.svg',
     '/assets/icons/circle-alert.svg',
     '/assets/motion/motion.js',

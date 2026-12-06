@@ -1,16 +1,22 @@
-<section class="ac-card mx-auto ac-register-complete" data-enter>
-  <a href="/" class="d-inline-flex align-items-center gap-2 mb-4"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20"> Volver al inicio de sesión</a>
-  <span class="ac-icon-tile d-flex"><img class="ac-icon" src="/assets/icons/mail.svg" alt="" width="24" height="24"></span>
-  <h1 class="h2">{{title}}</h1>
-  {{#if sent}}
-    <div class="alert alert-success" role="status">Si la cuenta existe y corresponde a esta solicitud, recibirás un enlace por correo. Revisa tu bandeja de entrada y spam.</div>
-    <a href="/" class="btn ac-btn">Volver al inicio de sesión</a>
-  {{else}}
-    <p class="ac-muted">Ingresa el correo o nombre de usuario asociado a tu cuenta.</p>
-    <form method="post" action="{{#if activation}}/resend-activation{{else}}/forgot-password{{/if}}" class="d-grid gap-3">
-      <input type="hidden" name="_csrf" value="{{csrfToken}}">
-      {{> field id="identifier" name="identifier" type="text" label="Correo o nombre de usuario" value=identifier error=error required=true autocomplete="username"}}
-      <button class="btn ac-btn" type="submit">Enviar enlace</button>
-    </form>
-  {{/if}}
+<section class="ac-auth-flow" data-enter>
+  <div class="ac-card ac-auth-flow-card">
+    {{#if sent}}
+      {{> auth-flow-heading kicker="Solicitud recibida" icon="mail" title="Revisa tu correo" description="La solicitud ha sido procesada."}}
+      <div class="ac-notice mb-4" role="status"><img class="ac-icon" src="/assets/icons/info.svg" alt="" width="20" height="20"><span>Si la cuenta existe y corresponde a esta solicitud, recibirás un enlace por correo. Revisa tu bandeja de entrada y spam.</span></div>
+      <div class="ac-auth-flow-actions"><a href="/" class="btn ac-btn">Volver al inicio de sesión</a></div>
+    {{else}}
+      {{#if activation}}
+        {{> auth-flow-heading kicker="Verificación de cuenta" icon="mail" description="Ingresa el correo o nombre de usuario asociado a tu cuenta para solicitar otro enlace."}}
+      {{else}}
+        {{> auth-flow-heading kicker="Recuperación de acceso" icon="lock" description="Ingresa el correo o nombre de usuario asociado a tu cuenta para restablecer tu contraseña."}}
+      {{/if}}
+      <form method="post" action="{{#if activation}}/resend-activation{{else}}/forgot-password{{/if}}" class="ac-auth-flow-actions">
+        <input type="hidden" name="_csrf" value="{{csrfToken}}">
+        {{> field id="identifier" name="identifier" type="text" label="Correo o nombre de usuario" value=identifier error=error required=true autocomplete="username" maxlength="254"}}
+        <button class="btn ac-btn" type="submit">Enviar enlace <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></button>
+        <a href="/" class="btn ac-btn-secondary">Volver al inicio de sesión</a>
+      </form>
+      <p class="ac-auth-flow-note mb-0">Por seguridad, no confirmamos si una cuenta está registrada.</p>
+    {{/if}}
+  </div>
 </section>

@@ -1,22 +1,24 @@
-<section class="ac-card" data-enter>
+<section class="ac-catalog-editor ac-commerce-profile" data-enter>
   <p class="ac-kicker mb-2">Comercio</p>
-  <h1 class="h2">{{title}}</h1>
+  <h1>{{title}}</h1>
+  <p class="ac-muted mb-4">Mantén actualizada la información de contacto e identidad de tu negocio.</p>
+  {{> account-notice}}
   {{#if formError}}<div class="alert alert-danger" role="alert">{{formError}}</div>{{/if}}
-  <form method="post" action="/commerce/profile" enctype="multipart/form-data" class="d-grid gap-4">
+  <form method="post" action="/commerce/profile" enctype="multipart/form-data" class="ac-catalog-product-editor">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <div class="ac-field">
-      <img src="/account/image" class="ac-directory-logo mb-3" width="40" height="40" alt="Logo actual">
+    <section class="ac-card ac-catalog-media-editor"><h2 class="h5">Identidad del comercio</h2><div class="ac-field">
+      <img src="/account/image" class="ac-catalog-editor-image mb-3" width="240" height="180" alt="Logo actual">
       <label for="image">Logo (opcional)</label>
       <input class="form-control{{#if errors.image}} is-invalid{{/if}}" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help{{#if errors.image}} image-error{{/if}}" {{#if errors.image}}aria-invalid="true"{{/if}}>
       {{#if errors.image}}<p class="invalid-feedback d-block" id="image-error">{{errors.image}}</p>{{/if}}
       <p class="form-text mb-0" id="image-help">JPEG, PNG o WebP de hasta 2 MB. Si no eliges otro archivo se conserva el logo.</p>
-    </div>
-    <div class="row g-3">
+    </div></section>
+    <section class="ac-card"><h2 class="h5 mb-4">Contacto y horario</h2><div class="row g-3">
       <div class="col-md-6">{{> field id="email" name="email" type="email" label="Correo electrónico" value=values.email error=errors.email required=true}}</div>
       <div class="col-md-6">{{> field id="phone" name="phone" type="tel" label="Teléfono" value=values.phone error=errors.phone required=true}}</div>
       <div class="col-md-6">{{> field id="openingTime" name="openingTime" type="time" label="Hora de apertura" value=values.openingTime error=errors.openingTime required=true}}</div>
       <div class="col-md-6">{{> field id="closingTime" name="closingTime" type="time" label="Hora de cierre" value=values.closingTime error=errors.closingTime required=true}}</div>
-    </div>
-    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="/commerce">Volver</a><button class="btn ac-btn" type="submit">Guardar cambios</button></div>
+    </div><p class="small ac-muted mt-3 mb-0">Puedes indicar un horario que termine al día siguiente. El horario se muestra en el catálogo.</p></section>
+    <div class="ac-catalog-editor-actions d-flex flex-wrap justify-content-between gap-3"><a class="btn ac-btn-secondary" href="/commerce">Volver</a><button class="btn ac-btn" type="submit">Guardar cambios</button></div>
   </form>
 </section>

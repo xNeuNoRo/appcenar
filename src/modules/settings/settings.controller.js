@@ -1,11 +1,18 @@
 import { matchedData, validationResult } from 'express-validator';
 import { adminView } from '../admin/admin.presenter.js';
+import { setAccountNotice, takeAccountNotice } from '../auth/auth.session.js';
 import { SettingsService } from './settings.service.js';
 
 export class SettingsController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async index(req, res) {
-    res.render('admin/settings', adminView(req, 'Configuración', await SettingsService.get()));
+    res.render(
+      'admin/settings',
+      adminView(req, 'Configuración', {
+        ...(await SettingsService.get()),
+        accountNotice: takeAccountNotice(req, '/admin/settings'),
+      }),
+    );
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -29,6 +36,7 @@ export class SettingsController {
       return;
     }
     await SettingsService.update(matchedData(req, { locations: ['body'] }).itbis);
+    setAccountNotice(req, '/admin/settings', 'Configuración guardada correctamente.');
     res.redirect(303, '/admin/settings');
   }
 }

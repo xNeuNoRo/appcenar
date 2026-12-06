@@ -1,27 +1,31 @@
-<section class="ac-card" data-enter>
+<section class="ac-admin-editor" data-enter>
+  <a class="ac-admin-back" href="{{backUrl}}"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a tipos de comercio</a>
   <p class="ac-kicker mb-2">Tipos de comercio</p>
-  <h1 class="h2">{{title}}</h1>
+  <h1 class="h2">{{title}}</h1><p class="ac-muted mb-4">Define la clasificación que utilizarán los clientes para encontrar comercios.</p>
   {{#if formError}}<div class="alert alert-danger" role="alert">{{formError}}</div>{{/if}}
-  <form method="post" enctype="multipart/form-data" action="{{#if editing}}/admin/commerce-types/{{id}}/edit{{else}}/admin/commerce-types/new{{/if}}" class="d-grid gap-4">
+  <form method="post" enctype="multipart/form-data" action="{{#if editing}}/admin/commerce-types/{{id}}/edit{{else}}/admin/commerce-types/new{{/if}}{{suffix}}" class="ac-admin-setting-grid">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    {{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true}}
+    <section class="ac-card d-grid gap-3"><h2 class="h5">Información del tipo</h2>
+    {{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true maxlength="100"}}
     <div class="ac-field">
       <label for="description">Descripción</label>
       <textarea class="form-control{{#if errors.description}} is-invalid{{/if}}" id="description" name="description" rows="3" maxlength="500" required {{#if errors.description}}aria-invalid="true" aria-describedby="description-error"{{/if}}>{{values.description}}</textarea>
       {{#if errors.description}}<p id="description-error" class="invalid-feedback d-block mb-0">{{errors.description}}</p>{{/if}}
     </div>
-    <div class="ac-field">
+    </section>
+    <section class="ac-card ac-admin-media"><h2 class="h5">Icono del tipo</h2><div class="ac-field">
       {{#if editing}}
         <p class="ac-muted mb-2">Icono actual</p>
-        <img class="ac-directory-logo mb-3" src="/admin/commerce-types/{{id}}/icon" alt="Icono actual" width="40" height="40">
+        <img class="ac-admin-type-icon mb-3" src="/admin/commerce-types/{{id}}/icon" alt="Icono actual" width="128" height="128">
       {{/if}}
       <label for="icon">Icono{{#if editing}} (opcional){{/if}}</label>
       <input class="form-control{{#if errors.icon}} is-invalid{{/if}}" id="icon" name="icon" type="file" accept="image/jpeg,image/png,image/webp" {{#unless editing}}required{{/unless}} aria-describedby="icon-help{{#if errors.icon}} icon-error{{/if}}" {{#if errors.icon}}aria-invalid="true"{{/if}}>
       <p class="form-text mb-0" id="icon-help">JPEG, PNG o WebP de hasta 2 MB.{{#if editing}} Si no eliges otro archivo, se conservará el icono actual.{{/if}}</p>
       {{#if errors.icon}}<p id="icon-error" class="invalid-feedback d-block mb-0">{{errors.icon}}</p>{{/if}}
     </div>
-    <div class="d-flex flex-wrap justify-content-between gap-3">
-      <a class="btn btn-outline-secondary" href="/admin/commerce-types">Volver</a>
+    </section>
+    <div class="ac-admin-editor-actions ac-admin-full-row">
+      <a class="btn ac-btn-secondary" href="{{backUrl}}">Volver</a>
       <button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear tipo de comercio{{/if}}</button>
     </div>
   </form>

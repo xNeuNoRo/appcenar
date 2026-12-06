@@ -197,7 +197,7 @@ test('ciclo integral de pedido real entre administrador, comercio, cliente y del
     status: 'completed',
   })
     .expect(303)
-    .expect('Location', '/client');
+    .expect('Location', '/client?placed=' + quote.cartId);
   const order = await Order.findById(quote.cartId).select('+address +lines');
   assert.ok(order);
   assert.equal(order.status, ORDER_STATUS.PENDING);

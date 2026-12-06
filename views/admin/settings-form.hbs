@@ -1,9 +1,13 @@
-<section class="ac-card" data-enter>
-  <h1 class="h2">Editar configuración</h1>
-  <p class="ac-muted">Define el porcentaje de ITBIS aplicable a los nuevos pedidos.</p>
-  <form method="post" action="/admin/settings/edit" class="d-grid gap-3">
-    <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <div class="ac-field"><label for="itbis">ITBIS (%)</label><input id="itbis" name="itbis" class="form-control{{#if error}} is-invalid{{/if}}" type="number" min="0" max="100" step="0.01" value="{{itbis}}" required {{#if error}}aria-invalid="true" aria-describedby="itbis-error"{{/if}}>{{#if error}}<p id="itbis-error" class="invalid-feedback d-block">{{error}}</p>{{/if}}</div>
-    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="/admin/settings">Volver</a><button class="btn ac-btn" type="submit">Guardar configuración</button></div>
-  </form>
+<section class="ac-admin-editor" data-enter>
+  <a class="ac-admin-back" href="/admin/settings"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a configuración</a>
+  <header class="ac-admin-heading"><div><p class="ac-kicker mb-2">Configuración global</p><h1 class="h2">Editar configuración</h1><p class="ac-muted mb-0">Define el porcentaje de ITBIS aplicable a los nuevos pedidos.</p></div></header>
+  <div class="ac-admin-setting-grid">
+    <form method="post" action="/admin/settings/edit" class="ac-card d-grid gap-4">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <h2 class="h5 mb-0">Porcentaje del impuesto</h2>
+      <div class="ac-field"><label for="itbis">ITBIS (%)</label><div class="input-group"><input id="itbis" name="itbis" class="form-control{{#if error}} is-invalid{{/if}}" type="number" min="0" max="100" step="0.01" value="{{itbis}}" required aria-describedby="itbis-help{{#if error}} itbis-error{{/if}}" {{#if error}}aria-invalid="true"{{/if}}><span class="input-group-text">%</span></div><p id="itbis-help" class="form-text mb-0">Entre 0 y 100, con hasta dos decimales.</p>{{#if error}}<p id="itbis-error" class="invalid-feedback d-block">{{error}}</p>{{/if}}</div>
+      <div class="ac-admin-editor-actions"><a class="btn ac-btn-secondary" href="/admin/settings">Volver</a><button class="btn ac-btn" type="submit">Guardar configuración</button></div>
+    </form>
+    <aside class="ac-card ac-admin-explanation"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/receipt-text.svg" alt="" width="24" height="24"></span><h2 class="h5">Antes de guardar</h2><p class="ac-muted mb-0">Este cambio afecta a todas las compras futuras. No modifica los importes de pedidos ya registrados.</p></aside>
+  </div>
 </section>

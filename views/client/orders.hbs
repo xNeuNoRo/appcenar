@@ -1,5 +1,33 @@
-<section data-enter>
-  <p class="ac-kicker mb-2">Mi cuenta</p>
-  <h1 class="h2 mb-4">{{title}}</h1>
-  {{> order-list}}
+<section class="ac-account-page" data-enter>
+  <header class="ac-account-heading">
+    <div><p class="ac-kicker mb-2">Mi cuenta · Compras</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-0">Sigue tus pedidos y consulta tus compras anteriores.</p></div>
+    <a href="/client/commerces" class="btn ac-btn">Explorar comercios <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>
+  </header>
+  <form method="get" action="/client/orders" class="ac-card ac-history-filters" aria-label="Filtrar mis pedidos">
+    <div class="ac-field"><label for="history-status">Estado</label><select class="form-select" id="history-status" name="status"><option value="">Todos los estados</option>{{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+    <div class="ac-field"><label for="history-date">Fecha del pedido</label><input class="form-control" id="history-date" name="date" type="date" value="{{date}}"></div>
+    <button class="btn ac-btn" type="submit"><img class="ac-icon" src="/assets/icons/search.svg" alt="" width="20" height="20">Filtrar</button>
+    {{#if filtered}}<a class="btn ac-btn-secondary" href="/client/orders">Limpiar filtros</a>{{/if}}
+  </form>
+  <div class="ac-section-heading mt-4">
+    <div><h2 class="h4 mb-1">{{#if filtered}}Resultados{{else}}Historial de pedidos{{/if}}</h2><p class="ac-muted small mb-0" role="status">{{pageCount}} pedidos en esta página · Más recientes primero</p></div>
+  </div>
+  {{#if rows}}
+    <div class="ac-history-grid">
+      {{#each rows}}
+        <a class="ac-card ac-history-card" href="{{href}}">
+          <div class="ac-history-card-top">{{> status-pill tone=status label=statusLabel}}<time class="small ac-muted" datetime="{{timestamp}}">{{date}}</time></div>
+          <div class="ac-history-shop"><img class="ac-market-logo" src="{{logoUrl}}" alt="" width="64" height="64" loading="lazy"><div><h3 class="h5 mb-1">{{commerceName}}</h3><span class="small ac-muted">{{itemCount}} productos</span></div></div>
+          <div class="ac-history-card-bottom"><strong>RD$ {{total}}</strong><span>Ver detalle <img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></span></div>
+        </a>
+      {{/each}}
+    </div>
+  {{else}}
+    {{#if filtered}}
+      {{> empty heading="No hay pedidos" message="No encontramos pedidos con estos filtros." icon="receipt-text" actionUrl="/client/orders" actionLabel="Ver todos los pedidos"}}
+    {{else}}
+      {{> empty heading="No hay pedidos" message="Cuando realices un pedido, podrás consultar su estado y detalle aquí." icon="shopping-bag" actionUrl="/client/commerces" actionLabel="Explorar comercios"}}
+    {{/if}}
+  {{/if}}
+  <div class="ac-account-actions mt-4">{{#if firstUrl}}<a class="btn ac-btn-secondary" href="{{firstUrl}}">Primera página</a>{{/if}}{{#if nextUrl}}<a class="btn ac-btn" href="{{nextUrl}}">Siguiente página <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>{{/if}}</div>
 </section>

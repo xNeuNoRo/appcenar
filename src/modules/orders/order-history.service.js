@@ -5,6 +5,7 @@ import { isClientResourceId } from '../client/marketplace.query.js';
 import { formatPrice } from '../commerce/price.js';
 import {
   ORDER_PAGE_SIZE,
+  clientOrderProgress,
   encodeOrderCursor,
   formatOrderDate,
   statusLabel,
@@ -81,24 +82,65 @@ export class OrderHistoryService {
     const params = new URLSearchParams();
     if (query.status) params.set('status', query.status);
     if (query.date) params.set('date', query.date);
-    if (last) params.set('cursor', encodeOrderCursor(last.createdAt, String(last._id)));
+    const nextCursor =
+      all.length > ORDER_PAGE_SIZE && last
+        ? encodeOrderCursor(last.createdAt, String(last._id))
+        : null;
+    if (nextCursor) params.set('cursor', nextCursor);
     return {
       rows: page.map((row) => summary(row, audience)),
-      nextUrl:
-        all.length > ORDER_PAGE_SIZE && last
-          ? paths(audience).list + '?' + params.toString()
-          : null,
+      nextUrl: nextCursor ? paths(audience).list + '?' + params.toString() : null,
+      nextCursor,
       statuses: query.statuses,
       date: query.date,
       filtered: Boolean(query.status || query.date),
     };
   }
 
+  /**
+   * Una entrega activa como máximo, independientemente del cursor histórico.
+   * No se proyectan direcciones ni imágenes en el panel.
+   * @param {string} deliveryId
+   */
+  static async activeDelivery(deliveryId) {
+    const row = await Order.findOne({
+      ...owner('delivery', deliveryId),
+      status: ORDER_STATUS.IN_PROGRESS,
+    })
+      .select(summaryProjection)
+      .lean()
+      .exec();
+    return row ? summary(row, 'delivery') : null;
+  }
+
+  /**
+   * Conteos reales del comercio para el día seleccionado, independientes
+   * del estado y cursor de la página. Usa el índice de comercio y fecha.
+   * @param {string} commerceId
+   * @param {HistoryQuery} query
+   */
+  static async commerceCounts(commerceId, query) {
+    const filter = {
+      commerceId: new mongoose.Types.ObjectId(commerceId),
+      ...(query.dateRange ? { createdAt: query.dateRange } : {}),
+    };
+    /** @type {{_id: import('./order.constants.js').OrderStatus, count: number}[]} */
+    const rows = await Order.aggregate([
+      { $match: filter },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]).exec();
+    return Object.values(ORDER_STATUS).map((status) => ({
+      value: status,
+      label: statusLabel(status),
+      count: rows.find((row) => row._id === status)?.count ?? 0,
+    }));
+  }
+
   /** @param {OrderAudience} audience @param {string} actorId @param {unknown} orderId */
   static async detail(audience, actorId, orderId) {
     if (!isClientResourceId(orderId)) return null;
     // Solo el repartidor asignado puede leer la dirección mientras el pedido está en proceso.
-    /** @type {(Summary & {subtotalCents: number, itbisBasisPoints: number, itbisAmountCents: number, address?: {name: string, description: string} | null, lines: {productId: mongoose.Types.ObjectId, name: string, priceCents: number}[]})[]} */
+    /** @type {(Summary & {subtotalCents: number, itbisBasisPoints: number, itbisAmountCents: number, assignedAt?: Date, completedAt?: Date, address?: {name: string, description: string} | null, lines: {productId: mongoose.Types.ObjectId, name: string, priceCents: number}[]})[]} */
     const rows = await Order.aggregate([
       { $match: { ...owner(audience, actorId), _id: new mongoose.Types.ObjectId(orderId) } },
       {
@@ -110,6 +152,8 @@ export class OrderHistoryService {
           'lines.productId': 1,
           'lines.name': 1,
           'lines.priceCents': 1,
+          assignedAt: 1,
+          completedAt: 1,
           ...(audience === 'delivery'
             ? {
                 address: {
@@ -132,6 +176,7 @@ export class OrderHistoryService {
       pendingAssignment: audience === 'commerce' && row.status === ORDER_STATUS.PENDING,
       canComplete: audience === 'delivery' && row.status === ORDER_STATUS.IN_PROGRESS,
       address: row.address,
+      progress: clientOrderProgress(row.status, row.createdAt, row.assignedAt, row.completedAt),
       lines: row.lines.map((line) => ({
         name: line.name,
         price: formatPrice(line.priceCents),

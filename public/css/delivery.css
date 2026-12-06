@@ -1,0 +1,308 @@
+/* Entregas: prioridad a la tarea actual y acciones accesibles con una mano. */
+.ac-delivery-page,
+.ac-delivery-confirm {
+  max-width: 62rem;
+  margin-inline: auto;
+}
+
+.ac-delivery-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ac-space-3);
+  margin-bottom: var(--ac-space-4);
+}
+
+.ac-delivery-heading > div,
+.ac-delivery-shop > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ac-delivery-heading .btn,
+.ac-delivery-back,
+.ac-delivery-complete,
+.ac-delivery-confirm-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ac-space-2);
+}
+
+.ac-delivery-active,
+.ac-delivery-detail-head {
+  padding: clamp(var(--ac-space-4), 3vw, var(--ac-space-8));
+  background: var(--ac-dark);
+  color: #e1ede4;
+  border-radius: var(--ac-radius-lg);
+}
+
+.ac-delivery-active .ac-kicker {
+  color: var(--ac-lime);
+}
+
+.ac-delivery-active h2,
+.ac-delivery-detail-head h2 {
+  color: #fff;
+}
+
+.ac-delivery-active-link {
+  display: grid;
+  gap: var(--ac-space-4);
+  color: var(--ac-ink);
+  background: var(--ac-surface);
+  border-radius: var(--ac-radius);
+  padding: var(--ac-space-4);
+  text-decoration: none;
+}
+
+.ac-delivery-active-link:hover {
+  color: var(--ac-ink);
+}
+
+.ac-delivery-shop {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-3);
+  min-width: 0;
+}
+
+.ac-delivery-shop img {
+  flex: none;
+}
+
+.ac-delivery-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ac-space-2);
+  background: var(--ac-lime);
+  border-radius: var(--ac-radius-sm);
+  color: var(--ac-dark);
+  padding: var(--ac-space-3);
+  min-height: 3rem;
+  font-weight: 700;
+}
+
+.ac-delivery-idle-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--ac-lime);
+  margin-bottom: var(--ac-space-3);
+}
+
+.ac-delivery-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--ac-space-3);
+}
+
+.ac-delivery-history-card {
+  display: grid;
+  gap: var(--ac-space-3);
+  min-width: 0;
+  color: var(--ac-ink);
+  text-decoration: none;
+}
+
+.ac-delivery-history-card:hover {
+  color: var(--ac-ink);
+  border-color: var(--ac-brand);
+}
+
+.ac-delivery-history-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+  border-top: 1px solid var(--ac-border);
+  padding-top: var(--ac-space-3);
+}
+
+.ac-delivery-history-total > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-space-1);
+  color: var(--ac-brand-hover);
+  font-size: var(--ac-text-sm);
+}
+
+.ac-delivery-back {
+  min-height: var(--ac-hit);
+  margin-bottom: var(--ac-space-3);
+}
+
+.ac-delivery-destination {
+  display: grid;
+  gap: var(--ac-space-3);
+  margin-block: var(--ac-space-4);
+  border: 2px solid var(--ac-brand);
+}
+
+.ac-delivery-section-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-3);
+  margin-bottom: var(--ac-space-3);
+}
+
+.ac-delivery-section-heading .ac-icon-tile {
+  margin: 0;
+  flex: none;
+}
+
+.ac-delivery-address {
+  white-space: pre-wrap;
+  font-size: var(--ac-text-lg);
+  line-height: 1.5;
+  padding: var(--ac-space-4);
+  background: var(--ac-surface-raised);
+  border-radius: var(--ac-radius-sm);
+}
+
+.ac-delivery-complete,
+.ac-delivery-confirm-actions .btn {
+  min-height: 3.25rem;
+}
+
+.ac-delivery-privacy {
+  display: flex;
+  gap: var(--ac-space-3);
+  align-items: center;
+  margin-block: var(--ac-space-4);
+  color: var(--ac-muted);
+}
+
+.ac-delivery-privacy img {
+  flex: none;
+}
+
+.ac-delivery-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--ac-space-4);
+  align-items: start;
+}
+
+.ac-delivery-product {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--ac-space-2);
+  align-items: center;
+  border-bottom: 1px solid var(--ac-border);
+  padding-block: var(--ac-space-3);
+}
+
+.ac-delivery-product img {
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: cover;
+  border-radius: var(--ac-radius-sm);
+}
+
+.ac-delivery-totals {
+  display: grid;
+  gap: var(--ac-space-3);
+}
+
+.ac-delivery-totals > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+}
+
+.ac-delivery-total {
+  border-top: 1px solid var(--ac-border);
+  padding-top: var(--ac-space-3);
+  font-size: var(--ac-text-lg);
+}
+
+.ac-delivery-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ac-space-4);
+}
+
+.ac-delivery-timeline li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ac-space-3);
+  color: var(--ac-muted);
+}
+
+.ac-delivery-timeline li > span {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--ac-surface-raised);
+  border: 1px solid var(--ac-border);
+  border-radius: 50%;
+}
+
+.ac-delivery-timeline .ac-delivery-step-reached {
+  color: var(--ac-ink);
+}
+
+.ac-delivery-timeline .ac-delivery-step-reached > span {
+  background: var(--ac-brand-soft);
+  border-color: var(--ac-brand);
+}
+
+.ac-delivery-timeline li[aria-current='step'] > span {
+  background: var(--ac-brand);
+}
+
+.ac-delivery-timeline li[aria-current='step'] img {
+  filter: invert(1);
+}
+
+.ac-delivery-confirm {
+  max-width: 34rem;
+}
+
+.ac-delivery-confirm-card {
+  padding: clamp(var(--ac-space-4), 3vw, var(--ac-space-8));
+}
+
+.ac-delivery-confirm-summary {
+  display: grid;
+  gap: var(--ac-space-2);
+  padding: var(--ac-space-4);
+  background: var(--ac-surface-raised);
+  border-radius: var(--ac-radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.ac-delivery-confirm-actions {
+  display: grid;
+  gap: var(--ac-space-3);
+  margin-top: var(--ac-space-4);
+}
+
+@media (max-width: 767.98px) {
+  .ac-delivery-heading > .btn {
+    width: 100%;
+  }
+
+  .ac-delivery-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-delivery-product {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ac-delivery-product > span {
+    grid-column: 2;
+  }
+}
