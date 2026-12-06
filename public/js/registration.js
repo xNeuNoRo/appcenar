@@ -25,6 +25,7 @@ for (const form of document.querySelectorAll('[data-registration]')) {
   }
 
   let current = 0;
+  form.noValidate = true;
 
   /** @param {number} index @param {boolean} focus */
   function show(index, focus) {
@@ -45,41 +46,40 @@ for (const form of document.querySelectorAll('[data-registration]')) {
     if (focus) steps[index].querySelector('legend')?.focus();
   }
 
-  function advance() {
-    const controls = steps[current].querySelectorAll('input, select, textarea');
+  /** @param {number} index */
+  function validate(index) {
+    const controls = steps[index].querySelectorAll('input, select, textarea');
     for (const control of controls) {
       if (
         (control instanceof HTMLInputElement ||
           control instanceof HTMLSelectElement ||
           control instanceof HTMLTextAreaElement) &&
-        !control.reportValidity()
+        !control.checkValidity()
       ) {
-        return;
+        if (index !== current) show(index, false);
+        control.reportValidity();
+        return false;
       }
     }
-    show(1, true);
+    return true;
+  }
+
+  function advance() {
+    if (validate(0)) show(1, true);
   }
 
   next.addEventListener('click', advance);
   back.addEventListener('click', () => show(0, true));
 
-  // Los controles ocultos siguen perteneciendo al formulario. Si el navegador
-  // detecta un error en otra etapa, la muestra antes de intentar enfocarlo.
-  form.addEventListener(
-    'invalid',
-    (event) => {
-      if (!(event.target instanceof HTMLElement)) return;
-      const index = steps.findIndex((step) => step.contains(/** @type {Node} */ (event.target)));
-      if (index !== -1 && index !== current) show(index, false);
-    },
-    true,
-  );
-
+  // Validamos todas las etapas antes del POST. Los controles ocultos nunca
+  // se deshabilitan: el servidor recibe el formulario completo.
   form.addEventListener('submit', (event) => {
     if (current === 0) {
       event.preventDefault();
       advance();
+      return;
     }
+    if (!validate(0) || !validate(1)) event.preventDefault();
   });
 
   // Los errores del servidor en la segunda etapa también requieren seleccionar

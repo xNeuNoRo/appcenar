@@ -1,10 +1,12 @@
-<section class="ac-card mx-auto ac-register-complete text-center" data-enter>
-  <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/shield-check.svg" alt="" width="24" height="24"></span>
-  <h1 class="h2">{{title}}</h1>
-  <p class="ac-muted">Confirma la activación para acceder a tu cuenta de AppCenar.</p>
-  <form method="post" action="/activate" class="d-grid gap-3">
-    <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <input type="hidden" name="token" value="{{token}}">
-    <button class="btn ac-btn" type="submit">Activar cuenta</button>
-  </form>
+<section class="ac-auth-flow" data-enter>
+  <div class="ac-card ac-auth-flow-card">
+    {{> auth-flow-heading kicker="Verificación de cuenta" icon="shield-check" description="Confirma la activación para acceder a tu cuenta de AppCenar."}}
+    <form method="post" action="/activate" class="ac-auth-flow-actions">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <input type="hidden" name="token" value="{{token}}">
+      <button class="btn ac-btn" type="submit">Activar cuenta <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></button>
+      <a href="/" class="btn ac-btn-secondary">Volver al inicio de sesión</a>
+    </form>
+    <p class="ac-auth-flow-note mb-0">El enlace se utiliza una sola vez. Si no solicitaste esta cuenta, puedes cerrar esta página sin activarla.</p>
+  </div>
 </section>

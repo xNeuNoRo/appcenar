@@ -1,8 +1,10 @@
-<section class="ac-card text-center mx-auto ac-register-complete" data-enter>
-  <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/check.svg" alt="" width="24" height="24"></span>
-  <h1>Registro recibido</h1>
-  <p class="ac-muted">Tu cuenta se ha creado y permanece inactiva hasta completar la activación.</p>
-  <p class="ac-muted small">Revisa tu correo para activar tu cuenta. Si no recibes el mensaje, puedes solicitar otro enlace.</p>
-  <a href="/resend-activation" class="d-block mb-3">Solicitar otro enlace</a>
-  <a href="/" class="btn ac-btn">Volver al inicio de sesión</a>
+<section class="ac-auth-flow" data-enter>
+  <div class="ac-card ac-auth-flow-card">
+    {{> auth-flow-heading kicker="Último paso · Activación" icon="mail" title="Registro recibido" description="Tu cuenta se ha creado y permanece inactiva hasta completar la activación."}}
+    <div class="ac-notice mb-4"><img class="ac-icon" src="/assets/icons/info.svg" alt="" width="20" height="20"><span>Revisa tu correo y abre el enlace de activación. Si no lo encuentras, revisa spam o solicita otro enlace.</span></div>
+    <div class="ac-auth-flow-actions">
+      <a href="/" class="btn ac-btn">Volver al inicio de sesión</a>
+      <a href="/resend-activation" class="btn ac-btn-secondary">Solicitar otro enlace</a>
+    </div>
+  </div>
 </section>

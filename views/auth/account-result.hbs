@@ -1,8 +1,15 @@
-<section class="ac-card mx-auto ac-register-complete text-center" data-enter>
-  <h1 class="h2">{{title}}</h1>
-  <p class="ac-muted">{{message}}</p>
-  {{#if invalid}}
-    <div class="d-grid gap-2 mb-3"><a href="/resend-activation">Solicitar activación</a><a href="/forgot-password">Restablecer contraseña</a></div>
-  {{/if}}
-  <a href="/" class="btn ac-btn">Volver al inicio de sesión</a>
+<section class="ac-auth-flow" data-enter>
+  <div class="ac-card ac-auth-flow-card">
+    {{#if invalid}}
+      {{> auth-flow-heading kicker="Enlace no disponible" icon="circle-alert" description=message}}
+      <div class="ac-auth-flow-actions">
+        <a href="/resend-activation" class="btn ac-btn-secondary">Solicitar activación</a>
+        <a href="/forgot-password" class="btn ac-btn-secondary">Restablecer contraseña</a>
+        <a href="/" class="btn ac-btn">Volver al inicio de sesión</a>
+      </div>
+    {{else}}
+      {{> auth-flow-heading kicker="Operación completada" icon="check" description=message}}
+      <div class="ac-auth-flow-actions"><a href="/" class="btn ac-btn">Volver al inicio de sesión <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a></div>
+    {{/if}}
+  </div>
 </section>
