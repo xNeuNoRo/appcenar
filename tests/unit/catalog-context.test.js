@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { catalogContext, catalogUrl, checkoutUrl } from '../../src/modules/client/marketplace.query.js';
+import {
+  catalogContext,
+  catalogUrl,
+  checkoutUrl,
+} from '../../src/modules/client/marketplace.query.js';
 
 test('el contexto de catálogo conserva filtros normalizados y descarta destinos externos', () => {
   const id = '000000000000000000000001';
