@@ -252,7 +252,7 @@ test('rechaza cotizaciones obsoletas y crea un solo pedido con importes y snapsh
   assert.ok(order);
   assert.equal(order.status, ORDER_STATUS.PENDING);
   assert.equal(order.subtotalCents, 20000);
-  assert.equal(order.totalCents, order.subtotalCents + order.taxCents);
+  assert.equal(order.totalCents, order.subtotalCents + order.itbisAmountCents);
   assert.equal(order.address.name, 'Casa QA');
   assert.equal(order.lines[0].name, 'Plato QA');
   assert.ok(order.lines[0].image.length > 0);

@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import mongoose from 'mongoose';
 import { BSON } from 'mongodb';
-import { Cart } from './cart.model.js';
+import { Cart, MAX_CART_ITEMS } from './cart.model.js';
 import { Order, ORDER_STATUS } from './order.model.js';
-import { MAX_CART_ITEMS, calculateTotals } from './order-totals.js';
+import { calculateOrderTotals } from './order-totals.js';
 import { User } from '../users/user.model.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { Product } from '../commerce/product.model.js';
@@ -150,7 +150,7 @@ export class OrderService {
     });
     const settings = await Settings.findById('global').lean().exec();
     const rate = settings?.itbisBasisPoints ?? 1800;
-    const totals = calculateTotals(
+    const totals = calculateOrderTotals(
       lines.map((line) => line.priceCents),
       rate,
     );
@@ -159,7 +159,7 @@ export class OrderService {
       quote: quoteHash(String(cart._id), lines, rate),
       commerce: { id: commerceId, name: commerce.name },
       subtotal: formatPrice(totals.subtotalCents),
-      tax: formatPrice(totals.taxCents),
+      tax: formatPrice(totals.itbisAmountCents),
       total: formatPrice(totals.totalCents),
       itbis: rate / 100,
     };
@@ -229,7 +229,7 @@ export class OrderService {
         },
         lines,
         itemCount: lines.length,
-        ...calculateTotals(
+        ...calculateOrderTotals(
           lines.map((line) => line.priceCents),
           rate,
         ),
