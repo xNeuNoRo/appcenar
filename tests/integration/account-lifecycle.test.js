@@ -20,6 +20,7 @@ const config = {
   ...environment,
   baseUrl: 'http://127.0.0.1:3001',
   mail: {
+    ...environment.mail,
     host: '127.0.0.1',
     port: 1025,
     secure: false,

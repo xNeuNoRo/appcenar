@@ -22,15 +22,17 @@ Un servicio web Railway (Dockerfile de la raíz, Node 24, usuario no root) y Mon
    | APP_BASE_URL | origen HTTPS público sin ruta |
    | TRUST_PROXY | true (un salto de confianza) |
    | LOG_LEVEL | info |
+   | MAIL_TRANSPORT | resend en Railway Hobby; smtp donde se permita SMTP |
+   | RESEND_API_KEY | clave de envío de Resend; solo para transporte resend |
    | SMTP_HOST | servidor externo |
    | SMTP_PORT | 465 o 587 según proveedor |
    | SMTP_SECURE | true para 465, false para STARTTLS |
    | SMTP_USER | credencial SMTP |
    | SMTP_PASSWORD | secreto SMTP |
-   | MAIL_FROM | remitente autorizado |
+   | MAIL_FROM | dirección de correo del dominio verificado, sin nombre visible |
 
    Generar el secreto con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
-4. Verificar el plan Railway: SMTP está limitado a Pro o superior. En Hobby/Trial no activar el servicio con correo inoperante; decidir antes si se usa un transporte HTTPS compatible con el requisito Nodemailer o una infraestructura que permita SMTP. Consultar https://docs.railway.com/networking/outbound-networking. Configurar dominio/remitente autorizado y TLS; no desactivar validación de certificados.
+4. Verificar el plan Railway: SMTP está limitado a Pro o superior. En Hobby utilizar MAIL_TRANSPORT=resend y RESEND_API_KEY. El transporte personalizado Nodemailer envía los mensajes de cuenta por HTTPS a Resend; SMTP sigue disponible para desarrollo y QA. No se requiere SDK adicional. Consultar https://docs.railway.com/networking/outbound-networking. Configurar dominio/remitente autorizado y TLS; no desactivar validación de certificados.
 5. Aprovisionar el primer administrador una sola vez mediante `node scripts/bootstrap-admin.js` en el entorno seguro del servicio (shell privado o ejecución controlada con las variables normales y ADMIN_NAME, ADMIN_LAST_NAME, ADMIN_NATIONAL_ID, ADMIN_EMAIL, ADMIN_USERNAME y ADMIN_PASSWORD). Retirar las variables ADMIN_* después. No usar datos de demo ni ejecutar el bootstrap en cada arranque.
 6. Desplegar el commit certificado. Verificar los endpoints /health/live y /health/ready, acceso HTTPS, cookies Secure/HttpOnly/SameSite=Lax, login de administrador y ausencia de /ui/client. Crear tipos de comercio desde administración.
 7. Registrar una cuenta de prueba con buzón controlado, comprobar recepción de activación y recuperación, que los enlaces apunten al dominio HTTPS correcto y que los tokens sean de un solo uso. No confundir un healthcheck de MongoDB con una prueba de SMTP.
@@ -38,6 +40,6 @@ Un servicio web Railway (Dockerfile de la raíz, Node 24, usuario no root) y Mon
 
 ## CI de imagen
 
-El job de integración construye el Dockerfile y ejecuta el contenedor con sistema de archivos de solo lectura, usuario no root, configuración production y MongoDB replica set efímero de CI. Comprueba healthchecks, assets, cookies seguras detrás de proxy, ausencia de rutas de preview y conservación de la sesión/CSRF tras reiniciar. El SMTP ficticio de este smoke no verifica entrega real; esa evidencia pertenece a la infraestructura externa.
+El job de integración construye el Dockerfile y ejecuta el contenedor con sistema de archivos de solo lectura, usuario no root, configuración production y MongoDB replica set efímero de CI. Comprueba healthchecks, assets, cookies seguras detrás de proxy, ausencia de rutas de preview y conservación de la sesión/CSRF tras reiniciar. La clave ficticia de Resend de este smoke no verifica entrega real; esa evidencia pertenece a la infraestructura externa.
 
 No se considera PROD-01 cerrada hasta verificar el despliegue real y sus dependencias. QA-02 añade smoke funcional de producción y preparación de defensa.

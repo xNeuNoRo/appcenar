@@ -72,3 +72,22 @@ test('producción rechaza correo sin configuración segura y URLs no confiables'
   );
   assert.equal(parseEnvironment({ ...valid, NODE_ENV: 'production' }).mail.requireTLS, true);
 });
+
+test('producción permite Resend sin credenciales SMTP y exige clave y remitente', () => {
+  const source = {
+    ...valid,
+    NODE_ENV: 'production',
+    MAIL_TRANSPORT: 'resend',
+    RESEND_API_KEY: 'test-key',
+    SMTP_HOST: undefined,
+    SMTP_PORT: undefined,
+    SMTP_USER: undefined,
+    SMTP_PASSWORD: undefined,
+  };
+  assert.equal(parseEnvironment(source).mail.transport, 'resend');
+  assert.throws(
+    () => parseEnvironment({ ...source, RESEND_API_KEY: undefined }),
+    /RESEND_API_KEY/,
+  );
+  assert.throws(() => parseEnvironment({ ...source, MAIL_FROM: undefined }), /MAIL_FROM/);
+});

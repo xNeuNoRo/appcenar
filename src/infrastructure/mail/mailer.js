@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { createResendTransport } from './resend-transport.js';
 
 /**
  * @typedef {object} AccountMailer
@@ -12,11 +13,12 @@ import nodemailer from 'nodemailer';
  *
  * @param {import('../../config/environment.js').AppConfig} config
  * @param {import('pino').Logger} logger
+ * @param {typeof fetch} [fetcher]
  * @returns {AccountMailer}
  */
-export function createAccountMailer(config, logger) {
+export function createAccountMailer(config, logger, fetcher = fetch) {
   const settings = config.mail;
-  const transport = nodemailer.createTransport({
+  const smtp = {
     host: settings.host,
     port: settings.port,
     secure: settings.secure,
@@ -25,7 +27,11 @@ export function createAccountMailer(config, logger) {
     connectionTimeout: 5000,
     greetingTimeout: 5000,
     socketTimeout: 10000,
-  });
+  };
+  const transport =
+    settings.transport === 'resend'
+      ? nodemailer.createTransport(createResendTransport(settings.resendApiKey ?? '', fetcher))
+      : nodemailer.createTransport(smtp);
 
   /** @param {string} email @param {string} token @param {'activation' | 'reset'} kind */
   async function send(email, token, kind) {
@@ -35,7 +41,7 @@ export function createAccountMailer(config, logger) {
 
     try {
       await transport.sendMail({
-        from: settings.from,
+        from: 'AppCenar <' + settings.from + '>',
         to: email,
         subject: activation
           ? 'Activa tu cuenta de AppCenar'
