@@ -9,8 +9,8 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 | Tarea | Alcance | Salida verificable | Estado |
 | --- | --- | --- | --- |
 | UX-00 | Estabilización y auditoría inicial | Inventario completo, baseline, problemas de navegación y compra; CI verde antes de avanzar. | Estabilización aprobada (CI 47660779270) |
-| UX-01 | Identidad y sistema de diseño | Tokens semánticos, escala tipográfica, iconografía, superficies, componentes y muestras renderizadas. | Implementado; CI y revisión visual pendientes |
-| UX-02 | Shells y navegación | Cliente orientado a compra; comercio/admin orientados a operación; delivery mobile-first; rutas activas, teclado, retorno contextual. | Pendiente |
+| UX-01 | Identidad y sistema de diseño | Tokens semánticos, escala tipográfica, iconografía, superficies, componentes y muestras renderizadas. | CI aprobado; revisión de biblioteca y muestras realizada |
+| UX-02 | Shells y navegación | Cliente orientado a compra; comercio/admin orientados a operación; delivery mobile-first; rutas activas, teclado, retorno contextual. | Implementado; CI y revisión visual pendientes |
 | UX-03 | Autenticación y onboarding | Login, registro personal/comercial, activación, reenvío, recuperación, reset y resultados; W01–W07. | Pendiente |
 | UX-04 | Marketplace | Inicio, tipos, descubrimiento, comercios, búsqueda, conteos y estados vacíos; W08–W14. | Pendiente |
 | UX-05 | Catálogo y favoritos | Tarjetas, categorías, acciones, imágenes, favoritos y contexto del comercio; W13–W16, W27–W28. | Pendiente |
@@ -71,3 +71,6 @@ Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-we
 
 - UX-00: CI completo aprobado en el commit `7dca38371a7b0d9f39f59aaa935e6b41232c365c` ([ejecución 47660779270](https://github.com/xNeuNoRo/appcenar/actions/runs/47660779270)).
 - UX-01: identidad local, tokens semánticos, primitivas compartidas y biblioteca real en QA. Se aplican las primitivas a rutas productivas sin cambiar el dominio. La revisión visual y la regresión deben verificarse antes de cerrar el incremento. No se considera terminado el rediseño de los flujos restantes.
+
+- UX-01: 49 unitarias, 63 integración y 44 navegador aprobadas en [CI 47663213707](https://github.com/xNeuNoRo/appcenar/actions/runs/47663213707). Se recuperó browser-review y revisaron muestras de biblioteca y shells de los cuatro roles. El menú móvil previo ocupa demasiado espacio antes del contenido; se aborda en UX-02. No es certificación integral de flujos.
+- UX-02: shell por familia de roles, navegación personal inferior móvil y rail operativo adaptativo, cabecera compartida, landmarks, rutas activas y sesión. Se amplía la regresión en navegador con sesiones reales y sin JS; queda pendiente verificar el nuevo CI y las capturas.
