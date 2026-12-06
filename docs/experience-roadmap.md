@@ -16,8 +16,8 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 | UX-05 | Catálogo y favoritos | Tarjetas, categorías, acciones, imágenes, favoritos y contexto del comercio; W13–W16, W27–W28. | CI aprobado; revisión visual realizada |
 | UX-06 | Carrito y checkout | Carrito de un comercio, resumen, dirección, cotización, impuestos, confirmación y conflictos; W17–W20. | CI aprobado; revisión visual realizada |
 | UX-07 | Cuenta y seguimiento | Historial y detalle de pedidos, perfil, direcciones, favoritos y eliminación; W21–W28. | CI aprobado; artefacto visual descargado |
-| UX-08 | Operación del comercio | Pedidos y filtros, priorización, detalle y asignación; W29–W30. | Implementado; CI y revisión visual pendientes |
-| UX-09 | Catálogo del comercio | Perfil, categorías, productos, imágenes, edición y confirmaciones; W31–W38. | Pendiente |
+| UX-08 | Operación del comercio | Pedidos y filtros, priorización, detalle y asignación; W29–W30. | CI aprobado; revisión visual pendiente |
+| UX-09 | Catálogo del comercio | Perfil, categorías, productos, imágenes, edición y confirmaciones; W31–W38. | Implementado; CI y revisión visual pendientes |
 | UX-10 | Delivery | Pedido activo, dirección autorizada, entrega, historial y perfil; W39–W42. | Pendiente |
 | UX-11 | Dashboard y directorios administrativos | Indicadores reales, tablas, estados y acciones de clientes, deliveries, comercios; W43–W46. | Pendiente |
 | UX-12 | Mantenimientos administrativos | ITBIS, administradores, tipos de comercio, validación y acciones destructivas; W47–W54. | Pendiente |
@@ -94,3 +94,6 @@ Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-we
 
 - UX-07: [CI 47673355083](https://github.com/xNeuNoRo/appcenar/actions/runs/47673355083) aprobado en los tres jobs; artefacto browser-review descargado. Pendiente documentar inspección visual independiente.
 - UX-08: panel operativo con conteos reales por estado y fecha, acceso prioritario a pendientes y listado paginado. Detalle específico del comercio con hitos persistidos, productos históricos, importes y asignación automática. Se conserva el filtro en GET, POST, redirección y conflicto; confirmación de una sola lectura tras asignación exitosa. Sin cambios a la transacción de asignación ni exposición de direcciones. Se amplían pruebas de aislamiento, conteos, concurrencia y navegación. Pendiente CI y revisión visual.
+
+- UX-08: [CI 47674307171](https://github.com/xNeuNoRo/appcenar/actions/runs/47674307171) aprobado en sus tres jobs. Revisión visual pendiente.
+- UX-09: perfil comercial con identidad y horario, listados compactos con búsqueda literal previa a paginación, filtro por categoría, creación preseleccionada, regreso contextual y edición con imagen. Confirmaciones de una sola lectura y conteo informativo de productos a eliminar; transacciones originales intactas. Pendiente CI y revisión visual.
