@@ -2,7 +2,8 @@ import { commerceActor } from '../commerce/commerce.presenter.js';
 import { setAccountNotice } from '../auth/auth.session.js';
 import { commerceOrderView } from './commerce-order.presenter.js';
 import { safeHistorySuffix } from './order-history.query.js';
-import { deliveryActor, deliveryView } from '../delivery/delivery.presenter.js';
+import { deliveryActor } from '../delivery/delivery.presenter.js';
+import { deliveryOrderView, deliveryHistorySuffix } from './delivery-order.presenter.js';
 import { OrderHistoryService } from './order-history.service.js';
 import { FulfillmentService } from './fulfillment.service.js';
 
@@ -37,18 +38,34 @@ export class FulfillmentController {
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
+  static async confirmDelivery(req, res) {
+    const data = await OrderHistoryService.detail('delivery', deliveryActor(res), req.params.id);
+    if (!data) return missing(res);
+    const view = deliveryOrderView(req, data);
+    if (!data.canComplete) {
+      return res.redirect(303, view.refreshUrl);
+    }
+    return res.render('delivery/confirm', view);
+  }
+
+  /** @param {import('express').Request} req @param {import('express').Response} res */
   static async complete(req, res) {
     const deliveryId = deliveryActor(res);
     const id = String(req.params.id);
     const result = await FulfillmentService.complete(deliveryId, id);
     if (result === 'missing') return missing(res);
-    if (result === 'success') return res.redirect(303, '/delivery/orders/' + id);
+    if (result === 'success') {
+      const path = '/delivery/orders/' + id;
+      setAccountNotice(req, path, 'Entrega confirmada correctamente.');
+      return res.redirect(303, path + deliveryHistorySuffix(req.query));
+    }
     const data = await OrderHistoryService.detail('delivery', deliveryId, id);
     if (!data) return missing(res);
-    const view = deliveryView(req, 'Detalle del pedido', {
-      ...data,
-      actionError: 'El pedido ya no puede completarse. Revisa su estado.',
-    });
+    const view = deliveryOrderView(
+      req,
+      data,
+      'El pedido ya no puede completarse. Revisa su estado.',
+    );
     res.status(409).render('delivery/order-detail', view);
   }
 }

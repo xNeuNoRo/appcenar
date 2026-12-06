@@ -5,6 +5,8 @@ import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
 import { OrderHistoryService } from './order-history.service.js';
 import * as historyQuery from './order-history.query.js';
 import { commerceOrderView, commerceQueueView } from './commerce-order.presenter.js';
+import { deliveryOrderView, deliveryQueueView } from './delivery-order.presenter.js';
+import { ORDER_STATUS } from './order.constants.js';
 
 /** @typedef {import('./order-history.service.js').OrderAudience} OrderAudience */
 
@@ -28,6 +30,17 @@ async function list(req, res, audience) {
     return;
   }
   const actorId = actor(res, audience);
+  if (audience === 'delivery') {
+    const history = { ...query, status: ORDER_STATUS.COMPLETED };
+    const [data, active] = await Promise.all([
+      OrderHistoryService.list('delivery', actorId, history),
+      OrderHistoryService.activeDelivery(actorId),
+    ]);
+    return res.render(
+      'delivery/home',
+      deliveryView(req, 'Delivery', { ...data, ...deliveryQueueView(data, active, query) }),
+    );
+  }
   const data = await OrderHistoryService.list(audience, actorId, query);
   if (audience === 'client') {
     const suffix = historyQuery.orderHistorySuffix(query);
@@ -40,8 +53,6 @@ async function list(req, res, audience) {
       pageCount: data.rows.length,
     });
   }
-  if (audience === 'delivery')
-    return res.render('delivery/home', deliveryView(req, 'Delivery', data));
   const counts = await OrderHistoryService.commerceCounts(actorId, query);
   res.render(
     'commerce/home',
@@ -73,7 +84,7 @@ async function detail(req, res, audience) {
     });
   }
   if (audience === 'delivery')
-    return res.render('delivery/order-detail', deliveryView(req, 'Detalle del pedido', data));
+    return res.render('delivery/order-detail', deliveryOrderView(req, data));
   res.render('commerce/order-detail', commerceOrderView(req, data));
 }
 

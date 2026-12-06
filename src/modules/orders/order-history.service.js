@@ -96,6 +96,22 @@ export class OrderHistoryService {
   }
 
   /**
+   * Una entrega activa como máximo, independientemente del cursor histórico.
+   * No se proyectan direcciones ni imágenes en el panel.
+   * @param {string} deliveryId
+   */
+  static async activeDelivery(deliveryId) {
+    const row = await Order.findOne({
+      ...owner('delivery', deliveryId),
+      status: ORDER_STATUS.IN_PROGRESS,
+    })
+      .select(summaryProjection)
+      .lean()
+      .exec();
+    return row ? summary(row, 'delivery') : null;
+  }
+
+  /**
    * Conteos reales del comercio para el día seleccionado, independientes
    * del estado y cursor de la página. Usa el índice de comercio y fecha.
    * @param {string} commerceId
@@ -134,7 +150,8 @@ export class OrderHistoryService {
           'lines.productId': 1,
           'lines.name': 1,
           'lines.priceCents': 1,
-          ...(audience !== 'delivery' ? { assignedAt: 1, completedAt: 1 } : {}),
+          assignedAt: 1,
+          completedAt: 1,
           ...(audience === 'delivery'
             ? {
                 address: {
@@ -157,16 +174,7 @@ export class OrderHistoryService {
       pendingAssignment: audience === 'commerce' && row.status === ORDER_STATUS.PENDING,
       canComplete: audience === 'delivery' && row.status === ORDER_STATUS.IN_PROGRESS,
       address: row.address,
-      ...(audience !== 'delivery'
-        ? {
-            progress: clientOrderProgress(
-              row.status,
-              row.createdAt,
-              row.assignedAt,
-              row.completedAt,
-            ),
-          }
-        : {}),
+      progress: clientOrderProgress(row.status, row.createdAt, row.assignedAt, row.completedAt),
       lines: row.lines.map((line) => ({
         name: line.name,
         price: formatPrice(line.priceCents),
