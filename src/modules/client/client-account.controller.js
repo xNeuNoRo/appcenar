@@ -121,7 +121,11 @@ export class ClientAccountController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async favorites(req, res) {
     const rows = await FavoriteService.list(clientActor(res));
-    renderClient(req, res, 'favorites', 'Mis favoritos', { rows });
+    renderClient(req, res, 'favorites', 'Mis favoritos', {
+      rows,
+      availableCount: rows.filter((row) => row.available).length,
+      unavailableCount: rows.filter((row) => !row.available).length,
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */

@@ -15,7 +15,7 @@ export class FavoriteService {
       _id: { $in: favorites.map((favorite) => favorite.commerceId) },
       role: USER_ROLE.COMMERCE,
     })
-      .select('name active')
+      .select('name active openingTime closingTime')
       .lean()
       .exec();
     const byId = new Map(commerces.map((commerce) => [String(commerce._id), commerce]));
@@ -26,6 +26,8 @@ export class FavoriteService {
         id,
         name: commerce?.name ?? 'Comercio no disponible',
         available: commerce?.active === true,
+        openingTime: commerce?.openingTime,
+        closingTime: commerce?.closingTime,
       };
     });
   }

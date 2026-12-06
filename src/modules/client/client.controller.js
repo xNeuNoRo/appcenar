@@ -2,7 +2,8 @@ import { clientActor as actor, renderClient as render } from './client.presenter
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
 import { OrderService } from '../orders/order.service.js';
 import { MarketplaceService } from './marketplace.service.js';
-import { marketplaceUrl } from './marketplace.query.js';
+import { catalogContext, catalogUrl, literalSearch, marketplaceUrl } from './marketplace.query.js';
+import { FavoriteService } from './favorite.service.js';
 
 /** @param {import('express').Response} res */
 function missing(res) {
@@ -61,6 +62,10 @@ export class ClientController {
     render(req, res, 'commerces', type?.name ?? 'Explora comercios', {
       ...result,
       allTypes: !type,
+      rows: result.rows.map((row) => ({
+        ...row,
+        catalogHref: catalogUrl(row.id, { from: type ? 'type' : 'all', q: search, cursor }),
+      })),
       action,
       totalLabel: total === 1 ? '1 comercio disponible' : total + ' comercios disponibles',
       matchingLabel:
@@ -83,18 +88,47 @@ export class ClientController {
   static async catalog(req, res) {
     const result = await MarketplaceService.catalog(req.params.id);
     if (!result) return missing(res);
-    const cart = await OrderService.cartView(actor(res), result.commerce.id);
+    const clientId = actor(res);
+    const { commerce, categories } = result;
+    const [cart, favorite] = await Promise.all([
+      OrderService.cartView(clientId, commerce.id),
+      FavoriteService.find(clientId, commerce.id),
+    ]);
+    const context = catalogContext(req.query);
+    const pattern = context.productSearch ? literalSearch(context.productSearch) : null;
     const selected = new Set(cart.rows.map((row) => row.id));
-    render(req, res, 'catalog', result.commerce.name, {
-      ...result,
-      cart,
-      categories: result.categories.map((category) => ({
+    const groups = categories
+      .map((category) => ({
         ...category,
-        products: category.products.map((product) => ({
-          ...product,
-          selected: selected.has(product.id),
-        })),
-      })),
+        products: category.products
+          .filter((product) => !pattern || pattern.test(product.name))
+          .map((product) => ({ ...product, selected: selected.has(product.id) })),
+      }))
+      .filter((category) => category.products.length > 0);
+    const totalProducts = categories.reduce((sum, category) => sum + category.products.length, 0);
+    const visibleProducts = groups.reduce((sum, category) => sum + category.products.length, 0);
+    const backUrl =
+      context.from === 'favorites'
+        ? '/client/favorites'
+        : marketplaceUrl(
+            context.from === 'all' ? null : commerce.typeId || null,
+            context.search,
+            context.cursor,
+          );
+    render(req, res, 'catalog', commerce.name, {
+      commerce,
+      cart,
+      favorite: Boolean(favorite),
+      context,
+      backUrl,
+      totalProducts,
+      visibleProducts,
+      categories: groups,
+      clearProductUrl: catalogUrl(commerce.id, {
+        from: context.from,
+        q: context.search,
+        cursor: context.cursor,
+      }),
     });
   }
 
@@ -103,6 +137,9 @@ export class ClientController {
     const id = String(req.params.id);
     const typeId = String(req.params.typeId);
     if (!(await MarketplaceService.addFavorite(actor(res), id, typeId))) return missing(res);
+    if (req.body?.returnToCatalog === 'true') {
+      return res.redirect(303, catalogUrl(id, req.query));
+    }
     const scope = req.body?.scope === 'all' ? null : typeId;
     res.redirect(303, marketplaceUrl(scope, req.body?.q, req.body?.cursor));
   }

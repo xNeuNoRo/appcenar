@@ -28,3 +28,28 @@ export function marketplaceUrl(typeId, search, cursor) {
   const suffix = query.toString();
   return suffix ? path + '?' + suffix : path;
 }
+
+/**
+ * Contexto del catálogo, limitado a filtros y destinos internos conocidos.
+ * @param {Record<string, unknown>} input
+ */
+export function catalogContext(input) {
+  const from = ['all', 'favorites', 'type'].includes(String(input.from))
+    ? String(input.from)
+    : '';
+  const search = searchText(input.q);
+  const cursor = isClientResourceId(input.cursor) ? input.cursor : '';
+  const productSearch = searchText(input.p);
+  const params = new URLSearchParams();
+  if (from) params.set('from', from);
+  if (search) params.set('q', search);
+  if (cursor) params.set('cursor', cursor);
+  if (productSearch) params.set('p', productSearch);
+  const suffix = params.toString();
+  return { from, search, cursor, productSearch, suffix: suffix ? '?' + suffix : '' };
+}
+
+/** @param {string} id @param {Record<string, unknown>} input */
+export function catalogUrl(id, input) {
+  return '/client/commerces/' + id + catalogContext(input).suffix;
+}

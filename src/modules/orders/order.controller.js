@@ -1,7 +1,7 @@
 import { OrderConflict, OrderService } from './order.service.js';
 import { AddressService } from '../client/address.service.js';
 import { clientActor, renderClient } from '../client/client.presenter.js';
-import { isClientResourceId } from '../client/marketplace.query.js';
+import { catalogUrl, isClientResourceId } from '../client/marketplace.query.js';
 
 /** @param {import('express').Response} res @param {unknown} error @param {string} id */
 function conflict(res, error, id) {
@@ -31,7 +31,7 @@ export class OrderController {
     } catch (error) {
       return conflict(res, error, id);
     }
-    res.redirect(303, '/client/commerces/' + id);
+    res.redirect(303, catalogUrl(id, req.query));
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -42,7 +42,7 @@ export class OrderController {
     } catch (error) {
       return conflict(res, error, id);
     }
-    res.redirect(303, '/client/commerces/' + id);
+    res.redirect(303, catalogUrl(id, req.query));
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -54,7 +54,7 @@ export class OrderController {
     } catch (error) {
       return conflict(res, error, id);
     }
-    res.redirect(303, '/client/commerces/' + id);
+    res.redirect(303, catalogUrl(id, req.query));
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
