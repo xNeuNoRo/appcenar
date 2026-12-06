@@ -32,8 +32,27 @@ h3 {
 }
 
 :focus-visible {
-  outline: 3px solid #9c432b;
+  outline: 3px solid var(--ac-focus);
   outline-offset: 4px;
+}
+
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible,
+.form-check-input:focus-visible {
+  outline: 3px solid var(--ac-focus);
+  outline-offset: 2px;
+}
+
+.min-w-0,
+fieldset {
+  min-width: 0;
+}
+
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
 }
 
 .ac-muted {

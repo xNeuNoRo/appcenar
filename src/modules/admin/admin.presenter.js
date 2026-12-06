@@ -14,7 +14,9 @@ export function adminView(req, title, data = {}) {
     label: 'Administración',
     navigation: ADMIN_NAVIGATION.map((item) => ({
       ...item,
-      current: req.originalUrl.split('?')[0] === item.href,
+      current:
+        req.originalUrl.split('?')[0] === item.href ||
+        (item.href !== '/admin' && req.originalUrl.split('?')[0].startsWith(item.href + '/')),
     })),
     csrfToken: getCsrfToken(req),
   };

@@ -4,6 +4,7 @@
     <img class="ac-market-logo" src="/client/commerces/{{commerce.id}}/logo" alt="" width="64" height="64">
     <div class="min-w-0"><p class="ac-kicker mb-1">Catálogo</p><h1 class="h2 text-break mb-1">{{commerce.name}}</h1>{{#if commerce.openingTime}}<p class="ac-muted mb-0">{{commerce.openingTime}} – {{commerce.closingTime}}</p>{{/if}}</div>
   </header>
+  <a href="#cart-summary" class="btn btn-outline-secondary ac-cart-jump mb-3">Ver mi pedido</a>
   <div class="ac-order-layout">
   <div class="min-w-0">
   {{#if categories}}
@@ -34,7 +35,7 @@
     {{> empty heading="No hay productos" message="Este comercio todavía no tiene productos disponibles."}}
   {{/if}}
   </div>
-  <aside class="ac-card ac-order-summary" aria-label="Mi pedido">
+  <aside class="ac-card ac-order-summary" aria-label="Mi pedido" id="cart-summary" tabindex="-1">
     <h2 class="h4">Mi pedido</h2>
     {{#if cart.otherCommerce}}
       <p class="ac-muted">Tienes un carrito de otro comercio.</p>
@@ -45,7 +46,7 @@
       </form>
     {{else}}
       {{#each cart.rows}}
-        <div class="d-flex align-items-start justify-content-between gap-2 border-bottom py-2">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 border-bottom py-2">
           <div class="text-break"><strong>{{name}}</strong>{{#if price}}<p class="mb-0">RD$ {{price}}</p>{{else}}<p class="ac-muted mb-0">Retira este producto</p>{{/if}}</div>
           <form method="post" action="/client/commerces/{{../commerce.id}}/cart/remove">
             <input type="hidden" name="_csrf" value="{{../csrfToken}}">

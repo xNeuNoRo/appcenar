@@ -25,7 +25,10 @@ export function renderClient(req, res, page, title, data, status = 200) {
     clientWorkspace: true,
     navigation: navigation.map((item) => ({
       ...item,
-      current: path === item.href || (item.href !== '/client' && path.startsWith(item.href + '/')),
+      current:
+        path === item.href ||
+        (item.href === '/client' && /^\/client\/(?:types|commerces)\//.test(path)) ||
+        (item.href !== '/client' && path.startsWith(item.href + '/')),
     })),
     csrfToken: getCsrfToken(req),
   });
