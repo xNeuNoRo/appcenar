@@ -11,11 +11,14 @@ import { Settings } from './modules/settings/settings.model.js';
 import { User } from './modules/users/user.model.js';
 import { CommerceType } from './modules/commerce-types/commerce-type.model.js';
 
+import { Category } from './modules/commerce/category.model.js';
+import { Product } from './modules/commerce/product.model.js';
+
 async function start() {
   const config = loadEnvironment();
   const logger = createLogger(config);
   const connection = await connectDatabase(config);
-  await Promise.all([User.init(), CommerceType.init(), Settings.init()]);
+  await Promise.all([User.init(), CommerceType.init(), Settings.init(), Category.init(), Product.init()]);
 
   connection.on('error', () => logger.error('MongoDB connection error'));
 

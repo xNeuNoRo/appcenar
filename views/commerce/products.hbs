@@ -1,0 +1,19 @@
+<section data-enter>
+  <p class="ac-kicker mb-2">Catálogo</p>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h1 class="h2 mb-0">{{title}}</h1><a class="btn ac-btn" href="/commerce/products/new">Nuevo producto</a>
+  </div>
+  {{#if rows}}
+    <div class="ac-card p-0 overflow-hidden"><div class="table-responsive">
+      <table class="table align-middle mb-0 ac-admin-table">
+        <thead><tr><th scope="col">Producto</th><th scope="col">Descripción</th><th scope="col">Categoría</th><th scope="col">Precio</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>{{#each rows}}<tr>
+          <td><img class="ac-directory-logo" src="/commerce/products/{{id}}/image" alt="" width="40" height="40" loading="lazy"> <strong>{{name}}</strong></td>
+          <td class="text-break">{{description}}</td><td>{{categoryName}}</td><td class="text-nowrap">RD$ {{price}}</td>
+          <td><div class="d-flex flex-wrap gap-2"><a class="btn btn-sm btn-outline-secondary" href="/commerce/products/{{id}}/edit">Editar</a><a class="btn btn-sm btn-outline-danger" href="/commerce/products/{{id}}/delete">Eliminar</a></div></td>
+        </tr>{{/each}}</tbody>
+      </table>
+    </div></div>
+    {{#if nextCursor}}<a class="btn btn-outline-secondary mt-3" href="/commerce/products?cursor={{nextCursor}}">Siguiente página</a>{{/if}}
+  {{else}}{{> empty heading="No hay productos" message="Agrega tus productos para construir el catálogo."}}{{/if}}
+</section>

@@ -1,0 +1,11 @@
+<section class="ac-card" data-enter>
+  <p class="ac-kicker mb-2">Comercio</p>
+  <h1>Hola, {{currentUser.name}}.</h1>
+  <p class="ac-muted">Gestiona tu perfil y organiza los productos de tu catálogo.</p>
+  <div class="ac-grid">
+    {{#each navigation}}
+      {{#unless current}}<a class="ac-card ac-link-card" href="{{href}}"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span><h3>{{label}}</h3></a>{{/unless}}
+    {{/each}}
+  </div>
+  <p class="ac-muted small mt-4 mb-0">Los pedidos estarán disponibles cuando se incorpore su módulo.</p>
+</section>

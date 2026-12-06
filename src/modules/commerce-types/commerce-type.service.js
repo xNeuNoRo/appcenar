@@ -5,6 +5,9 @@ import { User } from '../users/user.model.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { normalizeImage } from '../../infrastructure/storage/image.js';
 
+import { Category } from '../commerce/category.model.js';
+import { Product } from '../commerce/product.model.js';
+
 const PAGE_SIZE = 30;
 
 export class CommerceTypeConflict extends Error {}
@@ -114,7 +117,13 @@ export class CommerceTypeService {
       const result = await CommerceType.deleteOne({ _id: id }, { session }).exec();
       if (result.deletedCount !== 1) return false;
 
-      await User.deleteMany({ role: USER_ROLE.COMMERCE, commerceType: id }, { session }).exec();
+      const filter = { role: USER_ROLE.COMMERCE, commerceType: id };
+      const users = await User.find(filter).select('_id').session(session).lean().exec();
+      const commerceIds = users.map((user) => user._id);
+      // El catálogo coordina sus escrituras mediante el documento User.
+      await User.deleteMany(filter, { session }).exec();
+      await Product.deleteMany({ commerceId: { $in: commerceIds } }, { session }).exec();
+      await Category.deleteMany({ commerceId: { $in: commerceIds } }, { session }).exec();
       return true;
     });
   }
