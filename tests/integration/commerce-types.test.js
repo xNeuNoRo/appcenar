@@ -148,6 +148,11 @@ test('crea, lista y edita tipos conservando el icono cuando no se reemplaza', as
     .select('+icon')
     .exec();
   assert.ok(type);
+  const list = await admin.get(base).query({ q: name('created') }).expect(200);
+  assert.match(list.text, /Tipo de comercio creado/);
+  assert.ok(list.text.includes(name('created')));
+  const literal = await admin.get(base).query({ q: '.*' }).expect(200);
+  assert.match(literal.text, /No hay tipos de comercio/);
   assert.equal((await sharp(type.icon).metadata()).format, 'webp');
   const path = base + '/' + type._id;
   await admin
@@ -158,7 +163,12 @@ test('crea, lista y edita tipos conservando el icono cuando no se reemplaza', as
   assert.ok(form.text.includes(name('created')));
   assert.ok(form.text.includes(path + '/icon'));
   await save(base + '/new', 'created').expect(409);
-  await save(path + '/edit', 'edited', null).expect(303);
+  const context = '?q=' + suffix;
+  await save(path + '/edit' + context, 'edited', null)
+    .expect(303)
+    .expect('Location', base + context);
+  const saved = await admin.get(base + context).expect(200);
+  assert.match(saved.text, /Tipo de comercio actualizado/);
   const edited = await CommerceType.findById(type._id).select('+icon').exec();
   assert.ok(edited);
   assert.equal(edited.name, name('edited'));
@@ -187,6 +197,8 @@ test('cuenta comercios asociados y elimina en cascada sin afectar otros tipos', 
   assert.equal(listing.rows.find((row) => row.id === String(type._id))?.commerceCount, 2);
   const confirmation = await admin.get(path).expect(200);
   assert.match(confirmation.text, /2 comercios asociados/);
+  assert.match(confirmation.text, /categorías, productos, carritos y favoritos/);
+  assert.match(confirmation.text, /pedidos pendientes o en proceso/);
   assert.ok(await CommerceType.exists({ _id: type._id }));
   await admin.post(path).type('form').send({ confirm: 'true' }).expect(403);
   await admin.post(path).type('form').send({ _csrf: csrf }).expect(422);

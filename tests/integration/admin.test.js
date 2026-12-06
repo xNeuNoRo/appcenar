@@ -166,6 +166,10 @@ test('crea administradores activos, valida todos los campos y rechaza duplicados
   await post('/admin/administrators/new', data)
     .expect(303)
     .expect('Location', '/admin/administrators');
+  const listing = await admin.get('/admin/administrators').expect(200);
+  assert.match(listing.text, /Administrador creado/);
+  const refreshed = await admin.get('/admin/administrators').expect(200);
+  assert.doesNotMatch(refreshed.text, /Administrador creado/);
   const user = await User.findOne({ username: data.username }).select('+passwordHash').exec();
   assert.ok(user);
   assert.equal(user.role, 'Admin');
@@ -279,6 +283,10 @@ test('ITBIS singleton, validación, valor guardado y CSRF', async () => {
   await post('/admin/settings/edit', { itbis: '18.29' })
     .expect(303)
     .expect('Location', '/admin/settings');
+  const saved = await admin.get('/admin/settings').expect(200);
+  assert.match(saved.text, /Configuración guardada correctamente/);
+  const refreshed = await admin.get('/admin/settings').expect(200);
+  assert.doesNotMatch(refreshed.text, /Configuración guardada correctamente/);
   assert.equal((await SettingsService.get()).itbisBasisPoints, 1829);
   assert.equal(await Settings.countDocuments({ _id: 'global' }), 1);
   assert.match((await admin.get('/admin/settings/edit').expect(200)).text, /value="18.29"/);

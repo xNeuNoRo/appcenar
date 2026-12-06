@@ -19,8 +19,8 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 | UX-08 | Operación del comercio | Pedidos y filtros, priorización, detalle y asignación; W29–W30. | CI aprobado; revisión visual pendiente |
 | UX-09 | Catálogo del comercio | Perfil, categorías, productos, imágenes, edición y confirmaciones; W31–W38. | CI aprobado; revisión visual realizada |
 | UX-10 | Delivery | Pedido activo, dirección autorizada, entrega, historial y perfil; W39–W42. | CI aprobado; revisión visual pendiente |
-| UX-11 | Dashboard y directorios administrativos | Indicadores reales, tablas, estados y acciones de clientes, deliveries, comercios; W43–W46. | Implementado; CI y revisión visual pendientes |
-| UX-12 | Mantenimientos administrativos | ITBIS, administradores, tipos de comercio, validación y acciones destructivas; W47–W54. | Pendiente |
+| UX-11 | Dashboard y directorios administrativos | Indicadores reales, tablas, estados y acciones de clientes, deliveries, comercios; W43–W46. | CI aprobado; revisión visual pendiente |
+| UX-12 | Mantenimientos administrativos | ITBIS, administradores, tipos de comercio, validación y acciones destructivas; W47–W54. | Implementado; CI y revisión visual pendientes |
 | UX-13 | Calidad transversal | Feedback, errores, carga, estados vacíos, accesibilidad, teclado, movimiento reducido, conflictos, desbordamientos y fallback sin JS. | Pendiente |
 | UX-14 | Certificación visual y funcional | Revisar pantallas y estados reales en desktop/móvil; W01–W54, T01–T09, regresión completa y evidencia. | Pendiente |
 | UX-15 | Integración y producción | CI aprobado, revisión, rebase merge, CI de main, limpieza de rama, despliegue certificado, PROD-01 y QA-02. | Pendiente |
@@ -103,3 +103,6 @@ Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-we
 
 - UX-10: [CI 47676012310](https://github.com/xNeuNoRo/appcenar/actions/runs/47676012310) aprobado en los tres jobs. Pendiente inspección visual.
 - UX-11: dashboard reorganizado con nueve indicadores existentes, proporciones de cuentas calculadas sobre conteos reales y enlaces a directorios filtrados. Búsqueda literal por identidad y correo, estado y paginación estable en los cuatro directorios; proyección explícita de campos y acciones de estado con retorno contextual. Se mantienen las agregaciones de pedidos, autorización y transacciones. Pendiente CI y revisión visual.
+
+- UX-11: [CI 47676587946](https://github.com/xNeuNoRo/appcenar/actions/runs/47676587946) aprobado en los tres jobs (56 unitarias, 67 integración). Pendiente inspección visual.
+- UX-12: configuración del ITBIS, editores de administradores y tipos de comercio, confirmaciones de estado y eliminación con alcance explícito. Búsqueda literal de tipos antes de paginar, retorno contextual y mensajes tras persistencia. Se mantienen las restricciones de credenciales, CSRF, impuestos y transacciones de eliminación. Pendiente CI y revisión visual.
