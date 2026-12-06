@@ -32,12 +32,10 @@ async function list(req, res, audience) {
 async function detail(req, res, audience) {
   const data = await OrderHistoryService.detail(audience, actor(res, audience), req.params.id);
   if (!data) {
-    res
-      .status(404)
-      .render('shared/error', {
-        title: 'Pedido no encontrado',
-        message: 'El pedido solicitado no existe en tu cuenta.',
-      });
+    res.status(404).render('shared/error', {
+      title: 'Pedido no encontrado',
+      message: 'El pedido solicitado no existe en tu cuenta.',
+    });
     return;
   }
   if (audience === 'client')
