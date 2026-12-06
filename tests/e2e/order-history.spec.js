@@ -1,0 +1,68 @@
+import { randomUUID } from 'node:crypto';
+import { ObjectId } from 'mongodb';
+import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
+import { connectQaDatabase } from './database.fixture.js';
+import { hashPassword } from '../../src/modules/auth/password.js';
+
+test('cliente y comercio consultan el mismo pedido histórico desde sus espacios', async ({ page }) => {
+  const suffix = randomUUID().slice(0, 12);
+  const username = 'history-client-' + suffix;
+  const shop = 'history-shop-' + suffix;
+  const password = 'History-Testing-2026!';
+  const { users, orders, close } = await connectQaDatabase();
+  const image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } }).webp().toBuffer();
+  const passwordHash = await hashPassword(password);
+  const client = await users.insertOne({ name: 'Cliente QA', username, email: username + '@example.test', passwordHash, role: 'Client', active: true });
+  const commerce = await users.insertOne({ name: 'Comercio QA', username: shop, email: shop + '@example.test', passwordHash, role: 'Commerce', active: true, image });
+  try {
+    const order = await orders.insertOne({
+      clientId: client.insertedId, commerceId: commerce.insertedId, commerceName: 'Comercio histórico QA', commerceLogo: image,
+      address: { addressId: new ObjectId(), name: 'Casa', description: 'Privada QA' },
+      lines: [{ productId: new ObjectId(), name: 'Plato histórico QA', priceCents: 10000, image }],
+      itemCount: 1, subtotalCents: 10000, itbisBasisPoints: 1800, itbisAmountCents: 1800, totalCents: 11800,
+      status: 'pending', createdAt: new Date('2026-12-05T14:00:00.000Z'),
+    });
+    await page.goto('/');
+    await page.getByLabel('Correo o nombre de usuario').fill(username);
+    await page.locator('#password').fill(password);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await page.getByRole('link', { name: 'Mis pedidos' }).click();
+    await page.getByRole('link', { name: /Comercio histórico QA/ }).click();
+    await expect(page).toHaveURL('/client/orders/' + order.insertedId);
+    await expect(page.getByText('Plato histórico QA')).toBeVisible();
+    await expect(page.getByText('RD$ 118.00')).toBeVisible();
+    const productImage = page.getByRole('img', { name: 'Imagen de Plato histórico QA' });
+    await expect(productImage).toBeVisible();
+    await expect(productImage).toHaveJSProperty('complete', true);
+    expect(await productImage.evaluate((element) => /** @type {HTMLImageElement} */ (element).naturalWidth > 0)).toBe(true);
+    await page.getByRole('link', { name: 'Volver a pedidos' }).click();
+    await expect(page).toHaveURL('/client/orders');
+    await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+    await page.getByLabel('Correo o nombre de usuario').fill(shop);
+    await page.locator('#password').fill(password);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page).toHaveURL('/commerce');
+    await page.getByLabel('Estado', { exact: true }).selectOption('completed');
+    await page.getByRole('button', { name: 'Filtrar' }).click();
+    await expect(page.getByRole('heading', { name: 'No hay pedidos' })).toBeVisible();
+    await page.getByLabel('Estado', { exact: true }).selectOption('pending');
+    await page.getByLabel('Fecha del pedido').fill('2026-12-05');
+    await page.getByRole('button', { name: 'Filtrar' }).click();
+    await page.getByRole('link', { name: /Comercio histórico QA/ }).click();
+    await expect(page).toHaveURL('/commerce/orders/' + order.insertedId);
+    await expect(page.getByText('Plato histórico QA')).toBeVisible();
+    await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
+    const metrics = await page.locator('body').evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
+    expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
+    await page.getByRole('link', { name: 'Volver a pedidos' }).click();
+    await expect(page).toHaveURL('/commerce');
+  } finally {
+    try {
+      await orders.deleteMany({ clientId: client.insertedId });
+      await users.deleteMany({ _id: { $in: [client.insertedId, commerce.insertedId] } });
+    } finally {
+      await close();
+    }
+  }
+});
