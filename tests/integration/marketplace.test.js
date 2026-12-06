@@ -204,6 +204,21 @@ test('agrupa productos reales y restringe imágenes y comercios inactivos', asyn
   const catalog = await client.get(path).expect(200);
   assert.match(catalog.text, /Bebidas/);
   assert.match(catalog.text, /Café caliente/);
+  const filtered = await client.get(path).query({ p: 'CALIENTE' }).expect(200);
+  assert.match(filtered.text, /Café caliente/);
+  const empty = await client.get(path).query({ p: '.*' }).expect(200);
+  assert.match(empty.text, /No hay productos/);
+  assert.doesNotMatch(empty.text, /Café caliente/);
+  const returnToSearch = await client
+    .get(path)
+    .query({ from: 'all', q: 'Café Central', cursor: '000000000000000000000001' })
+    .expect(200);
+  const html = returnToSearch.text.replaceAll('&#x3D;', '=').replaceAll('&amp;', '&');
+  assert.ok(
+    html.includes('/client/commerces?q=Caf%C3%A9+Central&cursor=000000000000000000000001'),
+  );
+  const unsafe = await client.get(path).query({ from: 'https://example.test' }).expect(200);
+  assert.doesNotMatch(unsafe.text, /https:\/\/example\.test/);
   assert.match(catalog.text, /125\.50/);
   assert.ok(catalog.text.includes(path + '/products/' + productId + '/image'));
   await client

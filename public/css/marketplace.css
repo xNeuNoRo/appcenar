@@ -684,3 +684,12 @@
     gap: var(--ac-space-2);
   }
 }
+
+.ac-catalog-product-action .ac-chip {
+  flex-wrap: wrap;
+}
+
+.ac-catalog-product-action .btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

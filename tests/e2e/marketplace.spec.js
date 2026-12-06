@@ -65,7 +65,10 @@ test('cliente: descubre comercios, busca, guarda favorito y consulta catálogo',
       'aria-current',
       'page',
     );
-    await expect(page.getByRole('link', { name: /Café QA · Ver catálogo/ })).toBeVisible();
+    await page.getByRole('link', { name: /Café QA · Ver catálogo/ }).click();
+    await expect(page.getByRole('heading', { name: 'Café QA', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Volver a comercios' }).click();
+    await expect(page).toHaveURL('/client/commerces?q=Caf%C3%A9+QA');
     await captureScreen(page, 'cliente-busqueda-global');
     const filters = page.getByRole('navigation', { name: 'Filtrar por tipo de comercio' });
     await filters.getByRole('link', { name: typeName, exact: true }).click();
@@ -94,6 +97,16 @@ test('cliente: descubre comercios, busca, guarda favorito y consulta catálogo',
     ).toBe(1);
     await page.getByRole('link', { name: /Café QA/ }).click();
     await captureScreen(page, 'cliente-catalogo');
+    await expect(page.getByRole('link', { name: 'Guardado en favoritos' })).toBeVisible();
+    await page.getByLabel('Buscar productos por nombre').fill('inexistente');
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'No hay productos' })).toBeVisible();
+    await captureScreen(page, 'cliente-catalogo-sin-resultados');
+    await page.getByRole('link', { name: 'Limpiar búsqueda de productos' }).click();
+    await page.getByLabel('Buscar productos por nombre').fill('frío');
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    await expect(page.getByText('1 de 1 productos')).toBeVisible();
+    await captureScreen(page, 'cliente-catalogo-filtrado');
     await expect(page.getByRole('heading', { name: 'Bebidas' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Café frío' })).toBeVisible();
     await expect(page.getByText('RD$ 125.50')).toBeVisible();
@@ -113,6 +126,17 @@ test('cliente: descubre comercios, busca, guarda favorito y consulta catálogo',
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
     await page.getByRole('link', { name: 'Volver a comercios' }).click();
     await expect(page.getByText('Guardado en favoritos')).toBeVisible();
+    await favorites.deleteOne({
+      clientId: client.insertedId,
+      commerceId: commerce.insertedId,
+    });
+    await page.getByRole('link', { name: /Café QA · Ver catálogo/ }).click();
+    await page.getByRole('button', { name: 'Agregar Café QA a favoritos' }).click();
+    await expect(page.getByRole('link', { name: 'Guardado en favoritos' })).toBeVisible();
+    await page.getByRole('link', { name: 'Guardado en favoritos' }).click();
+    await page.getByRole('link', { name: /Café QA · Ver catálogo/ }).click();
+    await page.getByRole('link', { name: 'Volver a favoritos' }).click();
+    await expect(page).toHaveURL('/client/favorites');
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     await expect(page).toHaveURL('/');
   } finally {

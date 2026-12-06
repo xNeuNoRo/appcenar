@@ -24,7 +24,7 @@
             </a>
           {{else}}
             <div class="ac-store-cover ac-store-unavailable"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/store.svg" alt="" width="32" height="32"></span></div>
-            <div class="ac-store-info"><h2 class="h5 mb-1">{{name}}</h2>{{> status-pill tone="inactive" label="No disponible"}}<p class="ac-muted small mb-0">Puedes conservarlo en tu lista o quitarlo de favoritos.</p></div>
+            <div class="ac-store-info"><h2 class="h5 mb-1">{{name}}</h2>{{> status-pill tone="inactive" label="No disponible"}}<p class="ac-muted small mb-0">Comercio no disponible actualmente. Puedes quitarlo de favoritos.</p></div>
           {{/if}}
           <div class="ac-store-actions"><a class="btn ac-btn-secondary w-100" href="/client/favorites/{{id}}/delete" aria-label="Quitar {{name}} de favoritos"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="20" height="20">Quitar favorito</a></div>
         </article>

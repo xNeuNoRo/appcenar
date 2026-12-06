@@ -70,10 +70,16 @@ test('cliente: edita su perfil, mantiene direcciones y quita favoritos', async (
     await captureScreen(page, 'cliente-favoritos');
     await page.getByRole('link', { name: /Comercio favorito QA.*Ver catálogo/ }).click();
     await expect(page.getByRole('heading', { name: 'Comercio favorito QA' })).toBeVisible();
+    await users.updateOne({ _id: commerce.insertedId }, { $set: { active: false } });
     await page.getByRole('link', { name: 'Mis favoritos' }).click();
+    await expect(page.getByText('No disponible', { exact: true })).toBeVisible();
+    const catalog = page.getByRole('link', { name: /Comercio favorito QA.*Ver catálogo/ });
+    await expect(catalog).toHaveCount(0);
+    await captureScreen(page, 'cliente-favoritos-suspendido');
     await page.getByRole('link', { name: 'Quitar Comercio favorito QA de favoritos' }).click();
     await page.getByRole('button', { name: 'Confirmar retiro' }).click();
     await expect(page.getByRole('heading', { name: 'No hay favoritos' })).toBeVisible();
+    await captureScreen(page, 'cliente-favoritos-vacio');
     expect(await favorites.countDocuments({ clientId: client.insertedId })).toBe(0);
     const metrics = await page
       .locator('body')
