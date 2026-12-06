@@ -7,7 +7,7 @@ const navigation = [
   { label: 'Mi perfil', shortLabel: 'Perfil', href: '/client/profile', icon: 'user-round' },
   {
     label: 'Mis direcciones',
-    shortLabel: 'Direcciones',
+    shortLabel: 'Domicilios',
     href: '/client/addresses',
     icon: 'map-pin',
   },
