@@ -114,6 +114,11 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/commerce');
+    const tabs = page.getByRole('navigation', { name: 'Filtrar pedidos por estado' });
+    await expect(tabs.getByRole('link', { name: 'Pendiente 1' })).toBeVisible();
+    await captureScreen(page, 'comercio-cola-pedidos');
+    await tabs.getByRole('link', { name: 'Pendiente 1' }).click();
+    await expect(page).toHaveURL('/commerce?status=pending');
     await page.getByLabel('Estado', { exact: true }).selectOption('completed');
     await page.getByRole('button', { name: 'Filtrar' }).click();
     await expect(page.getByRole('heading', { name: 'No hay pedidos' })).toBeVisible();
@@ -121,7 +126,12 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
     await page.getByLabel('Fecha del pedido').fill('2026-12-05');
     await page.getByRole('button', { name: 'Filtrar' }).click();
     await page.getByRole('link', { name: /Comercio histórico QA/ }).click();
-    await expect(page).toHaveURL('/commerce/orders/' + order.insertedId);
+    const commerceDetail = '/commerce/orders/' + order.insertedId;
+    await expect(page).toHaveURL(commerceDetail + '?status=pending&date=2026-12-05');
+    await expect(page.getByRole('button', { name: 'Asignar delivery' })).toBeVisible();
+    await expect(page.locator('.ac-operations-timeline [aria-current="step"]')).toContainText(
+      'Pedido recibido',
+    );
     await captureScreen(page, 'comercio-detalle');
     await expect(page.getByText('Plato histórico QA')).toBeVisible();
     await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
@@ -146,7 +156,7 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
       expect(size.scroll).toBeLessThanOrEqual(size.width + 1);
     }
     await page.getByRole('link', { name: 'Volver a pedidos' }).click();
-    await expect(page).toHaveURL('/commerce');
+    await expect(page).toHaveURL('/commerce?status=pending&date=2026-12-05');
   } finally {
     try {
       await orders.deleteMany({ clientId: client.insertedId });

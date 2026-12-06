@@ -15,8 +15,8 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 | UX-04 | Marketplace | Inicio, tipos, descubrimiento, comercios, búsqueda, conteos y estados vacíos; W08–W14. | CI aprobado; revisión visual realizada |
 | UX-05 | Catálogo y favoritos | Tarjetas, categorías, acciones, imágenes, favoritos y contexto del comercio; W13–W16, W27–W28. | CI aprobado; revisión visual realizada |
 | UX-06 | Carrito y checkout | Carrito de un comercio, resumen, dirección, cotización, impuestos, confirmación y conflictos; W17–W20. | CI aprobado; revisión visual realizada |
-| UX-07 | Cuenta y seguimiento | Historial y detalle de pedidos, perfil, direcciones, favoritos y eliminación; W21–W28. | Implementado; CI y revisión visual pendientes |
-| UX-08 | Operación del comercio | Pedidos y filtros, priorización, detalle y asignación; W29–W30. | Pendiente |
+| UX-07 | Cuenta y seguimiento | Historial y detalle de pedidos, perfil, direcciones, favoritos y eliminación; W21–W28. | CI aprobado; artefacto visual descargado |
+| UX-08 | Operación del comercio | Pedidos y filtros, priorización, detalle y asignación; W29–W30. | Implementado; CI y revisión visual pendientes |
 | UX-09 | Catálogo del comercio | Perfil, categorías, productos, imágenes, edición y confirmaciones; W31–W38. | Pendiente |
 | UX-10 | Delivery | Pedido activo, dirección autorizada, entrega, historial y perfil; W39–W42. | Pendiente |
 | UX-11 | Dashboard y directorios administrativos | Indicadores reales, tablas, estados y acciones de clientes, deliveries, comercios; W43–W46. | Pendiente |
@@ -91,3 +91,6 @@ Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-we
 
 - UX-06: [CI 47672194237](https://github.com/xNeuNoRo/appcenar/actions/runs/47672194237) aprobado (51 unitarias, 65 integración y 54 navegador). Se revisaron las capturas reales del carrito, checkout, conflicto de precio y confirmación en escritorio/móvil. Las fixtures siguen siendo mínimas; falta certificación transversal con contenido representativo.
 - UX-07: historial propio con filtros SSR, retorno contextual, seguimiento con hitos persistidos y actualización manual. Perfil compartido con delivery, direcciones y confirmaciones reconstruidos; feedback de una sola lectura asociado a una ruta tras persistencia exitosa. Se mantiene la privacidad de direcciones, autorización por propietario y snapshots de pedidos. Pendientes CI y revisión visual del incremento.
+
+- UX-07: [CI 47673355083](https://github.com/xNeuNoRo/appcenar/actions/runs/47673355083) aprobado en los tres jobs; artefacto browser-review descargado. Pendiente documentar inspección visual independiente.
+- UX-08: panel operativo con conteos reales por estado y fecha, acceso prioritario a pendientes y listado paginado. Detalle específico del comercio con hitos persistidos, productos históricos, importes y asignación automática. Se conserva el filtro en GET, POST, redirección y conflicto; confirmación de una sola lectura tras asignación exitosa. Sin cambios a la transacción de asignación ni exposición de direcciones. Se amplían pruebas de aislamiento, conteos, concurrencia y navegación. Pendiente CI y revisión visual.

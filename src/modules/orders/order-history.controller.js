@@ -3,11 +3,7 @@ import { deliveryActor, deliveryView } from '../delivery/delivery.presenter.js';
 import { commerceActor, commerceView } from '../commerce/commerce.presenter.js';
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
 import { OrderHistoryService } from './order-history.service.js';
-import {
-  orderHistorySuffix,
-  parseOrderHistoryQuery,
-  safeHistorySuffix,
-} from './order-history.query.js';
+import * as historyQuery from './order-history.query.js';
 import { commerceOrderView, commerceQueueView } from './commerce-order.presenter.js';
 
 /** @typedef {import('./order-history.service.js').OrderAudience} OrderAudience */
@@ -23,7 +19,7 @@ function actor(res, audience) {
 async function list(req, res, audience) {
   let query;
   try {
-    query = parseOrderHistoryQuery(
+    query = historyQuery.parseOrderHistoryQuery(
       audience === 'delivery' ? { cursor: req.query.cursor } : req.query,
     );
   } catch (error) {
@@ -34,12 +30,12 @@ async function list(req, res, audience) {
   const actorId = actor(res, audience);
   const data = await OrderHistoryService.list(audience, actorId, query);
   if (audience === 'client') {
-    const suffix = orderHistorySuffix(query);
+    const suffix = historyQuery.orderHistorySuffix(query);
     return renderClient(req, res, 'orders', 'Mis pedidos', {
       ...data,
       rows: data.rows.map((row) => ({ ...row, href: row.href + suffix })),
       firstUrl: query.cursor
-        ? '/client/orders' + orderHistorySuffix({ ...query, cursor: null })
+        ? '/client/orders' + historyQuery.orderHistorySuffix({ ...query, cursor: null })
         : null,
       pageCount: data.rows.length,
     });
@@ -67,7 +63,7 @@ async function detail(req, res, audience) {
     return;
   }
   if (audience === 'client') {
-    const suffix = safeHistorySuffix(req.query);
+    const suffix = historyQuery.safeHistorySuffix(req.query);
     const backUrl = data.backUrl + suffix;
     const refreshUrl = data.href + suffix;
     return renderClient(req, res, 'order-detail', 'Detalle del pedido', {

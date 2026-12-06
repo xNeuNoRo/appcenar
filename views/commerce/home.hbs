@@ -1,7 +1,7 @@
 <section class="ac-operations" data-enter>
   <header class="ac-operations-heading">
     <div><p class="ac-kicker mb-2">Espacio de trabajo · Comercio</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-0">Gestiona la recepción de pedidos y la asignación de entregas de {{currentUser.name}}.</p></div>
-    <a class="btn ac-btn-secondary" href="/commerce{{#if date}}?date={{date}}{{/if}}"><img class="ac-icon" src="/assets/icons/refresh-cw.svg" alt="" width="20" height="20">Actualizar pedidos</a>
+    <a class="btn ac-btn-secondary" href="{{refreshUrl}}"><img class="ac-icon" src="/assets/icons/refresh-cw.svg" alt="" width="20" height="20">Actualizar pedidos</a>
   </header>
   <section class="ac-operations-overview" aria-label="Resumen operativo">
     <div><p class="ac-kicker mb-2">Por atender</p><strong class="ac-operations-number">{{pendingCount}}</strong><h2 class="h5 mb-1">Pedidos pendientes de asignación</h2><p class="small mb-0">{{#if date}}Pedidos recibidos en la fecha seleccionada.{{else}}Pedidos recibidos en cualquier fecha.{{/if}}</p></div>
@@ -28,7 +28,7 @@
           <a href="{{href}}" class="ac-card ac-operations-row{{#if awaitingAssignment}} ac-operations-row-pending{{/if}}">
             <span class="ac-operations-row-icon"><img class="ac-icon" src="/assets/icons/receipt-text.svg" alt="" width="24" height="24"></span>
             <div class="ac-operations-row-identity"><h3 class="h6 mb-1 text-break">{{commerceName}}</h3><span class="ac-order-reference">Pedido {{id}}</span><time datetime="{{timestamp}}" class="small ac-muted d-block">{{date}}</time></div>
-            <div class="ac-operations-row-status">{{> status-pill tone=status label=statusLabel}}<span class="small ac-muted d-block mt-2">{{#if awaitingAssignment}}Requiere asignación{{else}}Entrega registrada{{/if}}</span></div>
+            <div class="ac-operations-row-status">{{> status-pill tone=status label=statusLabel}}<span class="small ac-muted d-block mt-2">{{#if awaitingAssignment}}Requiere asignación{{else if inProgress}}Delivery asignado{{else}}Entrega completada{{/if}}</span></div>
             <div class="ac-operations-row-total"><strong>RD$ {{total}}</strong><span class="small ac-muted d-block">{{itemCount}} productos</span></div>
             <span class="ac-operations-row-action">{{#if awaitingAssignment}}Revisar pedido{{else}}Ver detalle{{/if}} <img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></span>
           </a>

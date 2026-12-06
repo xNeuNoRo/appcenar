@@ -196,6 +196,18 @@ test('comercio filtra por estado y día civil, sin pedidos de otros comercios', 
   assert.match(list.text, /Segundo pedido QA/);
   assert.doesNotMatch(list.text, /Comercio ajeno QA/);
   const day = await agents.shop.get('/commerce').query({ date: '2026-12-05' }).expect(200);
+  const counts = await OrderHistoryService.commerceCounts(
+    ids.shop,
+    parseOrderHistoryQuery({ date: '2026-12-05', status: 'pending' }),
+  );
+  assert.deepEqual(
+    counts.map(({ value, count }) => ({ value, count })),
+    [
+      { value: 'pending', count: 1 },
+      { value: 'in_progress', count: 1 },
+      { value: 'completed', count: 0 },
+    ],
+  );
   assert.match(day.text, /Comercio histórico QA|Segundo pedido QA/);
   assert.doesNotMatch(day.text, /Día siguiente QA/);
   const filtered = await agents.shop
@@ -208,6 +220,13 @@ test('comercio filtra por estado y día civil, sin pedidos de otros comercios', 
   await agents.shop.get('/commerce').query({ status: 'cancelled' }).expect(400);
   const detail = await agents.shop.get('/commerce/orders/' + ownOrder).expect(200);
   assert.match(detail.text, /Asignar delivery/);
+  const contextual = await agents.shop
+    .get('/commerce/orders/' + ownOrder)
+    .query({ status: 'pending', date: '2026-12-05' })
+    .expect(200);
+  const html = contextual.text.replaceAll('&#x3D;', '=').replaceAll('&amp;', '&');
+  assert.ok(html.includes('/commerce?status=pending&date=2026-12-05'));
+  assert.ok(html.includes('/assign?status=pending&date=2026-12-05'));
   assert.doesNotMatch(detail.text, /Dirección confidencial QA/);
 });
 

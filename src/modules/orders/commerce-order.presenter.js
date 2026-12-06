@@ -24,6 +24,7 @@ export function commerceQueueView(rows, query, counts) {
       ...row,
       href: row.href + suffix,
       awaitingAssignment: row.status === ORDER_STATUS.PENDING,
+      inProgress: row.status === ORDER_STATUS.IN_PROGRESS,
     })),
     tabs: tabs.map((entry) => ({
       ...entry,
@@ -33,6 +34,7 @@ export function commerceQueueView(rows, query, counts) {
     pendingCount: counts.find((entry) => entry.value === ORDER_STATUS.PENDING)?.count ?? 0,
     firstUrl: query.cursor ? '/commerce' + orderHistorySuffix(first) : null,
     pageCount: rows.length,
+    refreshUrl: '/commerce' + suffix,
   };
 }
 

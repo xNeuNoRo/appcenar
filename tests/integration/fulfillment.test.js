@@ -142,8 +142,8 @@ test('asignación simultánea de dos comercios respeta un único delivery activo
   await post('client', '/commerce/orders/' + first + '/assign').expect(403);
   await post('foreign', '/commerce/orders/' + first + '/assign').expect(404);
   const results = await Promise.all([
-    post('shop', '/commerce/orders/' + first + '/assign'),
-    post('foreign', '/commerce/orders/' + second + '/assign'),
+    post('shop', '/commerce/orders/' + first + '/assign?status=pending'),
+    post('foreign', '/commerce/orders/' + second + '/assign?status=pending'),
   ]);
   assert.deepEqual(results.map((response) => response.status).sort(), [303, 409]);
   assert.match(
@@ -156,6 +156,24 @@ test('asignación simultánea de dos comercios respeta un único delivery activo
   assert.ok(busy.assignedAt);
   assert.equal(await Order.countDocuments({ status: ORDER_STATUS.IN_PROGRESS }), 1);
   assert.equal(await Order.countDocuments({ status: ORDER_STATUS.PENDING }), 1);
+  const winner = String(busy.commerceId) === ids.shop ? 'shop' : 'foreign';
+  const loser = winner === 'shop' ? 'foreign' : 'shop';
+  const path = '/commerce/orders/' + busy._id;
+  const redirect = results.find((response) => response.status === 303);
+  assert.equal(redirect?.headers.location, path + '?status=pending');
+  const confirmation = await agents[winner].get(path).expect(200);
+  assert.match(confirmation.text, /Delivery asignado correctamente/);
+  assert.doesNotMatch(confirmation.text, /Asignar delivery|Dirección privada de entrega/);
+  assert.doesNotMatch(
+    (await agents[winner].get(path).expect(200)).text,
+    /Delivery asignado correctamente/,
+  );
+  const rejected = results.find((response) => response.status === 409);
+  const html = (rejected?.text ?? '').replaceAll('&#x3D;', '=').replaceAll('&amp;', '&');
+  assert.ok(html.includes('/commerce?status=pending'));
+  assert.match(html, /Asignar delivery/);
+  await agents[loser].get(path).expect(404);
+  await post(winner, path + '/assign?status=pending').expect(409);
   await assert.rejects(
     Order.create({
       ...orderData(ids.shop),
