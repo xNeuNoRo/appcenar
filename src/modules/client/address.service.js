@@ -6,8 +6,16 @@ import { isClientResourceId } from './marketplace.query.js';
 export class AddressService {
   /** @param {string} clientId */
   static async list(clientId) {
-    const rows = await Address.find({ clientId }).select('name description').sort({ _id: 1 }).lean().exec();
-    return rows.map((row) => ({ id: String(row._id), name: row.name, description: row.description }));
+    const rows = await Address.find({ clientId })
+      .select('name description')
+      .sort({ _id: 1 })
+      .lean()
+      .exec();
+    return rows.map((row) => ({
+      id: String(row._id),
+      name: row.name,
+      description: row.description,
+    }));
   }
 
   /** @param {string} clientId @param {unknown} id */

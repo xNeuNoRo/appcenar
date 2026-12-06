@@ -18,7 +18,14 @@ export class ClientProfileService {
     const image = file ? await normalizeImage(file) : undefined;
     const result = await User.updateOne(
       { _id: clientId, role: USER_ROLE.CLIENT, active: true },
-      { $set: { name: input.name, lastName: input.lastName, phone: input.phone, ...(image ? { image } : {}) } },
+      {
+        $set: {
+          name: input.name,
+          lastName: input.lastName,
+          phone: input.phone,
+          ...(image ? { image } : {}),
+        },
+      },
       { runValidators: true },
     ).exec();
     return result.matchedCount === 1;
