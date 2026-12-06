@@ -148,7 +148,8 @@ test('crea, lista y edita tipos conservando el icono cuando no se reemplaza', as
     .select('+icon')
     .exec();
   assert.ok(type);
-  const list = await admin.get(base).query({ q: name('created') }).expect(200);
+  const search = { q: name('created') };
+  const list = await admin.get(base).query(search).expect(200);
   assert.match(list.text, /Tipo de comercio creado/);
   assert.ok(list.text.includes(name('created')));
   const literal = await admin.get(base).query({ q: '.*' }).expect(200);
@@ -164,7 +165,8 @@ test('crea, lista y edita tipos conservando el icono cuando no se reemplaza', as
   assert.ok(form.text.includes(path + '/icon'));
   await save(base + '/new', 'created').expect(409);
   const context = '?q=' + suffix;
-  const editedResponse = await save(path + '/edit' + context, 'edited', null).expect(303);
+  const editPath = path + '/edit' + context;
+  const editedResponse = await save(editPath, 'edited', null).expect(303);
   assert.equal(editedResponse.headers.location, base + context);
   const saved = await admin.get(base + context).expect(200);
   assert.match(saved.text, /Tipo de comercio actualizado/);
