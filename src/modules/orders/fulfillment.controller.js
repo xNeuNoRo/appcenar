@@ -5,12 +5,10 @@ import { FulfillmentService } from './fulfillment.service.js';
 
 /** @param {import('express').Response} res */
 function missing(res) {
-  res
-    .status(404)
-    .render('shared/error', {
-      title: 'Pedido no encontrado',
-      message: 'El pedido solicitado no existe en tu cuenta.',
-    });
+  res.status(404).render('shared/error', {
+    title: 'Pedido no encontrado',
+    message: 'El pedido solicitado no existe en tu cuenta.',
+  });
 }
 
 export class FulfillmentController {
