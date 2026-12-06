@@ -1,3 +1,5 @@
+import mongoose from 'mongoose';
+import { Order, ORDER_STATUS } from '../orders/order.model.js';
 import { MongoServerError } from 'mongodb';
 import { User } from '../users/user.model.js';
 import { USER_ROLE } from '../users/user.constants.js';
@@ -116,6 +118,7 @@ export class AdminService {
    */
   static async setActive(actorId, role, id, active) {
     if (!isUserId(id) || id.toLowerCase() === actorId.toLowerCase()) return false;
+    return mongoose.connection.transaction(async (session) => {
     const result = await User.updateOne(
       { _id: id, role, active: !active },
       {
@@ -123,7 +126,17 @@ export class AdminService {
         $inc: { credentialVersion: 1 },
         $unset: { activationHash: 1, activationExpiresAt: 1, resetHash: 1, resetExpiresAt: 1 },
       },
+      { session },
     ).exec();
+    if (result.modifiedCount && !active && role === USER_ROLE.DELIVERY &&
+      await Order.exists({ deliveryId: id, status: ORDER_STATUS.IN_PROGRESS }).session(session)) {
+      throw new AdminConflict('No se puede inactivar un delivery con un pedido en proceso.');
+    }
+    if (result.modifiedCount && !active && role === USER_ROLE.COMMERCE &&
+      await Order.exists({ commerceId: id, status: ORDER_STATUS.PENDING }).session(session)) {
+      throw new AdminConflict('No se puede inactivar un comercio con pedidos pendientes.');
+    }
     return result.modifiedCount === 1;
+    });
   }
 }
