@@ -262,9 +262,11 @@ test('valida propiedad de categoría, precio e imagen y permite editar y elimina
   assert.equal(filtered.rows[0].id, String(product._id));
   const literal = await CatalogService.products(shopId, undefined, '.*');
   assert.equal(literal.rows.length, 0);
-  const foreignFilter = await CatalogService.products(shopId, undefined, '', String(foreign._id));
+  const foreignId = String(foreign._id);
+  const foreignFilter = await CatalogService.products(shopId, undefined, '', foreignId);
   assert.equal(foreignFilter.rows.length, 0);
-  const confirm = await shop.get(base + '/categories/' + own._id + '/delete').expect(200);
+  const deletePath = base + '/categories/' + own._id + '/delete';
+  const confirm = await shop.get(deletePath).expect(200);
   assert.match(confirm.text, /Actualmente contiene 1 productos/);
   await post(resource + '/delete', { confirm: 'true' }).expect(303);
   assert.equal(await Product.exists({ _id: product._id }), null);
@@ -285,14 +287,19 @@ test('la búsqueda del catálogo precede a la paginación y aísla propietarios'
     assert.ok(first.nextCursor);
     const second = await CatalogService.categories(shopId, first.nextCursor, 'Filtro QA');
     assert.equal(second.rows.length, 1);
-    assert.ok(!first.rows.some((row) => row.id === second.rows[0].id));
+    const repeated = first.rows.some((row) => row.id === second.rows[0].id);
+    assert.equal(repeated, false);
     assert.equal(second.nextCursor, null);
-    const page = await shop.get(base + '/categories').query({ q: 'Filtro QA' }).expect(200);
+    const page = await shop
+      .get(base + '/categories')
+      .query({ q: 'Filtro QA' })
+      .expect(200);
     assert.doesNotMatch(page.text, /Filtro QA ajeno/);
     const html = page.text.replaceAll('&#x3D;', '=').replaceAll('&amp;', '&');
     assert.ok(html.includes('/commerce/categories?q=Filtro+QA&cursor='));
   } finally {
-    await Category.deleteMany({ _id: { $in: [...created.map((row) => row._id), foreign._id] } });
+    const createdIds = created.map((row) => row._id);
+    await Category.deleteMany({ _id: { $in: [...createdIds, foreign._id] } });
   }
 });
 
