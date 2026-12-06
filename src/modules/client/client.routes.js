@@ -27,7 +27,7 @@ router.post(
   uploadSingleImage('image'),
   requireCsrf,
   personalProfileValidation,
-  ClientAccountController.saveProfile,
+  PersonalProfileController.saveProfile,
 );
 router.get('/addresses', ClientAccountController.addresses);
 router.get('/addresses/new', ClientAccountController.addressForm);
