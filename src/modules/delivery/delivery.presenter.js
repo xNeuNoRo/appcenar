@@ -2,7 +2,7 @@ import { getCsrfToken } from '../auth/auth.session.js';
 import { getCurrentUser } from '../auth/auth.middleware.js';
 
 const navigation = [
-  { label: 'Home', shortLabel: 'Entregas', href: '/delivery', icon: 'layout-grid' },
+  { label: 'Entregas', shortLabel: 'Entregas', href: '/delivery', icon: 'layout-grid' },
   { label: 'Mi perfil', shortLabel: 'Perfil', href: '/delivery/profile', icon: 'user-round' },
 ];
 

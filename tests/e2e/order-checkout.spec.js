@@ -56,7 +56,7 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     if (isMobile) await page.setViewportSize({ width: 320, height: 780 });
     await page.goto('/client/commerces/' + commerce.insertedId);
-    await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Inicio', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     );

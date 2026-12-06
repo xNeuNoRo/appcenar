@@ -2,10 +2,20 @@ import { getCurrentUser } from '../auth/auth.middleware.js';
 import { getCsrfToken } from '../auth/auth.session.js';
 
 const navigation = [
-  { label: 'Home', shortLabel: 'Inicio', href: '/client', icon: 'layout-grid' },
-  { label: 'Mis pedidos', shortLabel: 'Pedidos', href: '/client/orders', icon: 'receipt-text' },
+  { label: 'Inicio', shortLabel: 'Inicio', href: '/client', icon: 'layout-grid' },
+  {
+    label: 'Mis pedidos',
+    shortLabel: 'Pedidos',
+    href: '/client/orders',
+    icon: 'receipt-text',
+  },
   { label: 'Mi perfil', shortLabel: 'Perfil', href: '/client/profile', icon: 'user-round' },
-  { label: 'Mis direcciones', shortLabel: 'Direcciones', href: '/client/addresses', icon: 'map-pin' },
+  {
+    label: 'Mis direcciones',
+    shortLabel: 'Direcciones',
+    href: '/client/addresses',
+    icon: 'map-pin',
+  },
   { label: 'Mis favoritos', shortLabel: 'Favoritos', href: '/client/favorites', icon: 'heart' },
 ];
 

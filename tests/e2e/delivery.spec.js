@@ -56,7 +56,7 @@ test('delivery consulta su pedido, completa la entrega y edita su perfil', async
     if (isMobile) await page.setViewportSize({ width: 320, height: 780 });
     await page.getByRole('link', { name: /Comercio de entrega QA/ }).click();
     await captureScreen(page, 'delivery-detalle');
-    await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Entregas', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     );
