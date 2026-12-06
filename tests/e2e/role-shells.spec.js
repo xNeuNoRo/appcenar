@@ -13,12 +13,7 @@ const roles = [
 ];
 
 for (const model of roles) {
-  test('navegación autenticada y responsive: ' + model.role, async ({
-    page,
-    browser,
-    baseURL,
-    isMobile,
-  }) => {
+  test(`shell autenticado: ${model.role}`, async ({ page, browser, baseURL, isMobile }) => {
     test.setTimeout(60_000);
     const { users, close } = await connectQaDatabase();
     const username = 'shell-' + randomUUID().slice(0, 12);
@@ -52,9 +47,8 @@ for (const model of roles) {
       await expect(nav.locator('a[aria-current="page"]')).toHaveAttribute('href', model.path);
       await expect(page.getByRole('main')).toHaveCount(1);
       await expect(page.getByRole('button', { name: 'Cerrar sesión' })).toHaveCount(1);
-      await expect(page.locator('header form[action="/logout"] input[name="_csrf"]')).toHaveValue(
-        /^[a-f0-9]{64}$/,
-      );
+      const csrf = page.locator('header form[action="/logout"] input[name="_csrf"]');
+      await expect(csrf).toHaveValue(/^[a-f0-9]{64}$/);
 
       const widths = isMobile ? [320, 390, 768] : [1024, 1440];
       for (const width of widths) {
@@ -64,13 +58,12 @@ for (const model of roles) {
           const main = element.ownerDocument.querySelector('main');
           const navBounds = element.getBoundingClientRect();
           const mainBounds = main?.getBoundingClientRect();
+          const links = [...element.querySelectorAll('a')];
           return {
             mainAfterRail: Boolean(mainBounds && mainBounds.left >= navBounds.right),
             bottom: navBounds.bottom,
             viewport: element.ownerDocument.documentElement.clientHeight,
-            links: [...element.querySelectorAll('a')].map(
-              (link) => link.getBoundingClientRect().height,
-            ),
+            links: links.map((link) => link.getBoundingClientRect().height),
           };
         });
         for (const height of metrics.links) expect(height).toBeGreaterThanOrEqual(44);
