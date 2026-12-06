@@ -34,9 +34,10 @@ export function marketplaceUrl(typeId, search, cursor) {
  * @param {Record<string, unknown>} input
  */
 export function catalogContext(input) {
-  const from = ['all', 'favorites', 'type'].includes(String(input.from))
-    ? String(input.from)
-    : '';
+  const from =
+    typeof input.from === 'string' && ['all', 'favorites', 'type'].includes(input.from)
+      ? input.from
+      : '';
   const search = searchText(input.q);
   const cursor = isClientResourceId(input.cursor) ? input.cursor : '';
   const productSearch = searchText(input.p);

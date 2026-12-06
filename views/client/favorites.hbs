@@ -1,27 +1,36 @@
-<section data-enter>
-  <p class="ac-kicker mb-2">Mi cuenta</p>
-  <h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-4">Tus lugares guardados, siempre a mano para el próximo pedido.</p>
+<section class="ac-favorites" data-enter>
+  <header class="ac-results-heading ac-favorites-header">
+    <div class="ac-results-title">
+      <span class="ac-results-type-icon"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="32" height="32"></span>
+      <div><p class="ac-kicker mb-1">Tu selección personal</p><h1 class="mb-1">{{title}}</h1><p class="ac-muted mb-0">Encuentra tus comercios guardados para volver a pedir.</p></div>
+    </div>
+    <div class="ac-results-toolbar mb-0">
+      <p class="mb-0 ac-muted"><strong>{{availableCount}}</strong> disponibles · <strong>{{unavailableCount}}</strong> no disponibles</p>
+      <a class="btn ac-btn" href="/client/commerces">Explorar comercios <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>
+    </div>
+  </header>
   {{#if rows}}
-    <div class="ac-grid">
+    <div class="ac-store-grid mt-4">
       {{#each rows}}
-        <article class="ac-card ac-market-card">
+        <article class="ac-store-card">
           {{#if available}}
-            <a href="/client/commerces/{{id}}" class="ac-market-link">
-              <img class="ac-market-logo" src="/client/commerces/{{id}}/logo" alt="" width="64" height="64" loading="lazy">
-              <h2 class="h5 text-break mb-0">{{name}}</h2>
-              <span>Ver catálogo</span>
+            <a href="/client/commerces/{{id}}?from=favorites" class="ac-store-link" aria-label="{{name}} · Ver catálogo">
+              <div class="ac-store-cover"><img class="ac-store-logo" src="/client/commerces/{{id}}/logo" alt="" width="112" height="112" loading="lazy"></div>
+              <div class="ac-store-info">
+                <h2 class="h5 mb-1">{{name}}</h2>
+                {{#if openingTime}}<p class="ac-store-hours"><img class="ac-icon" src="/assets/icons/clock.svg" alt="" width="16" height="16">{{openingTime}} – {{closingTime}}</p>{{/if}}
+                <span class="ac-store-cta">Ver catálogo <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></span>
+              </div>
             </a>
           {{else}}
-            <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/store.svg" alt="" width="24" height="24"></span>
-            <h2 class="h5 text-break mb-0">{{name}}</h2>
-            <p class="ac-muted mb-0">Comercio no disponible actualmente.</p>
+            <div class="ac-store-cover ac-store-unavailable"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/store.svg" alt="" width="32" height="32"></span></div>
+            <div class="ac-store-info"><h2 class="h5 mb-1">{{name}}</h2>{{> status-pill tone="inactive" label="No disponible"}}<p class="ac-muted small mb-0">Puedes conservarlo en tu lista o quitarlo de favoritos.</p></div>
           {{/if}}
-          <a class="btn btn-outline-danger mt-auto" href="/client/favorites/{{id}}/delete" aria-label="Quitar {{name}} de favoritos">Quitar favorito</a>
+          <div class="ac-store-actions"><a class="btn ac-btn-secondary w-100" href="/client/favorites/{{id}}/delete" aria-label="Quitar {{name}} de favoritos"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="20" height="20">Quitar favorito</a></div>
         </article>
       {{/each}}
     </div>
   {{else}}
-    {{> empty heading="No hay favoritos" message="Guarda comercios desde el marketplace para encontrarlos aquí."}}
-    <a class="btn ac-btn mt-3" href="/client">Explorar comercios</a>
+    <div class="mt-4">{{> empty heading="No hay favoritos" message="Guarda comercios desde el marketplace para encontrarlos aquí." icon="heart"}}</div>
   {{/if}}
 </section>

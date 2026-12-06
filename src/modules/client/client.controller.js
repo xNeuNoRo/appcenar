@@ -121,6 +121,7 @@ export class ClientController {
       favorite: Boolean(favorite),
       context,
       backUrl,
+      backLabel: context.from === 'favorites' ? 'Volver a favoritos' : 'Volver a comercios',
       totalProducts,
       visibleProducts,
       categories: groups,

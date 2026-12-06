@@ -21,7 +21,7 @@
     <div class="ac-store-grid">
       {{#each rows}}
         <article class="ac-store-card">
-          <a href="/client/commerces/{{id}}" class="ac-store-link" aria-label="{{name}} · Ver catálogo">
+          <a href="{{catalogHref}}" class="ac-store-link" aria-label="{{name}} · Ver catálogo">
             <div class="ac-store-cover">
               <img class="ac-store-logo" src="/client/commerces/{{id}}/logo" alt="" width="112" height="112" loading="lazy">
               <span class="ac-store-type">{{typeName}}</span>
