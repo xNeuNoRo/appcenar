@@ -29,8 +29,15 @@ Verde bosque para acciones, crema cálida para el fondo y naranja terracota para
 
 - Activación y recuperación reutilizan campos, tarjetas y el partial de nueva contraseña. Los enlaces inválidos muestran una salida accionable; la confirmación de activación evita que un GET consuma el token.
 
-- El espacio administrativo usa navegación lateral reutilizable, colapsable en móvil, indicador de ruta actual, tablas con desplazamiento contenido, estados textuales y confirmación de mutaciones. Los listados no muestran cifras inventadas de pedidos; el dashboard final se construirá cuando exista el dominio de pedidos y productos.
+- El espacio administrativo usa navegación lateral reutilizable, colapsable en móvil, indicador de ruta actual, tablas con desplazamiento contenido, estados textuales y confirmación de mutaciones. Los listados y el dashboard consultan los indicadores persistidos del dominio de pedidos y productos.
 
 ## Criterios de diseño
 
-Cliente: navegación superior, búsqueda, categorías y catálogo; futuro carrito lateral y resumen móvil de una unidad por producto. Comercio/admin: navegación operativa lateral en escritorio, navegación colapsable en móvil. Delivery: contenido compacto, acciones accesibles y prioridad de entrega. Las reglas de pedidos, visibilidad de dirección y permisos se implementan en sus tareas de negocio, no en CSS.
+Cliente: navegación superior, búsqueda, categorías y catálogo; carrito lateral y acceso móvil al resumen de una unidad por producto. Comercio/admin: navegación operativa lateral en escritorio, navegación colapsable en móvil. Delivery: contenido compacto, acciones accesibles y prioridad de entrega. Las reglas de pedidos, visibilidad de dirección y permisos se implementan en sus tareas de negocio, no en CSS.
+
+## Refinamiento de interfaces funcionales
+
+- Navegación lateral a partir de 992 px; por debajo, el menú operativo usa `details` nativo. Sin JavaScript queda abierto y usable. Se indica el módulo activo también en rutas de edición, confirmación y detalle.
+- Los pedidos dentro del espacio comercial usan una columna hasta 1199 px; el catálogo de cliente incluye un enlace de salto al carrito en móvil. Las líneas de producto separan nombre y precio en pantallas estrechas, sin truncar información.
+- Las tablas administrativas y de catálogo conservan su semántica y permiten desplazamiento horizontal por teclado en una región con nombre accesible. Los controles de formularios tienen un borde de mayor contraste, foco visible y estados de error diferenciados.
+- El login precede al contenido promocional en el orden del documento y en móvil. Las vistas comparten el layout, los tokens y los componentes existentes; no se incorpora un segundo sistema de diseño.

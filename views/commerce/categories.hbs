@@ -4,8 +4,9 @@
     <h1 class="h2 mb-0">{{title}}</h1><a class="btn ac-btn" href="/commerce/categories/new">Nueva categoría</a>
   </div>
   {{#if rows}}
-    <div class="ac-card p-0 overflow-hidden"><div class="table-responsive">
+    <div class="ac-card p-0 overflow-hidden"><div class="table-responsive ac-table-scroll" role="region" aria-label="Tabla de Categorías" tabindex="0">
       <table class="table align-middle mb-0 ac-admin-table">
+          <caption class="visually-hidden">Categorías</caption>
         <thead><tr><th scope="col">Nombre</th><th scope="col">Descripción</th><th scope="col">Productos</th><th scope="col">Acciones</th></tr></thead>
         <tbody>{{#each rows}}<tr>
           <td><strong>{{name}}</strong></td><td class="text-break">{{description}}</td><td>{{count}}</td>

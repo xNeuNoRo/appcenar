@@ -6,8 +6,9 @@
   </div>
   {{#if rows}}
     <div class="ac-card p-0 overflow-hidden">
-      <div class="table-responsive">
+      <div class="table-responsive ac-table-scroll" role="region" aria-label="Tabla de {{title}}" tabindex="0">
         <table class="table align-middle mb-0 ac-admin-table">
+          <caption class="visually-hidden">{{title}}</caption>
           <thead><tr>
             <th scope="col">Nombre</th>
             {{#if administrators}}<th scope="col">Usuario</th><th scope="col">Cédula</th>{{else}}<th scope="col">Teléfono</th><th scope="col">{{#if deliveries}}Entregados{{else}}Pedidos{{/if}}</th>{{/if}}

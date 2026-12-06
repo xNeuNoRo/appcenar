@@ -7,6 +7,7 @@ import { getCsrfToken } from '../auth/auth.session.js';
  * @param {Record<string, unknown>} [data]
  */
 export function adminView(req, title, data = {}) {
+  const path = req.originalUrl.split('?')[0];
   return {
     ...data,
     title,
@@ -15,8 +16,8 @@ export function adminView(req, title, data = {}) {
     navigation: ADMIN_NAVIGATION.map((item) => ({
       ...item,
       current:
-        req.originalUrl.split('?')[0] === item.href ||
-        (item.href !== '/admin' && req.originalUrl.split('?')[0].startsWith(item.href + '/')),
+        path === item.href ||
+        (item.href !== '/admin' && path.startsWith(item.href + '/')),
     })),
     csrfToken: getCsrfToken(req),
   };
