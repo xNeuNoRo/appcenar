@@ -82,17 +82,15 @@ export class OrderHistoryService {
     const params = new URLSearchParams();
     if (query.status) params.set('status', query.status);
     if (query.date) params.set('date', query.date);
-    if (last) params.set('cursor', encodeOrderCursor(last.createdAt, String(last._id)));
+    const nextCursor =
+      all.length > ORDER_PAGE_SIZE && last
+        ? encodeOrderCursor(last.createdAt, String(last._id))
+        : null;
+    if (nextCursor) params.set('cursor', nextCursor);
     return {
       rows: page.map((row) => summary(row, audience)),
-      nextUrl:
-        all.length > ORDER_PAGE_SIZE && last
-          ? paths(audience).list + '?' + params.toString()
-          : null,
-      nextCursor:
-        all.length > ORDER_PAGE_SIZE && last
-          ? encodeOrderCursor(last.createdAt, String(last._id))
-          : null,
+      nextUrl: nextCursor ? paths(audience).list + '?' + params.toString() : null,
+      nextCursor,
       statuses: query.statuses,
       date: query.date,
       filtered: Boolean(query.status || query.date),
