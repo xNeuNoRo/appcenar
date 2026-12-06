@@ -16,6 +16,7 @@ import { Product } from '../../src/modules/commerce/product.model.js';
 import { Category } from '../../src/modules/commerce/category.model.js';
 import { AdminMetricsService } from '../../src/modules/admin/admin-metrics.service.js';
 import { AdminService } from '../../src/modules/admin/admin.service.js';
+import { directoryFilters } from '../../src/modules/admin/directory.query.js';
 
 const config = loadEnvironment();
 const dbName = 'appcenar_qa_metrics_' + randomUUID().replaceAll('-', '');
@@ -193,6 +194,15 @@ test('dashboard y directorios renderizan datos reales y exigen rol administrador
   assert.match(page.text, /data-metric="orders">5<\/p>/);
   assert.match(page.text, /data-metric="products">2<\/p>/);
   assert.match(page.text, /data-metric="deliveries-inactive">1<\/dd>/);
+  assert.match(page.text, /href="\/admin\/deliveries\?state=inactive"/);
+  const filtered = await admin.get('/admin/clients').query({ state: 'inactive' }).expect(200);
+  assert.match(filtered.text, /client-b@example.test/);
+  assert.doesNotMatch(filtered.text, /client-a@example.test|shop-b@example.test/);
+  const literal = await admin.get('/admin/clients').query({ q: '.*' }).expect(200);
+  assert.match(literal.text, /No hay cuentas en este listado/);
+  const email = await admin.get('/admin/commerces').query({ q: 'SHOP-A@EXAMPLE.TEST' }).expect(200);
+  assert.match(email.text, /shop-a@example.test/);
+  assert.doesNotMatch(email.text, /shop-b@example.test/);
   const delivery = await admin.get('/admin/deliveries').expect(200);
   assert.match(delivery.text, /Entregados/);
   assert.match(delivery.text, /data-order-count>0<\/td>/);
@@ -229,4 +239,18 @@ test('los conteos se mantienen al paginar sin perder cuentas ni duplicar resulta
     5,
   );
   assert.equal(second.nextCursor, null);
+  const filters = directoryFilters({ q: 'Cliente adicional', state: 'active' });
+  const filteredFirst = await AdminService.list(USER_ROLE.CLIENT, undefined, filters);
+  assert.equal(filteredFirst.rows.length, 30);
+  assert.ok(filteredFirst.nextCursor);
+  const filteredSecond = await AdminService.list(
+    USER_ROLE.CLIENT,
+    filteredFirst.nextCursor,
+    filters,
+  );
+  const filteredRows = [...filteredFirst.rows, ...filteredSecond.rows];
+  assert.equal(filteredRows.length, 32);
+  assert.equal(new Set(filteredRows.map((row) => String(row._id))).size, 32);
+  assert.ok(filteredRows.every((row) => row.active && row.name === 'Cliente adicional'));
+  assert.equal(filteredSecond.nextCursor, null);
 });

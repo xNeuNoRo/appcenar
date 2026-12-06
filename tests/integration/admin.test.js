@@ -234,7 +234,12 @@ test('cambia estados explícitos y revoca sesiones aun si se reactiva antes de o
   assert.match(confirm.text, /Cancelar/);
   assert.equal((await User.findById(user._id))?.active, true);
   await admin.post(path).type('form').send({ active: 'false' }).expect(403);
-  await post(path, { active: 'false' }).expect(303);
+  const context = '?q=' + handle('delivery') + '&state=active';
+  const review = await admin.get(path + context).expect(200);
+  const html = review.text.replaceAll('&#x3D;', '=').replaceAll('&amp;', '&');
+  assert.ok(html.includes('/admin/deliveries' + context));
+  const changed = await post(path + context, { active: 'false' }).expect(303);
+  assert.equal(changed.headers.location, '/admin/deliveries' + context);
   await post(path, { active: 'false' }).expect(303);
   await post(path, { active: 'true' }).expect(303);
   await session.get('/delivery').expect(303).expect('Location', '/');

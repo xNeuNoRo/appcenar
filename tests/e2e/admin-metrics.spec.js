@@ -68,6 +68,18 @@ test('administración muestra indicadores reales y conteos de pedidos por rol', 
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/admin');
     await captureScreen(page, 'admin-dashboard');
+    const accounts = page.locator('.ac-admin-account-card');
+    await expect(accounts).toHaveCount(3);
+    const clients = accounts.filter({ hasText: 'Clientes' });
+    await clients.getByRole('link', { name: 'Activos', exact: true }).click();
+    await expect(page).toHaveURL('/admin/clients?state=active');
+    await expect(page.getByLabel('Estado', { exact: true })).toHaveValue('active');
+    await page.getByLabel('Buscar cuenta').fill('metrics-client-' + suffix);
+    await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+    const filteredRow = page.getByRole('row').filter({ hasText: 'metrics-client-' + suffix });
+    await expect(filteredRow).toHaveCount(1);
+    await captureScreen(page, 'admin-directorio-filtrado');
+    await page.getByRole('link', { name: 'Volver al dashboard' }).click();
     await expect(page.locator('[data-metric]')).toHaveCount(9);
     for (const metric of await page.locator('[data-metric]').all()) {
       await expect(metric).toHaveText(/^\d+$/);
