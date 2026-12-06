@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('login prioriza el formulario en móvil y conserva el foco visible por teclado', async ({ page }) => {
+test('login prioriza el formulario en móvil y conserva el foco visible por teclado', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -24,7 +26,10 @@ test('login prioriza el formulario en móvil y conserva el foco visible por tecl
   await expect(field).toHaveCSS('outline-width', '3px');
 });
 
-test('login y navegación pública permanecen utilizables sin JavaScript', async ({ browser, baseURL }) => {
+test('login y navegación pública permanecen utilizables sin JavaScript', async ({
+  browser,
+  baseURL,
+}) => {
   const context = await browser.newContext({
     javaScriptEnabled: false,
     baseURL,

@@ -5,7 +5,10 @@ import sharp from 'sharp';
 import { connectQaDatabase } from './database.fixture.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 
-test('delivery consulta su pedido, completa la entrega y edita su perfil', async ({ page, isMobile }) => {
+test('delivery consulta su pedido, completa la entrega y edita su perfil', async ({
+  page,
+  isMobile,
+}) => {
   const username = 'rider-' + randomUUID().slice(0, 12);
   const password = 'Delivery-Browser-2026!';
   const { users, orders, close } = await connectQaDatabase();
@@ -50,7 +53,10 @@ test('delivery consulta su pedido, completa la entrega y edita su perfil', async
     await expect(page).toHaveURL('/delivery');
     if (isMobile) await page.setViewportSize({ width: 320, height: 780 });
     await page.getByRole('link', { name: /Comercio de entrega QA/ }).click();
-    await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await expect(page.getByText('Dirección privada QA')).toBeVisible();
     await page.getByRole('button', { name: 'Completar pedido' }).click();
     await expect(page.getByText('Completado', { exact: true })).toBeVisible();

@@ -4,7 +4,10 @@ import sharp from 'sharp';
 import { connectQaDatabase } from './database.fixture.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 
-test('cliente: selecciona productos, dirección y crea un pedido pendiente', async ({ page, isMobile }) => {
+test('cliente: selecciona productos, dirección y crea un pedido pendiente', async ({
+  page,
+  isMobile,
+}) => {
   const suffix = randomUUID().slice(0, 12);
   const username = 'order-client-' + suffix;
   const shop = 'order-shop-' + suffix;

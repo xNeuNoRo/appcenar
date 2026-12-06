@@ -46,7 +46,9 @@ test('administración: navegación, creación, edición, confirmación y estado'
     await tableRegion.focus();
     await expect(tableRegion).toBeFocused();
     if (isMobile) {
-      expect(await tableRegion.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+      expect(
+        await tableRegion.evaluate((element) => element.scrollWidth > element.clientWidth),
+      ).toBe(true);
     }
     const row = page.getByRole('row').filter({ hasText: target });
     await expect(row).toBeVisible();
