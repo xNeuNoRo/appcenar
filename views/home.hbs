@@ -1,9 +1,0 @@
-<section class="ac-card" data-enter>
-  <p class="ac-kicker mb-2">{{roleLabel}}</p>
-  <h1>Hola, {{currentUser.name}}.</h1>
-  <p class="ac-muted">Tu sesión está activa. Las funcionalidades de este espacio se incorporarán en los próximos incrementos.</p>
-  <form method="post" action="/logout">
-    <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <button class="btn ac-btn" type="submit">Cerrar sesión <img class="ac-icon" src="/assets/icons/log-out.svg" alt="" width="20" height="20"></button>
-  </form>
-</section>

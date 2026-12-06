@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { Binary } from 'mongodb';
-import { Order } from './order.model.js';
+import { Order, ORDER_STATUS } from './order.model.js';
 import { isClientResourceId } from '../client/marketplace.query.js';
 import { formatPrice } from '../commerce/price.js';
 import {
@@ -10,20 +10,22 @@ import {
   statusLabel,
 } from './order-history.query.js';
 
-/** @typedef {'client' | 'commerce'} OrderAudience */
+/** @typedef {'client' | 'commerce' | 'delivery'} OrderAudience */
 /** @typedef {ReturnType<import('./order-history.query.js').parseOrderHistoryQuery>} HistoryQuery */
 
 /** @param {OrderAudience} audience @param {string} actorId */
 function owner(audience, actorId) {
   const id = new mongoose.Types.ObjectId(actorId);
-  return audience === 'client' ? { clientId: id } : { commerceId: id };
+  if (audience === 'client') return { clientId: id };
+  if (audience === 'commerce') return { commerceId: id };
+  return { deliveryId: id };
 }
 
 /** @param {OrderAudience} audience */
 function paths(audience) {
   return {
     base: '/' + audience + '/orders',
-    list: audience === 'client' ? '/client/orders' : '/commerce',
+    list: audience === 'client' ? '/client/orders' : '/' + audience,
   };
 }
 
@@ -95,8 +97,8 @@ export class OrderHistoryService {
   /** @param {OrderAudience} audience @param {string} actorId @param {unknown} orderId */
   static async detail(audience, actorId, orderId) {
     if (!isClientResourceId(orderId)) return null;
-    // Proyección de servidor: no transfiere binarios ni dirección al proceso SSR.
-    /** @type {(Summary & {subtotalCents: number, itbisBasisPoints: number, itbisAmountCents: number, lines: {productId: mongoose.Types.ObjectId, name: string, priceCents: number}[]})[]} */
+    // Solo el repartidor asignado puede leer la dirección mientras el pedido está en proceso.
+    /** @type {(Summary & {subtotalCents: number, itbisBasisPoints: number, itbisAmountCents: number, address?: {name: string, description: string}, lines: {productId: mongoose.Types.ObjectId, name: string, priceCents: number}[]})[]} */
     const rows = await Order.aggregate([
       { $match: { ...owner(audience, actorId), _id: new mongoose.Types.ObjectId(orderId) } },
       {
@@ -108,6 +110,9 @@ export class OrderHistoryService {
           'lines.productId': 1,
           'lines.name': 1,
           'lines.priceCents': 1,
+          ...(audience === 'delivery' ? {
+            address: { $cond: [{ $eq: ['$status', ORDER_STATUS.IN_PROGRESS] }, '$address', '$REMOVE'] },
+          } : {}),
         },
       },
     ]).exec();
@@ -120,7 +125,9 @@ export class OrderHistoryService {
       subtotal: formatPrice(row.subtotalCents),
       itbis: row.itbisBasisPoints / 100,
       tax: formatPrice(row.itbisAmountCents),
-      pendingAssignment: audience === 'commerce' && row.status === 'pending',
+      pendingAssignment: audience === 'commerce' && row.status === ORDER_STATUS.PENDING,
+      canComplete: audience === 'delivery' && row.status === ORDER_STATUS.IN_PROGRESS,
+      address: row.address,
       lines: row.lines.map((line) => ({
         name: line.name,
         price: formatPrice(line.priceCents),

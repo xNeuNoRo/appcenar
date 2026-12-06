@@ -1,4 +1,5 @@
 import { clientActor, renderClient } from '../client/client.presenter.js';
+import { deliveryActor, deliveryView } from '../delivery/delivery.presenter.js';
 import { commerceActor, commerceView } from '../commerce/commerce.presenter.js';
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
 import { OrderHistoryService } from './order-history.service.js';
@@ -8,7 +9,9 @@ import { parseOrderHistoryQuery } from './order-history.query.js';
 
 /** @param {import('express').Response} res @param {OrderAudience} audience */
 function actor(res, audience) {
-  return audience === 'client' ? clientActor(res) : commerceActor(res);
+  if (audience === 'client') return clientActor(res);
+  if (audience === 'commerce') return commerceActor(res);
+  return deliveryActor(res);
 }
 
 /** @param {import('express').Request} req @param {import('express').Response} res @param {OrderAudience} audience */
@@ -16,7 +19,7 @@ async function list(req, res, audience) {
   let query;
   try {
     query = parseOrderHistoryQuery(
-      audience === 'client' ? { cursor: req.query.cursor } : req.query,
+      audience === 'commerce' ? req.query : { cursor: req.query.cursor },
     );
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
@@ -25,6 +28,7 @@ async function list(req, res, audience) {
   }
   const data = await OrderHistoryService.list(audience, actor(res, audience), query);
   if (audience === 'client') return renderClient(req, res, 'orders', 'Mis pedidos', data);
+  if (audience === 'delivery') return res.render('delivery/home', deliveryView(req, 'Delivery', data));
   res.render('commerce/home', commerceView(req, 'Comercio', data));
 }
 
@@ -40,6 +44,7 @@ async function detail(req, res, audience) {
   }
   if (audience === 'client')
     return renderClient(req, res, 'order-detail', 'Detalle del pedido', data);
+  if (audience === 'delivery') return res.render('delivery/order-detail', deliveryView(req, 'Detalle del pedido', data));
   res.render('commerce/order-detail', commerceView(req, 'Detalle del pedido', data));
 }
 
@@ -56,6 +61,22 @@ async function image(req, res, audience, product) {
 }
 
 export class OrderHistoryController {
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static deliveryList(req, res) {
+    return list(req, res, 'delivery');
+  }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static deliveryDetail(req, res) {
+    return detail(req, res, 'delivery');
+  }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static deliveryLogo(req, res) {
+    return image(req, res, 'delivery', false);
+  }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static deliveryImage(req, res) {
+    return image(req, res, 'delivery', true);
+  }
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static clientList(req, res) {
     return list(req, res, 'client');
