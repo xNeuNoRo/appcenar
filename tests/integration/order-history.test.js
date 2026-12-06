@@ -174,6 +174,23 @@ test('historial del cliente muestra únicamente sus pedidos y sus datos históri
     .expect(404);
 });
 
+test('cliente filtra sus pedidos y conserva contexto del detalle', async () => {
+  const filters = { status: 'pending', date: '2026-12-05' };
+  const list = await agents.client.get('/client/orders').query(filters).expect(200);
+  assert.match(list.text, /Comercio histórico QA/);
+  assert.doesNotMatch(list.text, /Comercio ajeno QA|Segundo pedido QA/);
+  const detail = await agents.client
+    .get('/client/orders/' + ownOrder)
+    .query(filters)
+    .expect(200);
+  const html = detail.text.replaceAll('&#x3D;', '=').replaceAll('&amp;', '&');
+  assert.ok(html.includes('/client/orders?status=pending&date=2026-12-05'));
+  assert.match(html, /aria-current="step"/);
+  assert.match(html, /Aún no alcanzado/);
+  await agents.client.get('/client/orders').query({ status: 'cancelled' }).expect(400);
+  await agents.client.get('/client/orders').query({ date: '2026-02-30' }).expect(400);
+});
+
 test('comercio filtra por estado y día civil, sin pedidos de otros comercios', async () => {
   const list = await agents.shop.get('/commerce').expect(200);
   assert.match(list.text, /Segundo pedido QA/);
