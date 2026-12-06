@@ -21,7 +21,7 @@ El alcance académico se conserva en [requirements.md](requirements.md). Cada in
 | DEL-01 | Asignación automática y finalización de entrega | Integrado |
 | ADMIN-03 | Dashboard, conteos de pedidos en directorios y revisión de mantenimientos administrativos | Integrado |
 | UI-02 | Refinamiento visual, responsive y accesibilidad | Integrado |
-| QA-01 | Auditoría funcional contra documento y rúbrica | Pendiente |
+| QA-01 | Auditoría funcional contra documento y rúbrica | Integrado |
 | PROD-01 | Railway, persistencia de archivos, correo y configuración | Pendiente |
 | QA-02 | Smoke tests en producción y preparación de la defensa | Pendiente |
 
