@@ -102,7 +102,8 @@ test('la biblioteca verifica componentes reales, contraste y adaptación respons
       return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
     }
     return elements.map((element) => {
-      const style = getComputedStyle(element);
+      const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+      if (!style) throw new Error('No se pudo consultar el estilo calculado.');
       const values = [luminance(style.color), luminance(style.backgroundColor)];
       return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05);
     });
