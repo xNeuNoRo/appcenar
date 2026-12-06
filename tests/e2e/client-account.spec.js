@@ -10,13 +10,30 @@ test('cliente: edita su perfil, mantiene direcciones y quita favoritos', async (
   const shop = 'account-shop-' + suffix;
   const password = 'Client-Account-Testing-2026!';
   const { users, addresses, favorites, close } = await connectQaDatabase();
-  const image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } }).webp().toBuffer();
+  const image = await sharp({
+    create: { width: 32, height: 32, channels: 3, background: '#20543d' },
+  })
+    .webp()
+    .toBuffer();
   const client = await users.insertOne({
-    name: 'Cliente QA', lastName: 'Apellido QA', phone: '8095550100',
-    username, email: username + '@example.test', passwordHash: await hashPassword(password),
-    role: 'Client', active: true, image,
+    name: 'Cliente QA',
+    lastName: 'Apellido QA',
+    phone: '8095550100',
+    username,
+    email: username + '@example.test',
+    passwordHash: await hashPassword(password),
+    role: 'Client',
+    active: true,
+    image,
   });
-  const commerce = await users.insertOne({ name: 'Comercio favorito QA', username: shop, email: shop + '@example.test', role: 'Commerce', active: true, image });
+  const commerce = await users.insertOne({
+    name: 'Comercio favorito QA',
+    username: shop,
+    email: shop + '@example.test',
+    role: 'Commerce',
+    active: true,
+    image,
+  });
   try {
     await favorites.insertOne({ clientId: client.insertedId, commerceId: commerce.insertedId });
     await page.goto('/');
@@ -54,7 +71,9 @@ test('cliente: edita su perfil, mantiene direcciones y quita favoritos', async (
     await page.getByRole('button', { name: 'Confirmar retiro' }).click();
     await expect(page.getByRole('heading', { name: 'No hay favoritos' })).toBeVisible();
     expect(await favorites.countDocuments({ clientId: client.insertedId })).toBe(0);
-    const metrics = await page.locator('body').evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
+    const metrics = await page
+      .locator('body')
+      .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
   } finally {
     try {

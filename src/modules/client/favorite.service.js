@@ -6,16 +6,27 @@ import { isClientResourceId } from './marketplace.query.js';
 export class FavoriteService {
   /** @param {string} clientId */
   static async list(clientId) {
-    const favorites = await Favorite.find({ clientId }).select('commerceId').sort({ commerceId: 1 }).lean().exec();
+    const favorites = await Favorite.find({ clientId })
+      .select('commerceId')
+      .sort({ commerceId: 1 })
+      .lean()
+      .exec();
     const commerces = await User.find({
       _id: { $in: favorites.map((favorite) => favorite.commerceId) },
       role: USER_ROLE.COMMERCE,
-    }).select('name active').lean().exec();
+    })
+      .select('name active')
+      .lean()
+      .exec();
     const byId = new Map(commerces.map((commerce) => [String(commerce._id), commerce]));
     return favorites.map((favorite) => {
       const id = String(favorite.commerceId);
       const commerce = byId.get(id);
-      return { id, name: commerce?.name ?? 'Comercio no disponible', available: commerce?.active === true };
+      return {
+        id,
+        name: commerce?.name ?? 'Comercio no disponible',
+        available: commerce?.active === true,
+      };
     });
   }
 
@@ -23,7 +34,10 @@ export class FavoriteService {
   static async find(clientId, id) {
     if (!isClientResourceId(id)) return null;
     if (!(await Favorite.exists({ clientId, commerceId: id }))) return null;
-    const commerce = await User.findOne({ _id: id, role: USER_ROLE.COMMERCE }).select('name').lean().exec();
+    const commerce = await User.findOne({ _id: id, role: USER_ROLE.COMMERCE })
+      .select('name')
+      .lean()
+      .exec();
     return { id, name: commerce?.name ?? 'Comercio no disponible' };
   }
 

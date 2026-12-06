@@ -22,10 +22,12 @@ function errors(req) {
 
 /** @param {import('express').Request} req @param {string[]} fields */
 function values(req, fields) {
-  return Object.fromEntries(fields.map((key) => [
-    key,
-    typeof req.body?.[key] === 'string' ? req.body[key].slice(0, 500) : '',
-  ]));
+  return Object.fromEntries(
+    fields.map((key) => [
+      key,
+      typeof req.body?.[key] === 'string' ? req.body[key].slice(0, 500) : '',
+    ]),
+  );
 }
 
 export class ClientAccountController {
@@ -53,7 +55,14 @@ export class ClientAccountController {
       if (!updated) return missing(res);
     } catch (error) {
       if (!(error instanceof InvalidImageError)) throw error;
-      return renderClient(req, res, 'profile', 'Mi perfil', { ...data, errors: { image: error.message } }, 422);
+      return renderClient(
+        req,
+        res,
+        'profile',
+        'Mi perfil',
+        { ...data, errors: { image: error.message } },
+        422,
+      );
     }
     res.redirect(303, '/client/profile');
   }
@@ -71,7 +80,9 @@ export class ClientAccountController {
     const address = editing ? await AddressService.find(clientActor(res), id) : null;
     if (editing && !address) return missing(res);
     renderClient(req, res, 'address-form', editing ? 'Editar dirección' : 'Nueva dirección', {
-      editing, id, values: address,
+      editing,
+      id,
+      values: address,
     });
   }
 
@@ -83,12 +94,29 @@ export class ClientAccountController {
     if (editing && !(await AddressService.find(clientId, id))) return missing(res);
     const invalid = errors(req);
     if (Object.keys(invalid).length) {
-      return renderClient(req, res, 'address-form', editing ? 'Editar dirección' : 'Nueva dirección', {
-        editing, id, values: values(req, ['name', 'description']), errors: invalid,
-      }, 422);
+      return renderClient(
+        req,
+        res,
+        'address-form',
+        editing ? 'Editar dirección' : 'Nueva dirección',
+        {
+          editing,
+          id,
+          values: values(req, ['name', 'description']),
+          errors: invalid,
+        },
+        422,
+      );
     }
     const input = matchedData(req, { locations: ['body'] });
-    if (!(await AddressService.save(clientId, { name: input.name, description: input.description }, id))) return missing(res);
+    if (
+      !(await AddressService.save(
+        clientId,
+        { name: input.name, description: input.description },
+        id,
+      ))
+    )
+      return missing(res);
     res.redirect(303, '/client/addresses');
   }
 
@@ -97,7 +125,10 @@ export class ClientAccountController {
     const address = await AddressService.find(clientActor(res), req.params.id);
     if (!address) return missing(res);
     renderClient(req, res, 'account-delete', 'Eliminar dirección', {
-      id: String(address._id), name: address.name, address: true, collection: 'addresses',
+      id: String(address._id),
+      name: address.name,
+      address: true,
+      collection: 'addresses',
     });
   }
 
@@ -119,7 +150,8 @@ export class ClientAccountController {
     const favorite = await FavoriteService.find(clientActor(res), req.params.id);
     if (!favorite) return missing(res);
     renderClient(req, res, 'account-delete', 'Quitar favorito', {
-      ...favorite, collection: 'favorites',
+      ...favorite,
+      collection: 'favorites',
     });
   }
 
