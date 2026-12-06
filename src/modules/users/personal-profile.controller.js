@@ -1,6 +1,7 @@
 import { matchedData, validationResult } from 'express-validator';
 import { InvalidImageError } from '../../infrastructure/storage/image.js';
 import { getCurrentUser } from '../auth/auth.middleware.js';
+import { setAccountNotice, takeAccountNotice } from '../auth/auth.session.js';
 import { renderClient } from '../client/client.presenter.js';
 import { deliveryView } from '../delivery/delivery.presenter.js';
 import { USER_ROLE } from './user.constants.js';
@@ -40,7 +41,13 @@ export class PersonalProfileController {
     const { id, role } = identity(res);
     const profile = await PersonalProfileService.find(id, role);
     if (!profile) return missing(res);
-    render(req, res, { values: profile });
+    render(req, res, {
+      values: profile,
+      accountNotice: takeAccountNotice(
+        req,
+        role === USER_ROLE.CLIENT ? '/client/profile' : '/delivery/profile',
+      ),
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -85,6 +92,8 @@ export class PersonalProfileController {
       if (!(error instanceof InvalidImageError)) throw error;
       return render(req, res, { ...data, errors: { image: error.message } }, 422);
     }
-    res.redirect(303, role === USER_ROLE.CLIENT ? '/client/profile' : '/delivery/profile');
+    const path = role === USER_ROLE.CLIENT ? '/client/profile' : '/delivery/profile';
+    setAccountNotice(req, path, 'Tus datos se guardaron correctamente.');
+    res.redirect(303, path);
   }
 }

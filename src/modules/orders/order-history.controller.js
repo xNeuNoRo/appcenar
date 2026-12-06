@@ -3,7 +3,7 @@ import { deliveryActor, deliveryView } from '../delivery/delivery.presenter.js';
 import { commerceActor, commerceView } from '../commerce/commerce.presenter.js';
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
 import { OrderHistoryService } from './order-history.service.js';
-import { parseOrderHistoryQuery } from './order-history.query.js';
+import { clientHistorySuffix, parseOrderHistoryQuery } from './order-history.query.js';
 
 /** @typedef {import('./order-history.service.js').OrderAudience} OrderAudience */
 
@@ -19,7 +19,7 @@ async function list(req, res, audience) {
   let query;
   try {
     query = parseOrderHistoryQuery(
-      audience === 'commerce' ? req.query : { cursor: req.query.cursor },
+      audience === 'delivery' ? { cursor: req.query.cursor } : req.query,
     );
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
@@ -27,7 +27,17 @@ async function list(req, res, audience) {
     return;
   }
   const data = await OrderHistoryService.list(audience, actor(res, audience), query);
-  if (audience === 'client') return renderClient(req, res, 'orders', 'Mis pedidos', data);
+  if (audience === 'client') {
+    const suffix = clientHistorySuffix(query);
+    return renderClient(req, res, 'orders', 'Mis pedidos', {
+      ...data,
+      rows: data.rows.map((row) => ({ ...row, href: row.href + suffix })),
+      firstUrl: query.cursor
+        ? '/client/orders' + clientHistorySuffix({ ...query, cursor: null })
+        : null,
+      pageCount: data.rows.length,
+    });
+  }
   if (audience === 'delivery')
     return res.render('delivery/home', deliveryView(req, 'Delivery', data));
   res.render('commerce/home', commerceView(req, 'Comercio', data));
@@ -43,8 +53,15 @@ async function detail(req, res, audience) {
     });
     return;
   }
-  if (audience === 'client')
-    return renderClient(req, res, 'order-detail', 'Detalle del pedido', data);
+  if (audience === 'client') {
+    let backUrl = data.backUrl;
+    try {
+      backUrl += clientHistorySuffix(parseOrderHistoryQuery(req.query));
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+    }
+    return renderClient(req, res, 'order-detail', 'Detalle del pedido', { ...data, backUrl });
+  }
   if (audience === 'delivery')
     return res.render('delivery/order-detail', deliveryView(req, 'Detalle del pedido', data));
   res.render('commerce/order-detail', commerceView(req, 'Detalle del pedido', data));

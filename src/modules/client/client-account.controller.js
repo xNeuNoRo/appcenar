@@ -1,4 +1,5 @@
 import { matchedData, validationResult } from 'express-validator';
+import { setAccountNotice, takeAccountNotice } from '../auth/auth.session.js';
 import { clientActor, renderClient } from './client.presenter.js';
 import { AddressService } from './address.service.js';
 import { FavoriteService } from './favorite.service.js';
@@ -48,7 +49,10 @@ export class ClientAccountController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async addresses(req, res) {
     const rows = await AddressService.list(clientActor(res));
-    renderClient(req, res, 'addresses', 'Mis direcciones', { rows });
+    renderClient(req, res, 'addresses', 'Mis direcciones', {
+      rows,
+      accountNotice: takeAccountNotice(req, '/client/addresses'),
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -100,6 +104,11 @@ export class ClientAccountController {
       const separator = context.checkoutUrl.includes('?') ? '&' : '?';
       return res.redirect(303, context.checkoutUrl + separator + 'addressId=' + saved);
     }
+    setAccountNotice(
+      req,
+      '/client/addresses',
+      editing ? 'Dirección actualizada.' : 'Dirección creada.',
+    );
     res.redirect(303, '/client/addresses');
   }
 
@@ -119,6 +128,7 @@ export class ClientAccountController {
   static async removeAddress(req, res) {
     if (!validationResult(req).isEmpty()) return res.sendStatus(422);
     if (!(await AddressService.remove(clientActor(res), req.params.id))) return missing(res);
+    setAccountNotice(req, '/client/addresses', 'Dirección eliminada.');
     res.redirect(303, '/client/addresses');
   }
 
@@ -129,6 +139,7 @@ export class ClientAccountController {
       rows,
       availableCount: rows.filter((row) => row.available).length,
       unavailableCount: rows.filter((row) => !row.available).length,
+      accountNotice: takeAccountNotice(req, '/client/favorites'),
     });
   }
 
@@ -146,6 +157,7 @@ export class ClientAccountController {
   static async removeFavorite(req, res) {
     if (!validationResult(req).isEmpty()) return res.sendStatus(422);
     if (!(await FavoriteService.remove(clientActor(res), req.params.id))) return missing(res);
+    setAccountNotice(req, '/client/favorites', 'Comercio retirado de tus favoritos.');
     res.redirect(303, '/client/favorites');
   }
 }

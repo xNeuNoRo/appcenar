@@ -5,6 +5,7 @@ import { isClientResourceId } from '../client/marketplace.query.js';
 import { formatPrice } from '../commerce/price.js';
 import {
   ORDER_PAGE_SIZE,
+  clientOrderProgress,
   encodeOrderCursor,
   formatOrderDate,
   statusLabel,
@@ -98,7 +99,7 @@ export class OrderHistoryService {
   static async detail(audience, actorId, orderId) {
     if (!isClientResourceId(orderId)) return null;
     // Solo el repartidor asignado puede leer la dirección mientras el pedido está en proceso.
-    /** @type {(Summary & {subtotalCents: number, itbisBasisPoints: number, itbisAmountCents: number, address?: {name: string, description: string} | null, lines: {productId: mongoose.Types.ObjectId, name: string, priceCents: number}[]})[]} */
+    /** @type {(Summary & {subtotalCents: number, itbisBasisPoints: number, itbisAmountCents: number, assignedAt?: Date, completedAt?: Date, address?: {name: string, description: string} | null, lines: {productId: mongoose.Types.ObjectId, name: string, priceCents: number}[]})[]} */
     const rows = await Order.aggregate([
       { $match: { ...owner(audience, actorId), _id: new mongoose.Types.ObjectId(orderId) } },
       {
@@ -110,6 +111,7 @@ export class OrderHistoryService {
           'lines.productId': 1,
           'lines.name': 1,
           'lines.priceCents': 1,
+          ...(audience === 'client' ? { assignedAt: 1, completedAt: 1 } : {}),
           ...(audience === 'delivery'
             ? {
                 address: {
@@ -132,6 +134,11 @@ export class OrderHistoryService {
       pendingAssignment: audience === 'commerce' && row.status === ORDER_STATUS.PENDING,
       canComplete: audience === 'delivery' && row.status === ORDER_STATUS.IN_PROGRESS,
       address: row.address,
+      ...(audience === 'client'
+        ? {
+            progress: clientOrderProgress(row.status, row.createdAt, row.assignedAt, row.completedAt),
+          }
+        : {}),
       lines: row.lines.map((line) => ({
         name: line.name,
         price: formatPrice(line.priceCents),
