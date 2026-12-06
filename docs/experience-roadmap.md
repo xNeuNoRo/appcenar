@@ -1,0 +1,68 @@
+# Roadmap de experiencia de AppCenar
+
+## Objetivo y decisiones
+
+Reconstruir la experiencia completa, no solamente cambiar la apariencia de los CRUD. Se preserva el documento funcional, los 54 criterios web, las nueve obligaciones técnicas, las reglas de negocio, el monolito MVC SSR, Express, hbs, Bootstrap, MongoDB y Nodemailer. Se permiten mejoras progresivas de interacción sin crear una SPA ni duplicar lógica del servidor. El ZIP histórico es únicamente referencia comparativa de calidad, nunca fuente de implementación. No inventar comercios, métricas, ratings, promociones ni tiempos de entrega en producción.
+
+## Secuencia de trabajo
+
+| Tarea | Alcance | Salida verificable | Estado |
+| --- | --- | --- | --- |
+| UX-00 | Estabilización y auditoría inicial | Inventario completo, baseline, problemas de navegación y compra; CI verde antes de avanzar. | En curso |
+| UX-01 | Identidad y sistema de diseño | Tokens semánticos, escala tipográfica, iconografía, superficies, componentes y muestras renderizadas. | Pendiente |
+| UX-02 | Shells y navegación | Cliente orientado a compra; comercio/admin orientados a operación; delivery mobile-first; rutas activas, teclado, retorno contextual. | Pendiente |
+| UX-03 | Autenticación y onboarding | Login, registro personal/comercial, activación, reenvío, recuperación, reset y resultados; W01–W07. | Pendiente |
+| UX-04 | Marketplace | Inicio, tipos, descubrimiento, comercios, búsqueda, conteos y estados vacíos; W08–W14. | Pendiente |
+| UX-05 | Catálogo y favoritos | Tarjetas, categorías, acciones, imágenes, favoritos y contexto del comercio; W13–W16, W27–W28. | Pendiente |
+| UX-06 | Carrito y checkout | Carrito de un comercio, resumen, dirección, cotización, impuestos, confirmación y conflictos; W17–W20. | Pendiente |
+| UX-07 | Cuenta y seguimiento | Historial y detalle de pedidos, perfil, direcciones, favoritos y eliminación; W21–W28. | Pendiente |
+| UX-08 | Operación del comercio | Pedidos y filtros, priorización, detalle y asignación; W29–W30. | Pendiente |
+| UX-09 | Catálogo del comercio | Perfil, categorías, productos, imágenes, edición y confirmaciones; W31–W38. | Pendiente |
+| UX-10 | Delivery | Pedido activo, dirección autorizada, entrega, historial y perfil; W39–W42. | Pendiente |
+| UX-11 | Dashboard y directorios administrativos | Indicadores reales, tablas, estados y acciones de clientes, deliveries, comercios; W43–W46. | Pendiente |
+| UX-12 | Mantenimientos administrativos | ITBIS, administradores, tipos de comercio, validación y acciones destructivas; W47–W54. | Pendiente |
+| UX-13 | Calidad transversal | Feedback, errores, carga, estados vacíos, accesibilidad, teclado, movimiento reducido, conflictos, desbordamientos y fallback sin JS. | Pendiente |
+| UX-14 | Certificación visual y funcional | Revisar pantallas y estados reales en desktop/móvil; W01–W54, T01–T09, regresión completa y evidencia. | Pendiente |
+| UX-15 | Integración y producción | CI aprobado, revisión, rebase merge, CI de main, limpieza de rama, despliegue certificado, PROD-01 y QA-02. | Pendiente |
+
+## Inventario de vistas (baseline UX-00)
+
+El árbol del commit `cca497fc2e6abbef0df72ed77fe9a60213af09eb` contiene 55 plantillas: 39 vistas funcionales (incluye error), 13 parciales, un layout y dos previews de desarrollo/QA. Las rutas que reutilizan una plantilla deben revisarse por separado (p. ej. directorios de cuatro roles, registros personal/comercial, solicitudes de correo y confirmaciones). No se acepta una captura de preview como evidencia de un flujo real.
+
+| Tarea | Vistas / variantes a revisar |
+| --- | --- |
+| UX-03 | `auth/login`, `register` (personal cliente/delivery y comercio), `registration-complete`, `activate`, `request-link` (activación y recuperación), `reset-password`, `account-result` (éxito/error/expiración) |
+| UX-04 | `client/home`, `client/commerces` (sin resultados, búsqueda y paginación) |
+| UX-05 | `client/catalog`, `client/favorites` (activo/suspendido/vacío) |
+| UX-06 | `client/catalog` (carrito vacío, lleno, otro comercio, no disponible), `client/checkout`, `client/address-form` en contexto de compra |
+| UX-07 | `client/orders`, `client/order-detail`, `client/profile`, `client/addresses`, `client/address-form`, `client/favorites`, `client/account-delete` |
+| UX-08 | `commerce/home` (todos los estados y fecha), `commerce/order-detail` (asignación, falta de repartidor, historial) |
+| UX-09 | `commerce/profile`, `commerce/categories`, `commerce/category-form`, `commerce/products`, `commerce/product-form`, `commerce/delete` (categoría/producto) |
+| UX-10 | `delivery/home`, `delivery/order-detail` (en proceso/completado), `delivery/profile` |
+| UX-11 | `admin/home`, `admin/directory` (clientes, comercios, delivery, administradores) |
+| UX-12 | `admin/administrator-form`, `admin/confirm-state`, `admin/commerce-types`, `admin/commerce-type-form`, `admin/commerce-type-delete`, `admin/settings`, `admin/settings-form` |
+| UX-01/02/13 | `layout`, todos los parciales, `shared/error`, referencias de desarrollo `ui/index` y `ui/preview` |
+
+## Baseline y fricciones detectadas
+
+- Base estable `ee3233faf2354809dd85f874ab0189a8094e5842`: 49 unitarias/HTTP, 63 integración y 42 navegador aprobadas.
+- Incremento `cca497fc2e6abbef0df72ed77fe9a60213af09eb`: navegación operativa visible, actualización SSR del carrito sin recargar documento, retorno contextual tras crear dirección, previsualización de imágenes y progreso de pedido. Integración y 42/42 navegador aprobadas en [CI 47660191682](https://github.com/xNeuNoRo/appcenar/actions/runs/47660191682). Quality bloqueado por formato de dos archivos. No equivale a aceptación visual.
+- El primer rediseño modificaba predominantemente CSS y textos. Hace falta reconstruir jerarquía, navegación, flujos y componentes. El menú operativo oculto había causado una regresión móvil; crear dirección desde checkout llevaba al listado sin retornar a compra. Esas interacciones ya tienen una primera corrección, pendiente de revisión visual y de nuevos casos límite.
+- La cobertura de capturas existente no es una certificación de todas las variantes. Identificar datos representativos, estados de error, vacío y contenido largo; mantener las fixtures efímeras fuera de producción.
+
+## Definition of Done por incremento
+
+1. Identificar pantallas, contratos y criterios W/T afectados, y documentar decisiones no obvias sin acoplar identificadores del roadmap al código productivo.
+2. Implementar la experiencia, conservar autorización/CSRF, persistencia, validaciones y restricciones de dominio; reutilizar componentes, evitar CSS duplicado, dependencias o complejidad sin valor.
+3. Verificar interacción real en navegador, no solo estructura HTML. Probar desktop y móvil (320, 390, 768, 1024 y 1440 px según el flujo), foco/teclado, texto largo, errores, estados vacíos y movimiento reducido. Comprobar operaciones básicas sin JS cuando aplique.
+4. Capturar pantallas reales con datos QA representativos. La revisión visual evalúa composición, jerarquía, densidad, contraste, consistencia y tareas completas. Una ejecución verde o una captura aislada no equivale a revisión visual.
+5. CI completo (formato, lint, JSDoc, unitarias, integración, contenedor y navegador); añadir o ajustar pruebas justificadamente sin debilitar controles.
+6. Mantener el historial granular y registrar resultado, limitaciones y evidencia por incremento. No avanzar una tarea como certificada si hay regresiones o falta evidencia.
+
+## Estrategia de integración
+
+El PR #20 ya contiene cambios transversales sin publicar; se conserva como rama de integración temporal del rediseño, con commits acotados por tarea y revisiones sucesivas. Es una excepción explícita al trunk-based habitual para no promover una experiencia incompleta a producción. No crear ramas permanentes ni reiniciar el PR. El merge a main y eliminación de la rama ocurren únicamente al superar UX-14 y los gates de UX-15. No cambiar producción mientras se revisa la experiencia. Si esta rama crece demasiado, revisar la estrategia antes de introducir más divergencia.
+
+## Certificación final
+
+Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-web.md). Registrar evidencia de los 54 criterios web y nueve obligaciones, incluyendo entrega de correo real, persistencia, administrador y smoke en Railway según [production.md](production.md). La evaluación académica incluye defensa; no prometer puntuación. ApiCenar permanece fuera de este roadmap.

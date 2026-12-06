@@ -22,3 +22,7 @@ El reporte browser-review incluye capturas de rutas reales autenticadas y públi
 ## Renovación de interacciones
 
 El rediseño inicial era predominantemente visual. Se incorpora navegación operativa accesible directamente en móvil, carrito actualizado por respuestas SSR sin recarga, retorno validado al checkout después de crear dirección, vista previa local de imágenes y progreso del pedido. Las operaciones conservan el POST, CSRF y validación del servidor; sin JavaScript el carrito y los formularios siguen utilizables. Se amplían las comprobaciones de navegador de compra, navegación e imágenes. La revisión completa de pantallas, flujos restantes y evidencia visual continúa pendiente; no se certifica el rediseño por el número de archivos o líneas.
+
+## Plan de ejecución
+
+El alcance se divide en el [roadmap de experiencia](experience-roadmap.md), con inventario de vistas, criterios de aceptación y verificación por incremento. La revisión visual sigue abierta.

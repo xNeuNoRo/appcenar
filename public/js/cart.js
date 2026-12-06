@@ -52,7 +52,8 @@ document.addEventListener('submit', async (event) => {
     status.focus({ preventScroll: true });
   } catch {
     // Un fallo de red no permite saber si se ejecutó el POST. Nunca se reenvía automáticamente.
-    feedback.textContent = 'No pudimos confirmar el cambio. Actualiza la página antes de reintentar.';
+    feedback.textContent =
+      'No pudimos confirmar el cambio. Actualiza la página antes de reintentar.';
     feedback.focus({ preventScroll: true });
   } finally {
     view.removeAttribute('aria-busy');

@@ -34,3 +34,7 @@ El alcance académico se conserva en [requirements.md](requirements.md). Cada in
 - No iniciar ApiCenar antes de finalizar la certificación web.
 
 El despliegue continuo se habilitará cuando existan flujos funcionales y configuración de producción. Hasta entonces CI comprueba exclusivamente código y servicios de prueba.
+
+## Reconstrucción de experiencia
+
+El [roadmap de experiencia](experience-roadmap.md) desglosa el rediseño completo, con certificación por flujo y gates de integración. UI-02 y QA-01 no se cierran de nuevo hasta completar su regresión y revisión visual.
