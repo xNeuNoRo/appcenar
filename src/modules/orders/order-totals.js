@@ -6,7 +6,11 @@ export function calculateTotals(prices, itbisBasisPoints) {
   if (!Number.isInteger(itbisBasisPoints) || itbisBasisPoints < 0 || itbisBasisPoints > 10000) {
     throw new RangeError('ITBIS inválido.');
   }
-  if (!prices.length || prices.length > MAX_CART_ITEMS || prices.some((price) => !Number.isSafeInteger(price) || price < 1 || price > 999999999)) {
+  if (
+    !prices.length ||
+    prices.length > MAX_CART_ITEMS ||
+    prices.some((price) => !Number.isSafeInteger(price) || price < 1 || price > 999999999)
+  ) {
     throw new RangeError('Importes inválidos.');
   }
   const subtotalCents = prices.reduce((sum, price) => sum + price, 0);

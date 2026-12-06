@@ -6,7 +6,13 @@ import { isClientResourceId } from '../client/marketplace.query.js';
 /** @param {import('express').Response} res @param {unknown} error @param {string} id */
 function conflict(res, error, id) {
   if (!(error instanceof OrderConflict)) throw error;
-  res.status(409).render('shared/error', { title: 'Pedido no disponible', message: error.message, backUrl: isClientResourceId(id) ? '/client/commerces/' + id : '/client' });
+  res
+    .status(409)
+    .render('shared/error', {
+      title: 'Pedido no disponible',
+      message: error.message,
+      backUrl: isClientResourceId(id) ? '/client/commerces/' + id : '/client',
+    });
 }
 
 /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -66,7 +72,13 @@ export class OrderController {
   static async place(req, res) {
     const id = String(req.params.id);
     try {
-      await OrderService.place(clientActor(res), id, req.body?.cartId, req.body?.addressId, req.body?.quote);
+      await OrderService.place(
+        clientActor(res),
+        id,
+        req.body?.cartId,
+        req.body?.addressId,
+        req.body?.quote,
+      );
     } catch (error) {
       return conflict(res, error, id);
     }

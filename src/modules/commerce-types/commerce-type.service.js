@@ -125,11 +125,15 @@ export class CommerceTypeService {
       const commerceIds = users.map((user) => user._id);
       // El catálogo coordina sus escrituras mediante el documento User.
       await User.deleteMany(filter, { session }).exec();
-      if (await Order.exists({
-        commerceId: { $in: commerceIds },
-        status: { $in: [ORDER_STATUS.PENDING, ORDER_STATUS.IN_PROGRESS] },
-      }).session(session)) {
-        throw new CommerceTypeConflict('No se pueden eliminar comercios con pedidos pendientes o en proceso.');
+      if (
+        await Order.exists({
+          commerceId: { $in: commerceIds },
+          status: { $in: [ORDER_STATUS.PENDING, ORDER_STATUS.IN_PROGRESS] },
+        }).session(session)
+      ) {
+        throw new CommerceTypeConflict(
+          'No se pueden eliminar comercios con pedidos pendientes o en proceso.',
+        );
       }
       await Cart.deleteMany({ commerceId: { $in: commerceIds } }, { session }).exec();
       await Favorite.deleteMany({ commerceId: { $in: commerceIds } }, { session }).exec();
