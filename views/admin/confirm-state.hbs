@@ -1,11 +1,16 @@
-<section class="ac-card ac-confirmation mx-auto ac-register-complete" data-enter>
-  <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/shield-check.svg" alt="" width="24" height="24"></span>
-  <h1 class="h2">{{title}}</h1>
-  <p>¿Estás seguro de que deseas {{actionLabel}} la cuenta de <strong>{{name}}</strong>?</p>
-  <form method="post" action="/admin/{{key}}/{{id}}/state{{suffix}}" class="d-flex flex-wrap justify-content-between gap-3">
-    <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <input type="hidden" name="active" value="{{desired}}">
-    <a class="btn btn-outline-secondary" href="/admin/{{key}}{{suffix}}">Cancelar</a>
-    <button class="btn ac-btn" type="submit">Confirmar</button>
-  </form>
+<section class="ac-admin-confirm" data-enter>
+  <a class="ac-admin-back" href="/admin/{{key}}{{suffix}}"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver al directorio</a>
+  <div class="ac-card ac-admin-confirm-card">
+    <span class="ac-icon-tile{{#if deactivating}} ac-admin-danger-icon{{/if}}"><img class="ac-icon" src="/assets/icons/shield-check.svg" alt="" width="28" height="28"></span>
+    <p class="ac-kicker mb-2">Administración · {{directoryLabel}}</p><h1 class="h2">{{title}}</h1>
+    <p>¿Estás seguro de que deseas {{actionLabel}} esta cuenta?</p>
+    <div class="ac-admin-target"><strong class="text-break">{{name}}</strong><span class="small ac-muted text-break">{{accountEmail}}</span>{{#if deactivating}}{{> status-pill tone="active" label="Actualmente activa"}}{{else}}{{> status-pill tone="inactive" label="Actualmente inactiva"}}{{/if}}</div>
+    <div class="ac-admin-impact mt-3"><img class="ac-icon" src="/assets/icons/shield-check.svg" alt="" width="24" height="24"><p class="small mb-0">{{#if deactivating}}La cuenta perderá el acceso y se revocarán sus sesiones. Los pedidos existentes se conservan; las restricciones de pedidos activos se verifican al confirmar.{{else}}La cuenta recuperará el acceso. Deberá iniciar sesión con sus credenciales vigentes.{{/if}}</p></div>
+    <form method="post" action="/admin/{{key}}/{{id}}/state{{suffix}}" class="ac-admin-editor-actions mt-4">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <input type="hidden" name="active" value="{{desired}}">
+      <a class="btn ac-btn-secondary" href="/admin/{{key}}{{suffix}}">Cancelar</a>
+      <button class="btn {{#if deactivating}}ac-btn-danger{{else}}ac-btn{{/if}}" type="submit">Confirmar</button>
+    </form>
+  </div>
 </section>

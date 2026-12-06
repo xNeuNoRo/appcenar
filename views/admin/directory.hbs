@@ -2,8 +2,9 @@
   <a href="/admin" class="ac-admin-back"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver al dashboard</a>
   <header class="ac-admin-heading">
     <div><p class="ac-kicker mb-2">Administración · Directorios</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-0">{{#if administrators}}Gestiona las cuentas con acceso administrativo.{{else if deliveries}}Consulta las cuentas de reparto y sus entregas completadas.{{else if commerce}}Supervisa los comercios, sus horarios y pedidos recibidos.{{else}}Consulta las cuentas de clientes y sus pedidos registrados.{{/if}}</p></div>
-    {{#if administrators}}<a class="btn ac-btn" href="/admin/administrators/new"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20">Nuevo administrador</a>{{/if}}
+    {{#if administrators}}<a class="btn ac-btn" href="/admin/administrators/new{{suffix}}"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20">Nuevo administrador</a>{{/if}}
   </header>
+  {{> account-notice}}
   <form method="get" action="/admin/{{key}}" class="ac-card ac-admin-filters" aria-label="Filtrar cuentas">
     <div class="ac-field"><label for="directory-search">Buscar cuenta</label><input class="form-control" id="directory-search" name="q" type="search" value="{{filters.q}}" maxlength="160" placeholder="Nombre, usuario o correo"></div>
     <div class="ac-field"><label for="directory-state">Estado</label><select class="form-select" name="state" id="directory-state"><option value="">Todos</option><option value="active" {{#if activeFilter}}selected{{/if}}>Activo</option><option value="inactive" {{#if inactiveFilter}}selected{{/if}}>Inactivo</option></select></div>
@@ -34,7 +35,7 @@
                 <td class="ac-admin-email">{{email}}</td>
                 <td>{{#if active}}{{> status-pill tone="active" label=stateLabel}}{{else}}{{> status-pill tone="inactive" label=stateLabel}}{{/if}}</td>
                 <td>{{#unless self}}<div class="ac-admin-row-actions">
-                  {{#if ../administrators}}<a href="/admin/administrators/{{id}}/edit" class="btn btn-sm btn-outline-secondary">Editar</a>{{/if}}
+                  {{#if ../administrators}}<a href="/admin/administrators/{{id}}/edit{{../suffix}}" class="btn btn-sm btn-outline-secondary">Editar</a>{{/if}}
                   <a href="/admin/{{../key}}/{{id}}/state{{../suffix}}" class="btn btn-sm {{#if active}}btn-outline-danger{{else}}btn-outline-success{{/if}}">{{actionLabel}}</a>
                 </div>{{else}}<span class="ac-muted">—</span>{{/unless}}</td>
               </tr>

@@ -218,3 +218,143 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Formularios administrativos y revisión de operaciones sensibles. */
+.ac-admin-editor {
+  max-width: 64rem;
+  margin-inline: auto;
+}
+
+.ac-admin-setting-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ac-space-4);
+}
+
+.ac-admin-tax-card {
+  display: grid;
+  justify-items: start;
+  gap: var(--ac-space-2);
+  padding: clamp(var(--ac-space-4), 3vw, var(--ac-space-8));
+  border-radius: var(--ac-radius-lg);
+  background: var(--ac-dark);
+  color: #fff;
+}
+
+.ac-admin-tax-card .ac-kicker {
+  color: var(--ac-lime);
+}
+
+.ac-admin-tax-card .btn {
+  background: var(--ac-lime);
+  color: var(--ac-dark);
+  border-color: var(--ac-lime);
+}
+
+.ac-admin-explanation dl > div {
+  padding-block: var(--ac-space-3);
+  border-top: 1px solid var(--ac-border);
+}
+
+.ac-admin-explanation dd {
+  color: var(--ac-muted);
+  margin: var(--ac-space-1) 0 0;
+  font-size: var(--ac-text-sm);
+}
+
+.ac-admin-form-stack {
+  display: grid;
+  gap: var(--ac-space-4);
+}
+
+.ac-admin-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ac-space-3);
+  padding-top: var(--ac-space-3);
+  border-top: 1px solid var(--ac-border);
+}
+
+.ac-admin-editor-actions .btn {
+  min-height: var(--ac-hit);
+}
+
+.ac-admin-full-row {
+  grid-column: 1 / -1;
+}
+
+.ac-admin-impact {
+  display: flex;
+  align-items: start;
+  gap: var(--ac-space-3);
+  padding: var(--ac-space-4);
+  background: var(--ac-info-bg);
+  color: var(--ac-info-ink);
+  border-radius: var(--ac-radius-sm);
+}
+
+.ac-admin-impact img {
+  flex: none;
+}
+
+.ac-admin-impact-danger {
+  background: var(--ac-danger-bg);
+  color: var(--ac-danger-ink);
+}
+
+.ac-admin-danger-icon {
+  background: var(--ac-danger-bg);
+}
+
+.ac-admin-target {
+  display: grid;
+  justify-items: start;
+  gap: var(--ac-space-2);
+  padding: var(--ac-space-4);
+  background: var(--ac-surface-raised);
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  overflow-wrap: anywhere;
+}
+
+.ac-admin-confirm {
+  max-width: 38rem;
+  margin-inline: auto;
+}
+
+.ac-admin-confirm-card {
+  padding: clamp(var(--ac-space-4), 3vw, var(--ac-space-8));
+}
+
+.ac-admin-type-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-3);
+  min-width: 12rem;
+}
+
+.ac-admin-type-item img,
+.ac-admin-type-icon {
+  flex: none;
+  object-fit: contain;
+  background: var(--ac-surface-raised);
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius-sm);
+}
+
+.ac-admin-type-item > div,
+.ac-admin-media {
+  min-width: 0;
+}
+
+@media (max-width: 767.98px) {
+  .ac-admin-setting-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-admin-editor-actions .btn {
+    flex: 1 1 9rem;
+  }
+}

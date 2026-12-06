@@ -1,10 +1,9 @@
-<section data-enter>
-  <p class="ac-kicker">Configuración global</p><h1>Configuración</h1>
-  <p class="ac-muted mb-4">Administra los valores que se aplican a los nuevos pedidos de la plataforma.</p>
-  <article class="ac-card ac-form-panel">
-    <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/percent.svg" alt="" width="24" height="24"></span>
-    <p class="ac-muted mb-1">ITBIS vigente</p><p class="display-5 fw-bold mb-2">{{itbis}} %</p>
-    <p class="ac-muted">Los pedidos anteriores conservan sus importes originales.</p>
-    <a href="/admin/settings/edit" class="btn ac-btn">Editar configuración</a>
-  </article>
+<section class="ac-admin-maintenance" data-enter>
+  <a class="ac-admin-back" href="/admin"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver al dashboard</a>
+  <header class="ac-admin-heading"><div><p class="ac-kicker mb-2">Configuración global</p><h1>Configuración</h1><p class="ac-muted mb-0">Controla el impuesto aplicado a las nuevas compras de la plataforma.</p></div></header>
+  {{> account-notice}}
+  <div class="ac-admin-setting-grid">
+    <article class="ac-admin-tax-card"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/percent.svg" alt="" width="24" height="24"></span><p class="ac-kicker mb-2">ITBIS vigente</p><p class="ac-admin-overview-count mb-3">{{itbis}} %</p><a href="/admin/settings/edit" class="btn ac-btn">Editar configuración <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a></article>
+    <article class="ac-card ac-admin-explanation"><h2 class="h5">Alcance de la configuración</h2><dl class="mb-0"><div><dt>Nuevos pedidos</dt><dd>Se calcula el impuesto con el porcentaje vigente al confirmar.</dd></div><div><dt>Compras en revisión</dt><dd>Si el impuesto cambia, el cliente debe revisar la cotización actualizada.</dd></div><div><dt>Pedidos anteriores</dt><dd>Conservan sus importes e impuestos originales.</dd></div></dl></article>
+  </div>
 </section>

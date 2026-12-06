@@ -1,17 +1,20 @@
-<section class="ac-card ac-form-panel" data-enter>
-  <p class="ac-kicker mb-2">Administradores</p><h1 class="h2">{{title}}</h1>
+<section class="ac-admin-editor" data-enter>
+  <a class="ac-admin-back" href="/admin/administrators{{suffix}}"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a administradores</a>
+  <header class="ac-admin-heading"><div><p class="ac-kicker mb-2">Acceso administrativo</p><h1 class="h2">{{title}}</h1><p class="ac-muted mb-0">Completa los datos de identificación y las credenciales de acceso.</p></div></header>
   {{#if formError}}<div class="alert alert-danger" role="alert">{{formError}}</div>{{/if}}
-  <form method="post" action="{{#if editing}}/admin/administrators/{{id}}/edit{{else}}/admin/administrators/new{{/if}}" class="d-grid gap-4">
+  <form method="post" action="{{#if editing}}/admin/administrators/{{id}}/edit{{else}}/admin/administrators/new{{/if}}{{suffix}}" class="ac-admin-form-stack">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
-    <div class="row g-3">
-      <div class="col-md-6">{{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true}}</div>
-      <div class="col-md-6">{{> field id="lastName" name="lastName" type="text" label="Apellido" value=values.lastName error=errors.lastName required=true}}</div>
-      <div class="col-md-6">{{> field id="nationalId" name="nationalId" type="text" label="Cédula" value=values.nationalId error=errors.nationalId required=true}}</div>
-      <div class="col-md-6">{{> field id="email" name="email" type="email" label="Correo electrónico" value=values.email error=errors.email required=true}}</div>
-      <div class="col-12">{{> field id="username" name="username" type="text" label="Nombre de usuario" value=values.username error=errors.username required=true}}</div>
-    </div>
-    {{#if editing}}<p class="ac-muted mb-0">Define una contraseña nueva. Se revocarán las sesiones anteriores.</p>{{/if}}
-    {{> registration-passwords}}
-    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="/admin/administrators">Volver</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear administrador{{/if}}</button></div>
+    <section class="ac-card"><h2 class="h5 mb-3">Identificación y contacto</h2><div class="row g-3">
+      <div class="col-md-6">{{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true maxlength="80" autocomplete="given-name"}}</div>
+      <div class="col-md-6">{{> field id="lastName" name="lastName" type="text" label="Apellido" value=values.lastName error=errors.lastName required=true maxlength="80" autocomplete="family-name"}}</div>
+      <div class="col-md-6">{{> field id="nationalId" name="nationalId" type="text" label="Cédula" value=values.nationalId error=errors.nationalId required=true maxlength="13" hint="11 dígitos, con o sin guiones."}}</div>
+      <div class="col-md-6">{{> field id="email" name="email" type="email" label="Correo electrónico" value=values.email error=errors.email required=true maxlength="254" autocomplete="email"}}</div>
+      <div class="col-12">{{> field id="username" name="username" type="text" label="Nombre de usuario" value=values.username error=errors.username required=true maxlength="64" autocomplete="username" hint="De 3 a 64 caracteres: letras, números, puntos y guiones."}}</div>
+    </div></section>
+    <section class="ac-card"><h2 class="h5 mb-3">Credenciales de acceso</h2>
+      <div class="ac-admin-impact mb-3"><img class="ac-icon" src="/assets/icons/shield-check.svg" alt="" width="24" height="24"><p class="small mb-0">{{#if editing}}Define una contraseña nueva. Se revocarán las sesiones y enlaces de recuperación anteriores.{{else}}La cuenta tendrá permisos administrativos y acceso habilitado desde su creación.{{/if}}</p></div>
+      {{> registration-passwords}}
+      <div class="ac-admin-editor-actions mt-4"><a class="btn ac-btn-secondary" href="/admin/administrators{{suffix}}">Volver</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear administrador{{/if}}</button></div>
+    </section>
   </form>
 </section>
