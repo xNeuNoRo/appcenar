@@ -90,7 +90,8 @@ test('la biblioteca verifica componentes reales, contraste y adaptación respons
   await expect(page.locator('.ac-metric')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'No disponible' })).toBeDisabled();
 
-  const contrast = await page.locator('[data-status-samples] .ac-status').evaluateAll((elements) => {
+  const statusSamples = page.locator('[data-status-samples] .ac-status');
+  const contrast = await statusSamples.evaluateAll((elements) => {
     /** @param {string} color */
     function luminance(color) {
       const channels = (color.match(/\d+(?:\.\d+)?/g) ?? []).slice(0, 3).map(Number);
