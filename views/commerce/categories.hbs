@@ -15,5 +15,5 @@
       </table>
     </div></div>
     {{#if nextCursor}}<a class="btn btn-outline-secondary mt-3" href="/commerce/categories?cursor={{nextCursor}}">Siguiente página</a>{{/if}}
-  {{else}}{{> empty heading="No hay categorías" message="Crea una categoría para organizar tu catálogo."}}{{/if}}
+  {{else}}{{> empty heading="No hay categorías" message="Crea una categoría para organizar tu catálogo." icon="layers" actionUrl="/commerce/categories/new" actionLabel="Crear categoría"}}{{/if}}
 </section>

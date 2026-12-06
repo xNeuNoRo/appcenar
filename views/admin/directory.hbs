@@ -25,7 +25,7 @@
                 {{#if ../administrators}}<td>{{username}}</td><td>{{nationalId}}</td>{{else}}<td>{{phone}}</td><td class="text-nowrap" data-order-count>{{orderCount}}</td>{{/if}}
                 {{#if ../commerce}}<td>{{openingTime}} – {{closingTime}}</td>{{/if}}
                 <td>{{email}}</td>
-                <td><span class="badge {{#if active}}text-bg-success{{else}}text-bg-secondary{{/if}}">{{stateLabel}}</span></td>
+                <td>{{#if active}}{{> status-pill tone="active" label=stateLabel}}{{else}}{{> status-pill tone="inactive" label=stateLabel}}{{/if}}</td>
                 <td>{{#unless self}}<div class="d-flex flex-wrap gap-2">
                   {{#if ../administrators}}<a href="/admin/administrators/{{id}}/edit" class="btn btn-sm btn-outline-secondary">Editar</a>{{/if}}
                   <a href="/admin/{{../key}}/{{id}}/state" class="btn btn-sm {{#if active}}btn-outline-danger{{else}}btn-outline-success{{/if}}">{{actionLabel}}</a>

@@ -1,5 +1,6 @@
 <div class="ac-field">
-  <label for="{{id}}">{{label}}</label>
-  <input class="form-control{{#if error}} is-invalid{{/if}}" id="{{id}}" name="{{name}}" type="{{type}}" value="{{value}}" placeholder="{{placeholder}}" {{#if autocomplete}}autocomplete="{{autocomplete}}"{{/if}} {{#if required}}required{{/if}} {{#if error}}aria-invalid="true" aria-describedby="{{id}}-error"{{/if}}>
+  <label for="{{id}}">{{label}}{{#if required}} <span class="ac-required" aria-hidden="true">*</span>{{/if}}</label>
+  <input class="form-control{{#if error}} is-invalid{{/if}}" id="{{id}}" name="{{name}}" type="{{type}}" value="{{value}}" placeholder="{{placeholder}}" {{#if autocomplete}}autocomplete="{{autocomplete}}"{{/if}} {{#if required}}required{{/if}} {{#if error}}aria-invalid="true"{{/if}} {{#if error}}aria-describedby="{{id}}-error{{#if hint}} {{id}}-hint{{/if}}"{{else if hint}}aria-describedby="{{id}}-hint"{{/if}}>
   {{#if error}}<p class="invalid-feedback d-block mb-0" id="{{id}}-error">{{error}}</p>{{/if}}
+  {{#if hint}}<p class="ac-field-hint" id="{{id}}-hint">{{hint}}</p>{{/if}}
 </div>

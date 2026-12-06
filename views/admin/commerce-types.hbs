@@ -28,6 +28,6 @@
     </div>
     {{#if nextCursor}}<a class="btn btn-outline-secondary mt-3" href="/admin/commerce-types?cursor={{nextCursor}}">Siguiente página</a>{{/if}}
   {{else}}
-    {{> empty heading="No hay tipos de comercio" message="Crea el primer tipo para habilitar el registro de comercios."}}
+    {{> empty heading="No hay tipos de comercio" message="Crea el primer tipo para habilitar el registro de comercios." icon="store" actionUrl="/admin/commerce-types/new" actionLabel="Crear tipo de comercio"}}
   {{/if}}
 </section>

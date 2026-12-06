@@ -4,22 +4,9 @@
   <p class="ac-muted">Resumen operativo de AppCenar. Supervisa pedidos, catálogo y cuentas desde un solo lugar.</p>
   <h2 class="h4 mt-4 mb-3">Pedidos y catálogo</h2>
   <div class="row g-3">
-    <div class="col-12 col-md-4"><article class="ac-card ac-metric ac-metric-primary h-100" aria-labelledby="total-orders-label">
-      <span class="ac-icon-tile mb-0"><img class="ac-icon" src="/assets/icons/shopping-bag.svg" alt="" width="24" height="24"></span>
-      <h3 class="h6 ac-muted mb-0" id="total-orders-label">Pedidos históricos</h3>
-      <p class="display-6 fw-semibold mb-0" data-metric="orders">{{metrics.orders}}</p>
-    </article></div>
-    <div class="col-12 col-md-4"><article class="ac-card ac-metric h-100" aria-labelledby="today-orders-label">
-      <span class="ac-icon-tile mb-0"><img class="ac-icon" src="/assets/icons/calendar.svg" alt="" width="24" height="24"></span>
-      <h3 class="h6 ac-muted mb-0" id="today-orders-label">Pedidos de hoy</h3>
-      <p class="display-6 fw-semibold mb-1" data-metric="today">{{metrics.today}}</p>
-      <p class="small ac-muted mb-0">{{metrics.date}} · Hora dominicana</p>
-    </article></div>
-    <div class="col-12 col-md-4"><article class="ac-card ac-metric h-100" aria-labelledby="products-label">
-      <span class="ac-icon-tile mb-0"><img class="ac-icon" src="/assets/icons/package.svg" alt="" width="24" height="24"></span>
-      <h3 class="h6 ac-muted mb-0" id="products-label">Productos creados</h3>
-      <p class="display-6 fw-semibold mb-0" data-metric="products">{{metrics.products}}</p>
-    </article></div>
+    <div class="col-12 col-md-4">{{> metric-card id="total-orders" label="Pedidos históricos" icon="shopping-bag" value=metrics.orders metric="orders" primary=true}}</div>
+    <div class="col-12 col-md-4">{{> metric-card id="today-orders" label="Pedidos de hoy" icon="calendar" value=metrics.today metric="today" date=metrics.date}}</div>
+    <div class="col-12 col-md-4">{{> metric-card id="products" label="Productos creados" icon="package" value=metrics.products metric="products"}}</div>
   </div>
   <h2 class="h4 mt-4 mb-3">Cuentas registradas</h2>
   <div class="row g-3">

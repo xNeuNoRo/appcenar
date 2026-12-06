@@ -4,7 +4,7 @@
       <a class="ac-card ac-link-card ac-order-row" href="{{href}}" data-enter>
         <img class="ac-market-logo" src="{{logoUrl}}" alt="" width="64" height="64" loading="lazy">
         <div class="min-w-0">
-          <span class="ac-order-status ac-order-status-{{status}}">{{statusLabel}}</span>
+          {{> status-pill tone=status label=statusLabel}}
           <h3 class="h5 mb-1 mt-2 text-break">{{commerceName}}</h3>
           <time class="ac-muted small" datetime="{{timestamp}}">{{date}}</time>
         </div>

@@ -16,5 +16,5 @@
       </table>
     </div></div>
     {{#if nextCursor}}<a class="btn btn-outline-secondary mt-3" href="/commerce/products?cursor={{nextCursor}}">Siguiente página</a>{{/if}}
-  {{else}}{{> empty heading="No hay productos" message="Agrega tus productos para construir el catálogo."}}{{/if}}
+  {{else}}{{> empty heading="No hay productos" message="Agrega tus productos para construir el catálogo." icon="package" actionUrl="/commerce/products/new" actionLabel="Crear producto"}}{{/if}}
 </section>

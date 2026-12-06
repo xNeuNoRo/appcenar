@@ -1,5 +1,6 @@
 <div class="ac-empty">
-  <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/inbox.svg" alt="" width="24" height="24"></span>
-  <h2 class="h5">{{heading}}</h2>
-  <p class="ac-muted mb-0">{{message}}</p>
+  <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{#if icon}}{{icon}}{{else}}inbox{{/if}}.svg" alt="" width="24" height="24"></span>
+  <h2 class="h5 mb-0">{{heading}}</h2>
+  <p class="ac-empty-copy">{{message}}</p>
+  {{#if actionUrl}}<a class="btn ac-btn mt-3" href="{{actionUrl}}">{{actionLabel}}</a>{{/if}}
 </div>
