@@ -95,6 +95,29 @@ export class OrderHistoryService {
     };
   }
 
+  /**
+   * Conteos reales del comercio para el día seleccionado, independientes
+   * del estado y cursor de la página. Usa el índice de comercio y fecha.
+   * @param {string} commerceId
+   * @param {HistoryQuery} query
+   */
+  static async commerceCounts(commerceId, query) {
+    const filter = {
+      commerceId: new mongoose.Types.ObjectId(commerceId),
+      ...(query.dateRange ? { createdAt: query.dateRange } : {}),
+    };
+    /** @type {{_id: import('./order.constants.js').OrderStatus, count: number}[]} */
+    const rows = await Order.aggregate([
+      { $match: filter },
+      { $group: { _id: '$status', count: { $sum: 1 } } },
+    ]).exec();
+    return Object.values(ORDER_STATUS).map((status) => ({
+      value: status,
+      label: statusLabel(status),
+      count: rows.find((row) => row._id === status)?.count ?? 0,
+    }));
+  }
+
   /** @param {OrderAudience} audience @param {string} actorId @param {unknown} orderId */
   static async detail(audience, actorId, orderId) {
     if (!isClientResourceId(orderId)) return null;
@@ -111,7 +134,7 @@ export class OrderHistoryService {
           'lines.productId': 1,
           'lines.name': 1,
           'lines.priceCents': 1,
-          ...(audience === 'client' ? { assignedAt: 1, completedAt: 1 } : {}),
+          ...(audience !== 'delivery' ? { assignedAt: 1, completedAt: 1 } : {}),
           ...(audience === 'delivery'
             ? {
                 address: {
@@ -134,7 +157,7 @@ export class OrderHistoryService {
       pendingAssignment: audience === 'commerce' && row.status === ORDER_STATUS.PENDING,
       canComplete: audience === 'delivery' && row.status === ORDER_STATUS.IN_PROGRESS,
       address: row.address,
-      ...(audience === 'client'
+      ...(audience !== 'delivery'
         ? {
             progress: clientOrderProgress(
               row.status,

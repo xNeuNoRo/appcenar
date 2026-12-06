@@ -21,7 +21,7 @@ test('seguimiento refleja el estado real sin inventar fechas de hitos', () => {
 
 test('contexto de historial serializa exclusivamente filtros validados', () => {
   const filters = history.parseOrderHistoryQuery({ status: 'pending', date: '2026-12-05' });
-  assert.equal(history.clientHistorySuffix(filters), '?status=pending&date=2026-12-05');
+  assert.equal(history.orderHistorySuffix(filters), '?status=pending&date=2026-12-05');
   const invalid = { cursor: 'https://example.test' };
   assert.throws(() => history.parseOrderHistoryQuery(invalid), RangeError);
 });

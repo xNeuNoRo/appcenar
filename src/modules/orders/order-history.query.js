@@ -91,7 +91,7 @@ export function parseOrderHistoryQuery(query) {
 }
 
 /** @param {HistoryFilters} query */
-export function clientHistorySuffix(query) {
+export function orderHistorySuffix(query) {
   const params = new URLSearchParams();
   if (query.status) params.set('status', query.status);
   if (query.date) params.set('date', query.date);
@@ -138,4 +138,14 @@ export function clientOrderProgress(status, createdAt, assignedAt, completedAt) 
     timestamp: index <= current && date ? date.toISOString() : null,
     date: index <= current && date ? formatOrderDate(date) : null,
   }));
+}
+
+/** @param {Record<string, unknown>} input */
+export function safeHistorySuffix(input) {
+  try {
+    return orderHistorySuffix(parseOrderHistoryQuery(input));
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    return '';
+  }
 }

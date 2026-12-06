@@ -1,4 +1,7 @@
-import { commerceActor, commerceView } from '../commerce/commerce.presenter.js';
+import { commerceActor } from '../commerce/commerce.presenter.js';
+import { setAccountNotice } from '../auth/auth.session.js';
+import { commerceOrderView } from './commerce-order.presenter.js';
+import { safeHistorySuffix } from './order-history.query.js';
 import { deliveryActor, deliveryView } from '../delivery/delivery.presenter.js';
 import { OrderHistoryService } from './order-history.service.js';
 import { FulfillmentService } from './fulfillment.service.js';
@@ -18,14 +21,18 @@ export class FulfillmentController {
     const id = String(req.params.id);
     const result = await FulfillmentService.assign(commerceId, id);
     if (result === 'missing') return missing(res);
-    if (result === 'success') return res.redirect(303, '/commerce/orders/' + id);
+    if (result === 'success') {
+      const path = '/commerce/orders/' + id;
+      setAccountNotice(req, path, 'Delivery asignado correctamente.');
+      return res.redirect(303, path + safeHistorySuffix(req.query));
+    }
     const data = await OrderHistoryService.detail('commerce', commerceId, id);
     if (!data) return missing(res);
     const actionError =
       result === 'unavailable'
         ? 'No hay delivery disponible en este momento. Intenta más tarde.'
         : 'El pedido ya no puede asignarse. Revisa su estado.';
-    const view = commerceView(req, 'Detalle del pedido', { ...data, actionError });
+    const view = commerceOrderView(req, data, actionError);
     res.status(409).render('commerce/order-detail', view);
   }
 
