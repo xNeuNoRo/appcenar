@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
@@ -41,12 +42,14 @@ test('cliente: edita su perfil, mantiene direcciones y quita favoritos', async (
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await page.getByRole('link', { name: 'Mi perfil', exact: true }).click();
+    await captureScreen(page, 'cliente-perfil');
     await expect(page.getByLabel('Apellido')).toHaveValue('Apellido QA');
     await page.getByLabel('Nombre', { exact: true }).fill('Nombre editado');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Nombre editado');
     await page.getByRole('link', { name: 'Mis direcciones' }).click();
     await page.getByRole('link', { name: 'Nueva dirección' }).click();
+    await captureScreen(page, 'cliente-direccion-formulario');
     await page.getByLabel('Nombre de la dirección').fill('Casa QA');
     await page.getByLabel('Descripción').fill('Calle de prueba');
     await page.getByRole('button', { name: 'Crear dirección' }).click();
@@ -64,6 +67,7 @@ test('cliente: edita su perfil, mantiene direcciones y quita favoritos', async (
     await expect(page.getByRole('heading', { name: 'No hay direcciones' })).toBeVisible();
     expect(await addresses.countDocuments({ clientId: client.insertedId })).toBe(0);
     await page.getByRole('link', { name: 'Mis favoritos' }).click();
+    await captureScreen(page, 'cliente-favoritos');
     await page.getByRole('link', { name: /Comercio favorito QA.*Ver catálogo/ }).click();
     await expect(page.getByRole('heading', { name: 'Comercio favorito QA' })).toBeVisible();
     await page.getByRole('link', { name: 'Mis favoritos' }).click();

@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import { expect, test } from '@playwright/test';
@@ -51,8 +52,10 @@ test('delivery consulta su pedido, completa la entrega y edita su perfil', async
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/delivery');
+    await captureScreen(page, 'delivery-inicio');
     if (isMobile) await page.setViewportSize({ width: 320, height: 780 });
     await page.getByRole('link', { name: /Comercio de entrega QA/ }).click();
+    await captureScreen(page, 'delivery-detalle');
     await expect(page.getByRole('link', { name: 'Home', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
@@ -65,6 +68,7 @@ test('delivery consulta su pedido, completa la entrega y edita su perfil', async
     expect((await orders.findOne({ _id: order.insertedId }))?.status).toBe('completed');
     await page.getByRole('link', { name: 'Volver a pedidos' }).click();
     await page.getByRole('link', { name: 'Mi perfil' }).click();
+    await captureScreen(page, 'delivery-perfil');
     await expect(page.getByLabel('Apellido')).toHaveValue('Apellido QA');
     await page.getByLabel('Nombre', { exact: true }).fill('Delivery actualizado');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();

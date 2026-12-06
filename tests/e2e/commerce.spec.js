@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
@@ -31,19 +32,23 @@ test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/commerce');
+    await captureScreen(page, 'comercio-inicio');
     await page.getByRole('link', { name: 'Mi perfil', exact: true }).last().click();
+    await captureScreen(page, 'comercio-perfil');
     await page.getByLabel('Teléfono').fill('8095550199');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page.getByLabel('Teléfono')).toHaveValue('8095550199');
     await page.getByRole('link', { name: 'Volver' }).click();
     await page.getByRole('link', { name: 'Categorías', exact: true }).last().click();
     await page.getByRole('link', { name: 'Nueva categoría' }).click();
+    await captureScreen(page, 'comercio-categoria-formulario');
     await page.getByLabel('Nombre', { exact: true }).fill('Entradas');
     await page.getByLabel('Descripción').fill('Descripción de prueba');
     await page.getByRole('button', { name: 'Crear categoría' }).click();
     await expect(page.getByRole('row').filter({ hasText: 'Entradas' })).toBeVisible();
     await page.goto('/commerce/products');
     await page.getByRole('link', { name: 'Nuevo producto' }).click();
+    await captureScreen(page, 'comercio-producto-formulario');
     await page.getByLabel('Nombre', { exact: true }).fill('Empanada QA');
     await page.getByLabel('Descripción').fill('Producto de prueba');
     await page.getByLabel('Precio (RD$)').fill('125.50');

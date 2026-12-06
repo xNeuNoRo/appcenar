@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import { expect, test } from '@playwright/test';
@@ -66,6 +67,7 @@ test('administración muestra indicadores reales y conteos de pedidos por rol', 
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/admin');
+    await captureScreen(page, 'admin-dashboard');
     await expect(page.locator('[data-metric]')).toHaveCount(9);
     for (const metric of await page.locator('[data-metric]').all()) {
       await expect(metric).toHaveText(/^\d+$/);
@@ -84,6 +86,7 @@ test('administración muestra indicadores reales y conteos de pedidos por rol', 
       { path: 'deliveries', email: 'metrics-rider-' + suffix, count: '1' },
     ]) {
       await page.goto('/admin/' + path);
+      await captureScreen(page, 'admin-directorio-' + path);
       const row = page.getByRole('row').filter({ hasText: email + '@example.test' });
       await expect(row.locator('[data-order-count]')).toHaveText(count);
     }

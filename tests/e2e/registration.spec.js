@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
@@ -17,6 +18,7 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
   try {
     await page.goto('/');
     await page.getByRole('link', { name: 'Crear cuenta personal' }).click();
+    await captureScreen(page, 'registro-personal');
     await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toBeVisible();
     await page.getByLabel('Tipo de cuenta').selectOption('Delivery');
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
@@ -35,6 +37,7 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width + 1);
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page).toHaveURL('/register/complete');
+    await captureScreen(page, 'registro-confirmado');
     await expect(page.getByRole('heading', { name: 'Registro recibido' })).toBeVisible();
     const user = await users.findOne({ email });
     expect(user?.role).toBe('Delivery');
@@ -73,6 +76,7 @@ test('registro comercial con tipo real, horario y logo', async ({ page }) => {
     });
     await page.goto('/');
     await page.getByRole('link', { name: 'Registrar mi comercio' }).click();
+    await captureScreen(page, 'registro-comercio');
     await expect(page.getByRole('heading', { name: 'Registra tu comercio' })).toBeVisible();
     await page.getByLabel('Nombre del comercio').fill('Comercio QA');
     await page.getByLabel('Tipo de comercio').selectOption({ label: typeName });

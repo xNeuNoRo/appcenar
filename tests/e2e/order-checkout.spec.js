@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
@@ -74,6 +75,7 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
     }
     await page.getByRole('button', { name: 'Agregar al carrito' }).click();
     await expect(page.getByText('Agregado al carrito')).toBeVisible();
+    await captureScreen(page, 'cliente-carrito');
     await page.getByRole('button', { name: 'Quitar Plato QA' }).click();
     await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
     await page.getByRole('button', { name: 'Agregar al carrito' }).click();
@@ -81,6 +83,7 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
     await expect(page.getByRole('button', { name: 'Pedir' })).toBeDisabled();
     await page.getByRole('radio', { name: /Casa QA/ }).check();
     await expect(page.getByRole('button', { name: 'Pedir' })).toBeEnabled();
+    await captureScreen(page, 'cliente-checkout');
     const metrics = await page
       .locator('body')
       .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));

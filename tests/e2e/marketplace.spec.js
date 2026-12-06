@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
@@ -56,7 +57,9 @@ test('cliente: descubre comercios, busca, guarda favorito y consulta catálogo',
     await page.locator('#password').fill(password);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/client');
+    await captureScreen(page, 'cliente-inicio');
     await page.getByRole('link', { name: typeName }).click();
+    await captureScreen(page, 'cliente-comercios');
     await expect(page.getByText('1 comercios disponibles')).toBeVisible();
     await page.getByLabel('Buscar comercios por nombre').fill('no coincide');
     await page.getByRole('button', { name: 'Buscar' }).click();
@@ -71,6 +74,7 @@ test('cliente: descubre comercios, busca, guarda favorito y consulta catálogo',
       }),
     ).toBe(1);
     await page.getByRole('link', { name: /Café QA/ }).click();
+    await captureScreen(page, 'cliente-catalogo');
     await expect(page.getByRole('heading', { name: 'Bebidas' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Café frío' })).toBeVisible();
     await expect(page.getByText('RD$ 125.50')).toBeVisible();

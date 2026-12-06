@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { randomUUID } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 import { expect, test } from '@playwright/test';
@@ -60,6 +61,7 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
     await page.getByRole('link', { name: 'Mis pedidos' }).click();
     await page.getByRole('link', { name: /Comercio histórico QA/ }).click();
     await expect(page).toHaveURL('/client/orders/' + order.insertedId);
+    await captureScreen(page, 'cliente-detalle');
     await expect(page.getByText('Plato histórico QA')).toBeVisible();
     await expect(page.getByText('RD$ 118.00')).toBeVisible();
     const productImage = page.getByRole('img', { name: 'Imagen de Plato histórico QA' });
@@ -85,6 +87,7 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
     await page.getByRole('button', { name: 'Filtrar' }).click();
     await page.getByRole('link', { name: /Comercio histórico QA/ }).click();
     await expect(page).toHaveURL('/commerce/orders/' + order.insertedId);
+    await captureScreen(page, 'comercio-detalle');
     await expect(page.getByText('Plato histórico QA')).toBeVisible();
     await expect(page.getByText('Pendiente', { exact: true })).toBeVisible();
     const metrics = await page

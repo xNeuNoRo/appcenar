@@ -1,3 +1,4 @@
+import { captureScreen } from './visual.fixture.js';
 import { expect, test } from '@playwright/test';
 
 test('login prioriza el formulario en móvil y conserva el foco visible por teclado', async ({
@@ -6,6 +7,7 @@ test('login prioriza el formulario en móvil y conserva el foco visible por tecl
   await page.setViewportSize({ width: 320, height: 780 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await captureScreen(page, 'login');
   const panel = await page.locator('.ac-auth-panel').boundingBox();
   const story = await page.locator('.ac-auth-story').boundingBox();
   expect(panel).not.toBeNull();
