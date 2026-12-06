@@ -49,6 +49,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: docker compose up -d --wait --wait-timeout 120
       - run: npm run test:integration
+      - name: Smoke production container
+        run: bash scripts/smoke-production-container.sh
       - name: Stop local services
         if: always()
         run: docker compose down -v
