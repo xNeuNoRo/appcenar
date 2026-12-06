@@ -1,0 +1,15 @@
+<section class="ac-delivery-confirm" data-enter>
+  <a class="ac-delivery-back" href="{{refreshUrl}}"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver al pedido</a>
+  <div class="ac-card ac-delivery-confirm-card">
+    <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/check.svg" alt="" width="32" height="32"></span>
+    <p class="ac-kicker mb-2">Último paso</p><h1 class="h3 mb-3">Confirmar entrega</h1>
+    <p>Confirma que el cliente recibió todos los productos de este pedido.</p>
+    <div class="ac-delivery-confirm-summary"><strong>{{commerceName}}</strong><span>{{itemCount}} productos · RD$ {{total}}</span><span class="small text-break">Referencia: {{id}}</span></div>
+    <p class="small ac-muted mt-3">Al confirmar, el pedido quedará completado, dejará de mostrar la dirección y podrás recibir otra asignación.</p>
+    <form method="post" action="{{completeUrl}}" class="ac-delivery-confirm-actions">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}">
+      <button type="submit" class="btn ac-btn">Confirmar entrega <img class="ac-icon" src="/assets/icons/check.svg" alt="" width="20" height="20"></button>
+      <a href="{{refreshUrl}}" class="btn ac-btn-secondary">Cancelar</a>
+    </form>
+  </div>
+</section>

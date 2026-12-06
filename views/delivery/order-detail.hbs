@@ -1,1 +1,32 @@
-{{> order-detail}}
+<section class="ac-delivery-page" data-enter>
+  <a class="ac-delivery-back" href="{{backUrl}}"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a pedidos</a>
+  <header class="ac-delivery-heading"><div><p class="ac-kicker mb-2">Gestión de entrega</p><h1 class="mb-1">{{title}}</h1><p class="small ac-muted mb-0 text-break">Referencia: {{id}}</p></div><a class="btn ac-btn-secondary" href="{{refreshUrl}}"><img class="ac-icon" src="/assets/icons/refresh-cw.svg" alt="" width="20" height="20">Actualizar estado</a></header>
+  {{> account-notice}}
+  {{#if actionError}}<div class="alert alert-warning" role="alert">{{actionError}}</div>{{/if}}
+  <div class="ac-delivery-detail-head">
+    <div class="ac-delivery-shop"><img class="ac-market-logo" src="{{logoUrl}}" alt="" width="72" height="72"><div>{{> status-pill tone=status label=statusLabel}}<h2 class="h4 mb-1 mt-2">{{commerceName}}</h2><time class="small" datetime="{{timestamp}}">{{date}}</time></div></div>
+  </div>
+  {{#if address}}
+    <section class="ac-card ac-delivery-destination" aria-labelledby="destination-title">
+      <div class="ac-delivery-section-heading"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/map-pin.svg" alt="" width="28" height="28"></span><div><p class="ac-kicker mb-1">Destino autorizado</p><h2 id="destination-title" class="h5 mb-0">Dirección de entrega</h2></div></div>
+      <strong class="h4 text-break">{{address.name}}</strong><p class="ac-delivery-address text-break mb-0">{{address.description}}</p>
+      <p class="small ac-muted mb-0">Usa estas instrucciones únicamente para realizar esta entrega.</p>
+      {{#if canComplete}}<a class="btn ac-btn ac-delivery-complete" href="{{completeUrl}}"><img class="ac-icon" src="/assets/icons/check.svg" alt="" width="22" height="22">Completar pedido</a><p class="small ac-muted mb-0">Confirma solo después de entregar todos los productos.</p>{{/if}}
+    </section>
+  {{else}}
+    <div class="ac-card ac-delivery-privacy"><img class="ac-icon" src="/assets/icons/shield-check.svg" alt="" width="24" height="24"><p class="mb-0">La dirección de entrega no se muestra en pedidos históricos.</p></div>
+  {{/if}}
+  <div class="ac-delivery-detail-grid">
+    <section class="ac-card">
+      <div class="ac-delivery-section-heading"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/package.svg" alt="" width="24" height="24"></span><div><h2 class="h5 mb-1">Productos del pedido</h2><p class="small ac-muted mb-0">{{itemCount}} productos</p></div></div>
+      {{#each lines}}<div class="ac-delivery-product"><img src="{{imageUrl}}" alt="Imagen de {{name}}" width="56" height="56" loading="lazy"><strong class="text-break">{{name}}</strong><span class="text-break">RD$ {{price}}</span></div>{{/each}}
+    </section>
+    <section class="ac-card ac-delivery-totals">
+      <h2 class="h5 mb-3">Resumen del pedido</h2><div><span>Subtotal</span><strong>RD$ {{subtotal}}</strong></div><div><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div><div class="ac-delivery-total"><strong>Total</strong><strong>RD$ {{total}}</strong></div><p class="small ac-muted mb-0">Importe histórico del pedido. No registra un cobro.</p>
+    </section>
+  </div>
+  <section class="ac-card mt-4" aria-label="Progreso del pedido">
+    <h2 class="h5 mb-3">Seguimiento</h2>
+    <ol class="ac-delivery-timeline">{{#each progress}}<li class="{{#if reached}}ac-delivery-step-reached{{/if}}" {{#if current}}aria-current="step"{{/if}}><span><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="20" height="20"></span><div><strong>{{title}}</strong>{{#if reached}}{{#if date}}<time class="small ac-muted d-block" datetime="{{timestamp}}">{{date}}</time>{{/if}}{{else}}<p class="small ac-muted mb-0">Aún no alcanzado</p>{{/if}}</div></li>{{/each}}</ol>
+  </section>
+</section>
