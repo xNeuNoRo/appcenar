@@ -20,7 +20,7 @@ La rúbrica combina web y API. Esta matriz cubre solo las 54 filas funcionales d
 
 ## Matriz funcional web
 
-Todos los grupos están pendientes de certificación integral; el cálculo del impuesto ya tiene pruebas unitarias. Los identificadores se usan para trazabilidad, no como nombres en el código.
+La trazabilidad de los 54 criterios web y las nueve obligaciones técnicas se documenta en [qa-web.md](qa-web.md). La certificación en producción sigue pendiente. Los identificadores se usan para trazabilidad, no como nombres en el código.
 
 | ID | Criterio resumido | Puntos internos |
 | --- | --- | ---: |
