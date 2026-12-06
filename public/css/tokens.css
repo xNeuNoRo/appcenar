@@ -1,18 +1,20 @@
 :root {
-  --ac-ink: #172b25;
-  --ac-muted: #52655c;
-  --ac-brand: #20543d;
-  --ac-brand-hover: #163e2d;
-  --ac-brand-soft: #e7f1e8;
-  --ac-accent: #9c432b;
-  --ac-bg: #f7f6f0;
+  --ac-ink: #162c25;
+  --ac-muted: #53665e;
+  --ac-brand: #176347;
+  --ac-brand-hover: #104832;
+  --ac-brand-soft: #e6f2e9;
+  --ac-dark: #123b2e;
+  --ac-lime: #d9f084;
+  --ac-accent: #b34c29;
+  --ac-bg: #f6f7f2;
   --ac-surface: #fff;
-  --ac-border: #dce3d9;
-  --ac-control-border: #788c80;
-  --ac-focus: var(--ac-accent);
-  --ac-radius: 1rem;
-  --ac-radius-sm: 0.625rem;
-  --ac-shadow: 0 8px 28px rgb(23 43 37 / 6%);
+  --ac-border: #dce4dc;
+  --ac-control-border: #84978a;
+  --ac-focus: #a34526;
+  --ac-radius: 1.125rem;
+  --ac-radius-sm: 0.75rem;
+  --ac-shadow: 0 3px 12px rgb(22 44 37 / 4%);
   --ac-fast: 160ms;
   --ac-ease: cubic-bezier(0.2, 0.75, 0.25, 1);
   --bs-body-color: var(--ac-ink);
@@ -21,4 +23,5 @@
   --bs-border-color: var(--ac-border);
   --bs-link-color: var(--ac-brand);
   --bs-link-hover-color: var(--ac-brand-hover);
+  --bs-success-rgb: 23, 99, 71;
 }

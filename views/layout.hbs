@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#20543d">
+    <meta name="theme-color" content="#123b2e">
     <title>{{title}} · AppCenar</title>
     <link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css">
     <link rel="stylesheet" href="/assets/css/tokens.css">
@@ -22,7 +22,7 @@
     <header class="ac-header">
       <div class="ac-container ac-header-inner">
         {{> brand}}
-        {{#if preview}}<span class="ac-chip">Vista de diseño</span>{{else}}<span class="ac-muted small">Pedidos y entregas</span>{{/if}}
+        {{#if preview}}<span class="ac-chip">Vista de diseño</span>{{else}}{{#if currentUser}}<div class="ac-header-context"><span class="ac-account-mark"><img class="ac-icon" src="/assets/icons/user.svg" alt="" width="20" height="20"></span><div><strong>{{currentUser.name}}</strong><span class="d-block">{{#if adminWorkspace}}Administración{{else if commerceWorkspace}}Comercio{{else if deliveryWorkspace}}Delivery{{else}}Mi cuenta{{/if}}</span></div></div>{{else}}<span class="ac-muted small">Tu próxima comida empieza aquí</span>{{/if}}{{/if}}
       </div>
     </header>
     <main id="main-content" class="ac-container ac-main" tabindex="-1">

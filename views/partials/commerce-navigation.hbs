@@ -1,6 +1,7 @@
 <aside class="ac-side">
   <details data-responsive-nav open>
     <summary>Comercio · Navegación</summary>
+    <div class="ac-side-heading"><span class="ac-kicker">Gestión del negocio</span><strong>{{currentUser.name}}</strong></div>
     {{> navigation}}
     <form method="post" action="/logout" class="mt-3">
       <input type="hidden" name="_csrf" value="{{csrfToken}}">

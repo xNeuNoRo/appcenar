@@ -1,16 +1,25 @@
-<section class="ac-hero mb-4" data-enter>
-  <p class="ac-kicker">Explora AppCenar</p>
-  <h1>Hola, {{currentUser.name}}.</h1>
-  <p class="mb-0">¿Qué estás buscando hoy? Elige un tipo de comercio para explorar su catálogo.</p>
+<section class="ac-hero ac-market-hero mb-4" data-enter>
+  <div>
+    <p class="ac-kicker mb-2">Tu marketplace local</p>
+    <h1>Hola, {{currentUser.name}}.</h1>
+    <p class="mb-4">¿Qué se te antoja hoy? Descubre comercios, explora su catálogo y ordena tus favoritos.</p>
+    <a class="btn ac-btn ac-hero-action" href="#types-title">Explorar comercios <img src="/assets/icons/arrow-down.svg" alt="" width="20" height="20"></a>
+  </div>
+  <img src="/assets/images/marketplace-illustration.svg" alt="" width="560" height="400">
 </section>
 <section aria-labelledby="types-title">
-  <h2 id="types-title" class="h4 mb-3">Tipos de comercio</h2>
+  <div class="mb-3">
+    <p class="ac-kicker mb-1">Descubre algo nuevo</p>
+    <h2 id="types-title" class="mb-1">Tipos de comercio</h2>
+    <p class="ac-muted mb-0">Elige una categoría para ver los negocios disponibles.</p>
+  </div>
   {{#if types}}
     <div class="ac-grid">
       {{#each types}}
-        <a href="/client/types/{{id}}" class="ac-card ac-link-card d-flex align-items-center gap-3" data-enter>
-          <img class="ac-market-logo" src="/client/types/{{id}}/icon" alt="" width="64" height="64">
-          <h3 class="h5 mb-0 text-break">{{name}}</h3>
+        <a href="/client/types/{{id}}" class="ac-card ac-link-card ac-category-tile" data-enter>
+          <img class="ac-market-logo" src="/client/types/{{id}}/icon" alt="" width="72" height="72">
+          <div class="min-w-0"><h3 class="h5 mb-1 text-break">{{name}}</h3><span class="ac-muted small">Ver comercios</span></div>
+          <img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20">
         </a>
       {{/each}}
     </div>

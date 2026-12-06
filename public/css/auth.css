@@ -1,7 +1,7 @@
 .ac-auth-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  max-width: 65rem;
+  max-width: 74rem;
   margin-inline: auto;
   border: 1px solid var(--ac-border);
   border-radius: 1.5rem;
@@ -16,20 +16,20 @@
   justify-content: space-between;
   grid-column: 1;
   grid-row: 1;
-  min-height: 31rem;
+  min-height: 37rem;
   padding: clamp(1.5rem, 4vw, 3rem);
-  background: var(--ac-brand);
+  background: var(--ac-dark);
   color: #e1ede4;
-  gap: 3rem;
+  gap: 1.5rem;
 }
 
 .ac-auth-story h2 {
   color: #fff;
-  font-size: clamp(2.3rem, 5vw, 4rem);
+  font-size: clamp(2.5rem, 4.5vw, 4.25rem);
 }
 
 .ac-auth-story .ac-kicker {
-  color: #e1ede4;
+  color: var(--ac-lime);
 }
 
 .ac-auth-brand {
@@ -190,4 +190,45 @@
 
 .ac-register-complete {
   max-width: 36rem;
+}
+
+.ac-auth-illustration {
+  width: 100%;
+  height: auto;
+  max-height: 18rem;
+  object-fit: contain;
+  align-self: center;
+}
+
+.ac-auth-links .ac-auth-link {
+  padding: 0.75rem;
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius-sm);
+  margin-top: 0.5rem;
+  color: var(--ac-ink);
+}
+
+.ac-auth-link:hover {
+  background: var(--ac-brand-soft);
+  border-color: var(--ac-brand);
+}
+
+.ac-register-legend {
+  padding: 0.7rem 0;
+  color: var(--ac-dark);
+}
+
+.ac-register-legend span {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ac-brand-soft);
+}
+
+@media (max-width: 767.98px) {
+  .ac-auth-illustration {
+    max-height: 11rem;
+  }
 }
