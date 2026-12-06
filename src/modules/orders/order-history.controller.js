@@ -18,7 +18,9 @@ function actor(res, audience) {
 async function list(req, res, audience) {
   let query;
   try {
-    query = parseOrderHistoryQuery(audience === 'delivery' ? { cursor: req.query.cursor } : req.query);
+    query = parseOrderHistoryQuery(
+      audience === 'delivery' ? { cursor: req.query.cursor } : req.query,
+    );
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
     res.status(400).render('shared/error', { title: 'Filtros inválidos', message: error.message });

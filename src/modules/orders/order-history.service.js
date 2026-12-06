@@ -136,7 +136,12 @@ export class OrderHistoryService {
       address: row.address,
       ...(audience === 'client'
         ? {
-            progress: clientOrderProgress(row.status, row.createdAt, row.assignedAt, row.completedAt),
+            progress: clientOrderProgress(
+              row.status,
+              row.createdAt,
+              row.assignedAt,
+              row.completedAt,
+            ),
           }
         : {}),
       lines: row.lines.map((line) => ({
