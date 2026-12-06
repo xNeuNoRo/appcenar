@@ -58,14 +58,33 @@ test('cliente: descubre comercios, busca, guarda favorito y consulta catálogo',
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/client');
     await captureScreen(page, 'cliente-inicio');
-    await page.getByRole('link', { name: typeName }).click();
+    await page.getByLabel('Buscar comercios por nombre').fill('Café QA');
+    await page.getByRole('button', { name: 'Buscar' }).click();
+    await expect(page).toHaveURL('/client/commerces?q=Caf%C3%A9+QA');
+    await expect(page.getByRole('link', { name: 'Inicio', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(page.getByRole('link', { name: /Café QA · Ver catálogo/ })).toBeVisible();
+    await captureScreen(page, 'cliente-busqueda-global');
+    const filters = page.getByRole('navigation', { name: 'Filtrar por tipo de comercio' });
+    await filters.getByRole('link', { name: typeName, exact: true }).click();
+    await expect(page.getByLabel('Buscar comercios por nombre')).toHaveValue('Café QA');
+    await expect(filters.getByRole('link', { name: typeName })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await page.getByRole('link', { name: 'Limpiar búsqueda' }).click();
     await captureScreen(page, 'cliente-comercios');
-    await expect(page.getByText('1 comercios disponibles')).toBeVisible();
+    await expect(page.getByText('1 comercio disponible')).toBeVisible();
     await page.getByLabel('Buscar comercios por nombre').fill('no coincide');
     await page.getByRole('button', { name: 'Buscar' }).click();
     await expect(page.getByRole('heading', { name: 'No hay comercios' })).toBeVisible();
+    await captureScreen(page, 'cliente-sin-resultados');
     await page.getByRole('link', { name: 'Limpiar búsqueda' }).click();
     await page.getByRole('button', { name: 'Agregar Café QA a favoritos' }).click();
+    await expect(page).toHaveURL('/client/types/' + type.insertedId);
+    await captureScreen(page, 'cliente-favorito-guardado');
     await expect(page.getByText('Guardado en favoritos')).toBeVisible();
     expect(
       await favorites.countDocuments({

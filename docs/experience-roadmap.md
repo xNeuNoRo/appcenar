@@ -10,9 +10,9 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 | --- | --- | --- | --- |
 | UX-00 | Estabilización y auditoría inicial | Inventario completo, baseline, problemas de navegación y compra; CI verde antes de avanzar. | Estabilización aprobada (CI 47660779270) |
 | UX-01 | Identidad y sistema de diseño | Tokens semánticos, escala tipográfica, iconografía, superficies, componentes y muestras renderizadas. | CI aprobado; revisión de biblioteca y muestras realizada |
-| UX-02 | Shells y navegación | Cliente orientado a compra; comercio/admin orientados a operación; delivery mobile-first; rutas activas, teclado, retorno contextual. | Implementado; CI y revisión visual pendientes |
-| UX-03 | Autenticación y onboarding | Login, registro personal/comercial, activación, reenvío, recuperación, reset y resultados; W01–W07. | Implementado; CI y revisión visual pendientes |
-| UX-04 | Marketplace | Inicio, tipos, descubrimiento, comercios, búsqueda, conteos y estados vacíos; W08–W14. | Pendiente |
+| UX-02 | Shells y navegación | Cliente orientado a compra; comercio/admin orientados a operación; delivery mobile-first; rutas activas, teclado, retorno contextual. | CI aprobado; revisión visual realizada |
+| UX-03 | Autenticación y onboarding | Login, registro personal/comercial, activación, reenvío, recuperación, reset y resultados; W01–W07. | CI aprobado; revisión visual realizada |
+| UX-04 | Marketplace | Inicio, tipos, descubrimiento, comercios, búsqueda, conteos y estados vacíos; W08–W14. | Implementado; CI y revisión visual pendientes |
 | UX-05 | Catálogo y favoritos | Tarjetas, categorías, acciones, imágenes, favoritos y contexto del comercio; W13–W16, W27–W28. | Pendiente |
 | UX-06 | Carrito y checkout | Carrito de un comercio, resumen, dirección, cotización, impuestos, confirmación y conflictos; W17–W20. | Pendiente |
 | UX-07 | Cuenta y seguimiento | Historial y detalle de pedidos, perfil, direcciones, favoritos y eliminación; W21–W28. | Pendiente |
@@ -79,3 +79,6 @@ Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-we
 
 - UX-02: la aserción nueva de etiquetas móviles falló en [CI 47665861831](https://github.com/xNeuNoRo/appcenar/actions/runs/47665861831), con calidad e integración aprobadas. Se conserva la prueba y se utiliza una etiqueta más compacta en móvil para direcciones; pendiente de confirmación en CI.
 - UX-03: siete vistas públicas reconstruidas; registro por etapas sobre un POST multipart único, radios nativos, imagen local, requisitos de contraseña y ciclo de cuenta consistente. Se amplía la regresión real (incluido registro sin JS, errores de login, coincidencia, vuelta entre pasos y enlace consumido). Sin cambios de reglas de negocio ni dependencias. W01–W07 siguen siendo los contratos a verificar; no se declara la certificación hasta aprobar CI e inspección visual.
+
+- UX-02 y UX-03: [CI 47667778847](https://github.com/xNeuNoRo/appcenar/actions/runs/47667778847) completamente aprobado (49 unitarias, 63 integración, 54 navegador). Se recuperaron capturas de autenticación, registro por etapas, ciclo de cuenta y navegación móvil corregida. La revisión del inicio de cliente muestra demasiado espacio consumido por la ilustración y el saludo en móvil; se aborda en UX-04.
+- UX-04: portada y resultados reconstruidos, búsqueda global SSR y por tipo, filtros con término persistente, conteos reales, paginación por cursor, estados vacíos y retorno al mismo contexto al guardar un favorito. Se amplían integración y navegador sin modificar autorización ni añadir dependencias. Pendiente CI y revisión visual del incremento.

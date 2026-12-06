@@ -63,7 +63,8 @@ export class ClientController {
       allTypes: !type,
       action,
       totalLabel: total === 1 ? '1 comercio disponible' : total + ' comercios disponibles',
-      matchingLabel: matching === 1 ? '1 resultado de búsqueda' : matching + ' resultados de búsqueda',
+      matchingLabel:
+        matching === 1 ? '1 resultado de búsqueda' : matching + ' resultados de búsqueda',
       typeLinks: [
         { name: 'Todos', href: marketplaceUrl(null, search), current: !type },
         ...types.map((item) => ({

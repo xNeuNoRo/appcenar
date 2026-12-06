@@ -184,12 +184,19 @@ test('presenta tipos reales y filtra comercios activos del tipo elegido', async 
   assert.match(listing.text, /Café Central/);
   assert.doesNotMatch(listing.text, /Café Oculto|Café Externo|passwordHash|@example.test/);
   const search = await client.get(path).query({ q: 'CENTRAL' }).expect(200);
-  assert.match(search.text, /1 resultados de búsqueda/);
+  assert.match(search.text, /1 resultado de búsqueda/);
   assert.doesNotMatch(search.text, /Tienda/);
   const literal = await client.get(path).query({ q: '.*' }).expect(200);
   assert.match(literal.text, /Tienda \.\*/);
   assert.doesNotMatch(literal.text, /Café Central/);
   await client.get('/client/types/invalid').expect(404);
+  const global = await client.get('/client/commerces').query({ q: 'Café' }).expect(200);
+  assert.match(global.text, /Café Central/);
+  assert.match(global.text, /Café Externo/);
+  assert.doesNotMatch(global.text, /Café Oculto|passwordHash|@example.test/);
+  const globalLiteral = await client.get('/client/commerces').query({ q: '.*' }).expect(200);
+  assert.match(globalLiteral.text, /Tienda \.\*/);
+  assert.doesNotMatch(globalLiteral.text, /Café Central|Café Externo/);
 });
 
 test('agrupa productos reales y restringe imágenes y comercios inactivos', async () => {
@@ -227,6 +234,19 @@ test('favoritos idempotentes, privados y protegidos por CSRF', async () => {
     await client.post(favorite).type('form').send({ _csrf: token, q: 'central' }).expect(303);
   }
   assert.equal(await Favorite.countDocuments({ clientId, commerceId: shopId }), 1);
+  const cursor = '000000000000000000000001';
+  const redirect = await client
+    .post(favorite)
+    .type('form')
+    .send({ _csrf: token, q: 'central', scope: 'all', cursor })
+    .expect(303);
+  assert.equal(redirect.headers.location, '/client/commerces?q=central&cursor=' + cursor);
+  const scoped = await client
+    .post(favorite)
+    .type('form')
+    .send({ _csrf: token, q: 'central', cursor: 'https://example.test', scope: 'invalid' })
+    .expect(303);
+  assert.equal(scoped.headers.location, '/client/types/' + typeId + '?q=central');
   const listing = await client
     .get('/client/types/' + typeId)
     .query({ q: 'Central' })
@@ -247,6 +267,59 @@ test('favoritos idempotentes, privados y protegidos por CSRF', async () => {
     .type('form')
     .send({ _csrf: token })
     .expect(404);
+});
+
+test('paginación mantiene búsqueda, tipo y favorito en la página siguiente', async () => {
+  const type = await CommerceType.create({
+    name: 'Paginación ' + suffix,
+    description: 'QA',
+    icon,
+  });
+  const id = String(type._id);
+  try {
+    const passwordHash = await hashPassword(password);
+    await User.insertMany(
+      Array.from({ length: 25 }, (_, index) => ({
+        name: 'Paginado ' + index,
+        username: 'page-' + index + '-' + suffix,
+        email: 'page-' + index + '-' + suffix + '@example.test',
+        passwordHash,
+        role: USER_ROLE.COMMERCE,
+        active: true,
+        commerceType: id,
+        image: icon,
+      })),
+    );
+    const first = await MarketplaceService.commerces(clientId, id, 'Paginado', undefined);
+    assert.ok(first?.nextCursor);
+    assert.equal(first.total, 25);
+    assert.equal(first.rows.length, 24);
+    const second = await MarketplaceService.commerces(clientId, id, 'Paginado', first.nextCursor);
+    assert.ok(second);
+    assert.equal(second.rows.length, 1);
+    assert.equal(second.nextCursor, null);
+    assert.ok(!first.rows.some((row) => row.id === second.rows[0].id));
+
+    const target = second.rows[0].id;
+    const page = await client
+      .get('/client/types/' + id)
+      .query({ q: 'Paginado', cursor: first.nextCursor })
+      .expect(200);
+    assert.match(page.text, /Primera página/);
+    const redirect = await client
+      .post('/client/types/' + id + '/commerces/' + target + '/favorite')
+      .type('form')
+      .send({ _csrf: token, q: 'Paginado', cursor: first.nextCursor })
+      .expect(303);
+    assert.equal(
+      redirect.headers.location,
+      '/client/types/' + id + '?q=Paginado&cursor=' + first.nextCursor,
+    );
+    const saved = await client.get(redirect.headers.location).expect(200);
+    assert.match(saved.text, /Guardado en favoritos/);
+  } finally {
+    await CommerceTypeService.remove(id);
+  }
 });
 
 test('el borrado del tipo elimina favoritos aun con una creación concurrente', async () => {
