@@ -3,9 +3,9 @@ import { takeAccountNotice } from '../auth/auth.session.js';
 import { ORDER_STATUS } from './order.constants.js';
 import { orderHistorySuffix, safeHistorySuffix } from './order-history.query.js';
 
-/** @typedef {Awaited<ReturnType<import('./order-history.service.js').OrderHistoryService.list>>['rows']} OrderRows */
+/** @typedef {Awaited<ReturnType<typeof import('./order-history.service.js').OrderHistoryService.list>>['rows']} OrderRows */
 /** @typedef {ReturnType<import('./order-history.query.js').parseOrderHistoryQuery>} HistoryQuery */
-/** @typedef {Awaited<ReturnType<import('./order-history.service.js').OrderHistoryService.commerceCounts>>} Counts */
+/** @typedef {Awaited<ReturnType<typeof import('./order-history.service.js').OrderHistoryService.commerceCounts>>} Counts */
 
 /**
  * Los accesos rápidos cambian el filtro, no el orden estable del cursor.
@@ -41,7 +41,7 @@ export function commerceQueueView(rows, query, counts) {
 /**
  * Una sola composición para GET y errores de asignación.
  * @param {import('express').Request} req
- * @param {NonNullable<Awaited<ReturnType<import('./order-history.service.js').OrderHistoryService.detail>>>} data
+ * @param {NonNullable<Awaited<ReturnType<typeof import('./order-history.service.js').OrderHistoryService.detail>>>} data
  * @param {string} [actionError]
  */
 export function commerceOrderView(req, data, actionError) {
