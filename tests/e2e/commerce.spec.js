@@ -1,0 +1,79 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+import sharp from 'sharp';
+import { connectQaDatabase } from './database.fixture.js';
+import { hashPassword } from '../../src/modules/auth/password.js';
+
+test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
+  const username = 'catalog-e2e-' + randomUUID().slice(0, 12);
+  const password = 'Commerce-Catalog-Testing-2026!';
+  const { users, categories, products, close } = await connectQaDatabase();
+  const image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } }).png().toBuffer();
+  const { insertedId } = await users.insertOne({
+    name: 'Comercio QA',
+    username,
+    email: username + '@example.test',
+    passwordHash: await hashPassword(password),
+    role: 'Commerce',
+    active: true,
+    phone: '8095550100',
+    openingTime: '08:00',
+    closingTime: '22:00',
+    image: await sharp(image).webp().toBuffer(),
+  });
+  try {
+    await page.goto('/');
+    await page.getByLabel('Correo o nombre de usuario').fill(username);
+    await page.locator('#password').fill(password);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).click();
+    await expect(page).toHaveURL('/commerce');
+    await page.getByRole('link', { name: 'Mi perfil', exact: true }).last().click();
+    await page.getByLabel('Teléfono').fill('8095550199');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(page.getByLabel('Teléfono')).toHaveValue('8095550199');
+    await page.getByRole('link', { name: 'Volver' }).click();
+    await page.getByRole('link', { name: 'Categorías', exact: true }).last().click();
+    await page.getByRole('link', { name: 'Nueva categoría' }).click();
+    await page.getByLabel('Nombre', { exact: true }).fill('Entradas');
+    await page.getByLabel('Descripción').fill('Descripción de prueba');
+    await page.getByRole('button', { name: 'Crear categoría' }).click();
+    await expect(page.getByRole('row').filter({ hasText: 'Entradas' })).toBeVisible();
+    await page.goto('/commerce/products');
+    await page.getByRole('link', { name: 'Nuevo producto' }).click();
+    await page.getByLabel('Nombre', { exact: true }).fill('Empanada QA');
+    await page.getByLabel('Descripción').fill('Producto de prueba');
+    await page.getByLabel('Precio (RD$)').fill('125.50');
+    await page.getByLabel('Categoría', { exact: true }).selectOption({ label: 'Entradas' });
+    await page.locator('#image').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: image });
+    await page.getByRole('button', { name: 'Crear producto' }).click();
+    const row = page.getByRole('row').filter({ hasText: 'Empanada QA' });
+    await expect(row).toContainText('125.50');
+    await row.getByRole('link', { name: 'Editar' }).click();
+    await expect(page.getByRole('img', { name: 'Imagen actual' })).toBeVisible();
+    await page.getByLabel('Precio (RD$)').fill('130.00');
+    await page.getByRole('button', { name: 'Guardar cambios' }).click();
+    await expect(row).toContainText('130.00');
+    await row.getByRole('link', { name: 'Eliminar' }).click();
+    await page.getByRole('link', { name: 'Cancelar' }).click();
+    await expect(row).toBeVisible();
+    await row.getByRole('link', { name: 'Eliminar' }).click();
+    await page.getByRole('button', { name: 'Confirmar eliminación' }).click();
+    await expect(row).toHaveCount(0);
+    await page.goto('/commerce/categories');
+    await page.getByRole('row').filter({ hasText: 'Entradas' }).getByRole('link', { name: 'Eliminar' }).click();
+    await page.getByRole('button', { name: 'Confirmar eliminación' }).click();
+    await expect(page.getByRole('heading', { name: 'No hay categorías' })).toBeVisible();
+    expect(await products.countDocuments({ commerceId: insertedId })).toBe(0);
+    expect(await categories.countDocuments({ commerceId: insertedId })).toBe(0);
+    const metrics = await page.locator('body').evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
+    expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
+  } finally {
+    try {
+      await products.deleteMany({ commerceId: insertedId });
+      await categories.deleteMany({ commerceId: insertedId });
+      await users.deleteOne({ _id: insertedId });
+    } finally {
+      await close();
+    }
+  }
+});

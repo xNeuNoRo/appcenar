@@ -19,6 +19,8 @@ export async function connectQaDatabase() {
     return {
       users: db.collection('users'),
       commerceTypes: db.collection('commercetypes'),
+      categories: db.collection('categories'),
+      products: db.collection('products'),
       close: () => client.close(),
     };
   } catch (error) {

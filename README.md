@@ -22,7 +22,7 @@ docker compose up -d --wait
 npm run dev
 ```
 
-Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios protegidos son /client, /commerce, /delivery y /admin. El espacio administrativo incluye los directorios de usuarios, mantenimiento de administradores, tipos de comercio y configuración del ITBIS. Los demás módulos se incorporarán en los siguientes incrementos. Las referencias visuales están en /ui (solo development/QA). Consulta [el sistema visual](docs/design.md).
+Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios protegidos son /client, /commerce, /delivery y /admin. El espacio administrativo incluye los directorios de usuarios, mantenimiento de administradores, tipos de comercio y configuración del ITBIS. El espacio de comercio permite editar el perfil y mantener categorías y productos propios. Los pedidos y el catálogo del cliente se incorporarán en los siguientes incrementos. Las referencias visuales están en /ui (solo development/QA). Consulta [el sistema visual](docs/design.md).
 
 | Comando | Función |
 | --- | --- |
@@ -95,7 +95,7 @@ Ejecuta `npm run admin:bootstrap` con NODE_ENV correspondiente al entorno de des
 
 Desde /admin se puede consultar los cuatro directorios (páginas de 30 registros con cursor), crear y editar otros administradores, confirmar cambios de estado y consultar o modificar la configuración global. El administrador no puede editar ni inactivar su propia cuenta. La cédula se normaliza a once dígitos y es única; no se verifica contra un registro civil externo. El formulario de edición exige una contraseña nueva y confirmación, según el documento funcional.
 
-El ITBIS se inicializa en 18% como valor de aplicación configurable; se conserva en centésimas de punto porcentual (1800). Se acepta 0–100% con hasta dos decimales. Los pedidos deberán capturar el valor aplicable al momento de crearlos. No se muestran conteos de pedidos ficticios: estos se incorporarán con el módulo de pedidos y el dashboard de ADMIN-03. El mantenimiento de tipos de comercio permite crear, editar y eliminar tipos con iconos normalizados a WebP. El icono es obligatorio al crear y opcional al editar. El listado usa cursor por ID y conteos agrupados de comercios activos e inactivos. El borrado confirmado elimina físicamente el tipo y los usuarios de comercio asociados en una transacción; sus sesiones dejan de autorizar peticiones. Los futuros módulos deberán ampliar esta cascada para cubrir sus dependencias.
+El ITBIS se inicializa en 18% como valor de aplicación configurable; se conserva en centésimas de punto porcentual (1800). Se acepta 0–100% con hasta dos decimales. Los pedidos deberán capturar el valor aplicable al momento de crearlos. No se muestran conteos de pedidos ficticios: estos se incorporarán con el módulo de pedidos y el dashboard de ADMIN-03. El mantenimiento de tipos de comercio permite crear, editar y eliminar tipos con iconos normalizados a WebP. El icono es obligatorio al crear y opcional al editar. El listado usa cursor por ID y conteos agrupados de comercios activos e inactivos. El borrado confirmado elimina físicamente el tipo, los usuarios de comercio asociados, sus categorías y productos en una transacción; sus sesiones dejan de autorizar peticiones. Los futuros módulos deberán ampliar esta cascada para cubrir sus dependencias.
 
 ## Infraestructura
 
@@ -119,3 +119,7 @@ Los logs no incluyen cuerpos, cookies, URL ni credenciales. La sesión utiliza u
 Consulta [la matriz de requisitos](docs/requirements.md) y [el roadmap](docs/roadmap.md). AppCenar es la web SSR; ApiCenar tendrá su propio contrato REST/JWT. No es una dependencia de la web.
 
 La aplicación aún está en construcción incremental; el deployment y la certificación académica se realizarán al completar los módulos.
+
+## Catálogo del comercio
+
+El perfil permite editar correo, teléfono, horario y logo opcional. Los productos guardan precios enteros en centavos (RD$ 0.01 a RD$ 9,999,999.99) e imágenes WebP. Las consultas y mutaciones se restringen al comercio autenticado. Eliminar una categoría elimina sus productos en la misma transacción, previa confirmación. Las escrituras de catálogo se coordinan con la eliminación del comercio mediante una revisión interna del usuario; los listados paginados excluyen imágenes binarias y resuelven conteos y nombres de categoría por lote. El módulo de pedidos deberá conservar los datos históricos de las líneas.
