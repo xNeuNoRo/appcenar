@@ -28,8 +28,8 @@ export class AddressService {
   static async save(clientId, input, id) {
     const fields = { name: input.name, description: input.description };
     if (id === undefined) {
-      await Address.create({ clientId, ...fields });
-      return true;
+      const address = await Address.create({ clientId, ...fields });
+      return String(address._id);
     }
     if (!isClientResourceId(id)) return false;
     const result = await Address.updateOne(
@@ -37,7 +37,7 @@ export class AddressService {
       { $set: fields },
       { runValidators: true },
     ).exec();
-    return result.matchedCount === 1;
+    return result.matchedCount === 1 ? id : false;
   }
 
   /** @param {string} clientId @param {unknown} id */

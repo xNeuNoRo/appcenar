@@ -2,7 +2,7 @@ import { matchedData, validationResult } from 'express-validator';
 import { clientActor, renderClient } from './client.presenter.js';
 import { AddressService } from './address.service.js';
 import { FavoriteService } from './favorite.service.js';
-import { isClientResourceId } from './marketplace.query.js';
+import { catalogContext, checkoutUrl, isClientResourceId } from './marketplace.query.js';
 
 /** @param {import('express').Response} res */
 function missing(res) {
@@ -31,14 +31,16 @@ function values(req, fields) {
 
 /**
  * El retorno al checkout acepta exclusivamente un ID, nunca una URL del cliente.
- * @param {unknown} commerceId
+ * @param {Record<string, unknown>} input
  * @param {boolean} editing
  */
-function checkoutContext(commerceId, editing) {
+function checkoutContext(input, editing) {
+  const commerceId = input.checkoutCommerceId;
   if (editing || !isClientResourceId(commerceId)) return {};
   return {
     checkoutCommerceId: commerceId,
-    checkoutUrl: '/client/commerces/' + commerceId + '/checkout',
+    catalogContext: catalogContext(input),
+    checkoutUrl: checkoutUrl(commerceId, input),
   };
 }
 
@@ -59,7 +61,7 @@ export class ClientAccountController {
       editing,
       id,
       values: address,
-      ...checkoutContext(req.query.checkoutCommerceId, editing),
+      ...checkoutContext(req.query, editing),
     });
   }
 
@@ -69,7 +71,7 @@ export class ClientAccountController {
     const editing = req.params.id !== undefined;
     const id = editing ? String(req.params.id) : undefined;
     if (editing && !(await AddressService.find(clientId, id))) return missing(res);
-    const context = checkoutContext(req.body?.checkoutCommerceId, editing);
+    const context = checkoutContext(req.body ?? {}, editing);
     const invalid = errors(req);
     if (Object.keys(invalid).length) {
       return renderClient(
@@ -88,15 +90,17 @@ export class ClientAccountController {
       );
     }
     const input = matchedData(req, { locations: ['body'] });
-    if (
-      !(await AddressService.save(
-        clientId,
-        { name: input.name, description: input.description },
-        id,
-      ))
-    )
-      return missing(res);
-    res.redirect(303, context.checkoutUrl ?? '/client/addresses');
+    const saved = await AddressService.save(
+      clientId,
+      { name: input.name, description: input.description },
+      id,
+    );
+    if (!saved) return missing(res);
+    if (context.checkoutUrl) {
+      const separator = context.checkoutUrl.includes('?') ? '&' : '?';
+      return res.redirect(303, context.checkoutUrl + separator + 'addressId=' + saved);
+    }
+    res.redirect(303, '/client/addresses');
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */

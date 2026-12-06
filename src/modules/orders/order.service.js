@@ -57,6 +57,9 @@ export class OrderService {
         subtotal: '0.00',
         ready: false,
         otherCommerce: cart ? String(cart.commerceId) : null,
+        cartId: cart ? String(cart._id) : null,
+        itemCount: cart?.productIds.length ?? 0,
+        hasUnavailable: false,
       };
     }
     const products = await Product.find({ commerceId, _id: { $in: cart.productIds } })
@@ -78,6 +81,9 @@ export class OrderService {
       subtotal: formatPrice(rows.reduce((sum, row) => sum + row.priceCents, 0)),
       ready: rows.length > 0 && rows.every((row) => row.priceCents > 0),
       otherCommerce: null,
+      cartId: String(cart._id),
+      itemCount: rows.length,
+      hasUnavailable: rows.some((row) => row.priceCents <= 0),
     };
   }
 
@@ -120,11 +126,19 @@ export class OrderService {
     });
   }
 
-  /** @param {string} clientId */
-  static async clear(clientId) {
+  /**
+   * El identificador esperado evita borrar un carrito nuevo desde una pestaña antigua.
+   * @param {string} clientId
+   * @param {unknown} expectedCart
+   */
+  static async clear(clientId, expectedCart) {
+    const cartId = requireId(expectedCart);
     return mongoose.connection.transaction(async (session) => {
       await lockClient(clientId, session);
-      await Cart.deleteOne({ clientId }, { session }).exec();
+      const result = await Cart.deleteOne({ clientId, _id: cartId }, { session }).exec();
+      if (!result.deletedCount) {
+        throw new OrderConflict('El carrito cambió. Revisa tu pedido antes de vaciarlo.');
+      }
     });
   }
 
@@ -158,6 +172,12 @@ export class OrderService {
       cartId: String(cart._id),
       quote: quoteHash(String(cart._id), lines, rate),
       commerce: { id: commerceId, name: commerce.name },
+      lines: lines.map((line) => ({
+        id: line.id,
+        name: line.name,
+        price: formatPrice(line.priceCents),
+      })),
+      itemCount: lines.length,
       subtotal: formatPrice(totals.subtotalCents),
       tax: formatPrice(totals.itbisAmountCents),
       total: formatPrice(totals.totalCents),

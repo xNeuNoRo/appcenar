@@ -118,6 +118,7 @@ export class ClientController {
     render(req, res, 'catalog', commerce.name, {
       commerce,
       cart,
+      checkoutHref: '/client/commerces/' + commerce.id + '/checkout' + context.suffix,
       favorite: Boolean(favorite),
       context,
       backUrl,

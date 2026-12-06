@@ -54,3 +54,8 @@ export function catalogContext(input) {
 export function catalogUrl(id, input) {
   return '/client/commerces/' + id + catalogContext(input).suffix;
 }
+
+/** @param {string} id @param {Record<string, unknown>} input */
+export function checkoutUrl(id, input) {
+  return '/client/commerces/' + id + '/checkout' + catalogContext(input).suffix;
+}
