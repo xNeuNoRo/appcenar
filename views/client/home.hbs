@@ -1,29 +1,35 @@
-<section class="ac-hero ac-market-hero mb-4" data-enter>
-  <div>
+<section class="ac-discovery-hero" data-enter>
+  <div class="ac-discovery-copy">
     <p class="ac-kicker mb-2">Tu marketplace local</p>
     <h1>Hola, {{currentUser.name}}.</h1>
-    <p class="mb-4">¿Qué se te antoja hoy? Descubre comercios, explora su catálogo y ordena tus favoritos.</p>
-    <a class="btn ac-btn ac-hero-action" href="#types-title">Explorar comercios <img src="/assets/icons/arrow-down.svg" alt="" width="20" height="20"></a>
+    <p class="ac-discovery-lead">Encuentra lo que se te antoja hoy.</p>
+    {{> marketplace-search action="/client/commerces" search=""}}
+    <p class="ac-discovery-caption">Busca por nombre o explora los tipos de comercio.</p>
   </div>
-  <img src="/assets/images/marketplace-illustration.svg" alt="" width="560" height="400">
+  <img class="ac-discovery-art" src="/assets/images/marketplace-illustration.svg" alt="" width="560" height="400">
 </section>
-<section aria-labelledby="types-title">
-  <div class="mb-3">
-    <p class="ac-kicker mb-1">Descubre algo nuevo</p>
-    <h2 id="types-title" class="mb-1">Tipos de comercio</h2>
-    <p class="ac-muted mb-0">Elige una categoría para ver los negocios disponibles.</p>
+<section class="ac-discovery-section" aria-labelledby="types-title">
+  <div class="ac-section-heading">
+    <div><p class="ac-kicker mb-1">Explora a tu ritmo</p><h2 id="types-title" class="mb-1">Tipos de comercio</h2><p class="ac-muted mb-0">Elige qué quieres descubrir.</p></div>
+    <a class="ac-discovery-all" href="/client/commerces">Ver todos <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>
   </div>
   {{#if types}}
-    <div class="ac-grid">
+    <div class="ac-type-grid">
       {{#each types}}
-        <a href="/client/types/{{id}}" class="ac-card ac-link-card ac-category-tile" data-enter>
-          <img class="ac-market-logo" src="/client/types/{{id}}/icon" alt="" width="72" height="72">
-          <div class="min-w-0"><h3 class="h5 mb-1 text-break">{{name}}</h3><span class="ac-muted small">Ver comercios</span></div>
-          <img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20">
+        <a href="/client/types/{{id}}" class="ac-type-card" aria-label="{{name}}">
+          <span class="ac-type-art"><img src="/client/types/{{id}}/icon" alt="" width="96" height="96" loading="lazy"></span>
+          <span class="ac-type-label"><strong>{{name}}</strong><span>Explorar <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="16" height="16"></span></span>
         </a>
       {{/each}}
     </div>
   {{else}}
-    {{> empty heading="No hay tipos de comercio" message="Todavía no hay tipos de comercio disponibles."}}
+    {{> empty heading="No hay tipos de comercio" message="Todavía no hay tipos de comercio disponibles." icon="store"}}
   {{/if}}
+</section>
+<section class="ac-discovery-section" aria-labelledby="quick-title">
+  <div class="ac-section-heading"><div><p class="ac-kicker mb-1">A tu alcance</p><h2 id="quick-title" class="h4 mb-0">Retoma donde lo dejaste</h2></div></div>
+  <div class="ac-discovery-shortcuts">
+    <a href="/client/favorites" class="ac-shortcut"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="24" height="24"></span><span><strong>Tus favoritos</strong><small>Vuelve a tus comercios guardados</small></span><img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></a>
+    <a href="/client/orders" class="ac-shortcut"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/receipt-text.svg" alt="" width="24" height="24"></span><span><strong>Tus pedidos</strong><small>Consulta el estado y el historial</small></span><img class="ac-icon" src="/assets/icons/chevron-right.svg" alt="" width="20" height="20"></a>
+  </div>
 </section>

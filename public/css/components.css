@@ -308,22 +308,6 @@
   }
 }
 
-.ac-category-tile {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-height: 7.5rem;
-}
-
-.ac-category-tile .ac-market-logo {
-  width: 4.5rem;
-  height: 4.5rem;
-}
-
-.ac-category-tile .ac-icon:last-child {
-  margin-left: auto;
-}
-
 .ac-form-panel {
   max-width: 52rem;
   padding: clamp(1.25rem, 4vw, 2.5rem);

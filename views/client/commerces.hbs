@@ -1,39 +1,60 @@
-<section data-enter>
-  <a href="/client" class="d-inline-flex align-items-center gap-2 mb-3"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a tipos de comercio</a>
-  <p class="ac-kicker">Descubre comercios</p>
-  <div class="d-flex align-items-center gap-3 mb-3"><img class="ac-market-logo" src="/client/types/{{type.id}}/icon" alt="" width="64" height="64"><div class="min-w-0"><h1 class="mb-1">{{type.name}}</h1><p class="ac-muted mb-0">Encuentra tu próximo comercio favorito.</p></div></div>
-  <form method="get" action="/client/types/{{type.id}}" class="ac-card mb-3">
-    <div class="row align-items-end g-3">
-      <div class="col-md-9">{{> field id="search" name="q" type="search" label="Buscar comercios por nombre" value=search placeholder="Escribe el nombre del comercio"}}</div>
-      <div class="col-md-3"><button class="btn ac-btn w-100" type="submit">Buscar</button></div>
+<section class="ac-discovery-results" data-enter>
+  <a href="/client" class="ac-discovery-back"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a tipos de comercio</a>
+  <header class="ac-results-heading">
+    <div class="ac-results-title">
+      {{#if type}}<img class="ac-results-type-icon" src="/client/types/{{type.id}}/icon" alt="" width="72" height="72">{{else}}<span class="ac-results-type-icon"><img class="ac-icon" src="/assets/icons/store.svg" alt="" width="32" height="32"></span>{{/if}}
+      <div><p class="ac-kicker mb-1">Marketplace</p><h1 class="mb-1">{{title}}</h1><p class="ac-muted mb-0">Descubre los negocios disponibles y elige tu próximo pedido.</p></div>
     </div>
-    {{#if search}}<a class="d-inline-block mt-3" href="/client/types/{{type.id}}">Limpiar búsqueda</a>{{/if}}
-  </form>
-  <p class="ac-muted" role="status">{{total}} comercios disponibles{{#if search}} · {{matching}} resultados de búsqueda{{/if}}</p>
+    {{> marketplace-search action=action search=search}}
+  </header>
+  <nav class="ac-type-filter" aria-label="Filtrar por tipo de comercio">
+    {{#each typeLinks}}<a href="{{href}}" {{#if current}}aria-current="page"{{/if}}>{{name}}</a>{{/each}}
+  </nav>
+  <div class="ac-results-toolbar">
+    <div role="status">
+      <h2 class="h4 mb-1">{{#if search}}Resultados para «{{search}}»{{else}}Comercios disponibles{{/if}}</h2>
+      <p class="ac-muted small mb-0">{{totalLabel}}{{#if search}} · {{matchingLabel}}{{/if}}</p>
+    </div>
+    {{#if search}}<a class="btn ac-btn-secondary" href="{{clearUrl}}">Limpiar búsqueda</a>{{/if}}
+  </div>
   {{#if rows}}
-    <div class="ac-grid">
+    <div class="ac-store-grid">
       {{#each rows}}
-        <article class="ac-card ac-market-card" data-enter>
-          <a href="/client/commerces/{{id}}" class="ac-market-link">
-            <img class="ac-market-logo" src="/client/commerces/{{id}}/logo" alt="" width="64" height="64" loading="lazy">
-            <h2 class="h5 text-break mb-1">{{name}}</h2>
-            {{#if openingTime}}<p class="ac-muted small mb-0">{{openingTime}} – {{closingTime}}</p>{{/if}}
-            <span class="d-inline-flex align-items-center gap-2 mt-2 fw-semibold">Ver catálogo <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></span>
+        <article class="ac-store-card">
+          <a href="/client/commerces/{{id}}" class="ac-store-link" aria-label="{{name}} · Ver catálogo">
+            <div class="ac-store-cover">
+              <img class="ac-store-logo" src="/client/commerces/{{id}}/logo" alt="" width="112" height="112" loading="lazy">
+              <span class="ac-store-type">{{typeName}}</span>
+            </div>
+            <div class="ac-store-info">
+              <h3 class="h5 mb-2">{{name}}</h3>
+              {{#if openingTime}}<p class="ac-store-hours"><img class="ac-icon" src="/assets/icons/clock.svg" alt="" width="16" height="16">{{openingTime}} – {{closingTime}}</p>{{else}}<p class="ac-muted small mb-0">Horario no indicado</p>{{/if}}
+              <span class="ac-store-cta">Ver catálogo <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></span>
+            </div>
           </a>
-          {{#if favorite}}
-            <span class="ac-chip"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="18" height="18">Guardado en favoritos</span>
-          {{else}}
-            <form method="post" action="/client/types/{{../type.id}}/commerces/{{id}}/favorite">
-              <input type="hidden" name="_csrf" value="{{../csrfToken}}">
-              <input type="hidden" name="q" value="{{../search}}">
-              <button class="btn btn-outline-secondary w-100" type="submit" aria-label="Agregar {{name}} a favoritos"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="20" height="20"> Agregar a favoritos</button>
-            </form>
-          {{/if}}
+          <div class="ac-store-actions">
+            {{#if favorite}}
+              <span class="ac-chip"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="18" height="18">Guardado en favoritos</span>
+            {{else}}
+              <form method="post" action="/client/types/{{typeId}}/commerces/{{id}}/favorite">
+                <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+                <input type="hidden" name="q" value="{{../search}}">
+                <input type="hidden" name="cursor" value="{{../cursor}}">
+                {{#if ../allTypes}}<input type="hidden" name="scope" value="all">{{/if}}
+                <button class="btn ac-btn-secondary w-100" type="submit" aria-label="Agregar {{name}} a favoritos"><img class="ac-icon" src="/assets/icons/heart.svg" alt="" width="20" height="20"> Guardar favorito</button>
+              </form>
+            {{/if}}
+          </div>
         </article>
       {{/each}}
     </div>
-    {{#if nextUrl}}<a class="btn btn-outline-secondary mt-3" href="{{nextUrl}}">Siguiente página</a>{{/if}}
   {{else}}
-    {{> empty heading="No hay comercios" message="No encontramos comercios disponibles con estos criterios."}}
+    {{#if search}}
+      {{> empty heading="No hay comercios" message="No encontramos coincidencias. Prueba otro nombre o cambia el tipo de comercio." icon="search" actionUrl=clearUrl actionLabel="Ver comercios sin filtro"}}
+    {{else}}
+      {{> empty heading="No hay comercios" message="Todavía no hay comercios disponibles en esta selección." icon="store" actionUrl="/client" actionLabel="Explorar otros tipos"}}
+    {{/if}}
   {{/if}}
+  {{#if firstUrl}}<a class="btn ac-btn-secondary mt-4" href="{{firstUrl}}">Primera página</a>{{/if}}
+  {{#if nextUrl}}<a class="btn ac-btn mt-4" href="{{nextUrl}}">Siguiente página <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>{{/if}}
 </section>

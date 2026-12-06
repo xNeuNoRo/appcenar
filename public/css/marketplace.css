@@ -1,0 +1,436 @@
+/* Descubrimiento: imágenes del comercio, búsqueda SSR y superficies de marca. */
+.ac-discovery-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: var(--ac-space-6);
+  align-items: center;
+  padding: clamp(var(--ac-space-6), 4vw, var(--ac-space-12));
+  background: var(--ac-dark);
+  border-radius: var(--ac-radius-lg);
+  color: #fff;
+}
+
+.ac-discovery-copy {
+  min-width: 0;
+}
+
+.ac-discovery-copy h1 {
+  color: #fff;
+  font-size: var(--ac-heading-lg);
+  overflow-wrap: anywhere;
+  margin-bottom: var(--ac-space-2);
+}
+
+.ac-discovery-copy .ac-kicker {
+  color: var(--ac-lime);
+}
+
+.ac-discovery-lead {
+  color: #e1ede4;
+  font-size: var(--ac-text-lg);
+  margin-bottom: var(--ac-space-6);
+}
+
+.ac-discovery-art {
+  width: 100%;
+  height: auto;
+  max-height: 16rem;
+  object-fit: contain;
+}
+
+.ac-discovery-caption {
+  color: #c8ded0;
+  font-size: var(--ac-text-sm);
+  margin: var(--ac-space-3) 0 0;
+}
+
+.ac-market-search {
+  display: flex;
+  align-items: stretch;
+  gap: var(--ac-space-2);
+  padding: var(--ac-space-2);
+  background: var(--ac-surface);
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  min-width: 0;
+}
+
+.ac-market-search-field {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-2);
+  flex: 1;
+  min-width: 0;
+  padding-inline: var(--ac-space-2);
+}
+
+.ac-market-search-field .ac-icon {
+  flex: none;
+}
+
+.ac-market-search-field input {
+  min-width: 0;
+  min-height: var(--ac-hit);
+  border: 0;
+  padding-inline: var(--ac-space-1);
+  color: var(--ac-ink);
+}
+
+.ac-market-search-field input:focus {
+  box-shadow: none;
+}
+
+.ac-market-search .btn {
+  flex: none;
+}
+
+.ac-discovery-section {
+  margin-top: var(--ac-space-8);
+}
+
+.ac-section-heading,
+.ac-results-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ac-space-3);
+  margin-bottom: var(--ac-space-4);
+}
+
+.ac-discovery-all,
+.ac-discovery-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-space-2);
+  min-height: var(--ac-hit);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.ac-type-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+  gap: var(--ac-space-4);
+}
+
+.ac-type-card {
+  display: grid;
+  grid-template-rows: 8rem 1fr;
+  min-width: 0;
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  background: var(--ac-surface);
+  color: var(--ac-ink);
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.ac-type-art {
+  display: grid;
+  place-items: center;
+  background: var(--ac-brand-soft);
+  padding: var(--ac-space-3);
+}
+
+.ac-type-art img {
+  width: 6rem;
+  height: 6rem;
+  object-fit: contain;
+  border-radius: var(--ac-radius-sm);
+}
+
+.ac-type-label {
+  padding: var(--ac-space-3);
+  display: grid;
+  gap: var(--ac-space-2);
+  overflow-wrap: anywhere;
+}
+
+.ac-type-label > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ac-brand);
+  font-size: var(--ac-text-sm);
+}
+
+.ac-type-card:hover,
+.ac-shortcut:hover {
+  border-color: var(--ac-brand);
+  box-shadow: var(--ac-shadow-raised);
+  color: var(--ac-ink);
+}
+
+.ac-discovery-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--ac-space-3);
+}
+
+.ac-shortcut {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ac-space-3);
+  padding: var(--ac-space-4);
+  border: 1px solid var(--ac-border);
+  background: var(--ac-surface);
+  border-radius: var(--ac-radius);
+  color: var(--ac-ink);
+  text-decoration: none;
+}
+
+.ac-shortcut .ac-icon-tile {
+  margin: 0;
+}
+
+.ac-shortcut strong,
+.ac-shortcut small {
+  display: block;
+}
+
+.ac-shortcut small {
+  color: var(--ac-muted);
+}
+
+.ac-discovery-back {
+  margin-bottom: var(--ac-space-3);
+}
+
+.ac-results-heading {
+  display: grid;
+  gap: var(--ac-space-6);
+  padding: clamp(var(--ac-space-4), 3vw, var(--ac-space-8));
+  border: 1px solid var(--ac-border);
+  background: var(--ac-surface);
+  border-radius: var(--ac-radius-lg);
+}
+
+.ac-results-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-4);
+}
+
+.ac-results-title > div {
+  min-width: 0;
+}
+
+.ac-results-title h1,
+.ac-results-toolbar h2 {
+  overflow-wrap: anywhere;
+}
+
+.ac-results-type-icon {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  flex: none;
+  object-fit: contain;
+  background: var(--ac-brand-soft);
+  border-radius: var(--ac-radius);
+}
+
+.ac-type-filter {
+  display: flex;
+  gap: var(--ac-space-2);
+  overflow-x: auto;
+  padding-block: var(--ac-space-3);
+  margin-block: var(--ac-space-2) var(--ac-space-4);
+  scrollbar-width: thin;
+}
+
+.ac-type-filter a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ac-hit);
+  padding: var(--ac-space-2) var(--ac-space-4);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ac-border);
+  border-radius: 2rem;
+  background: var(--ac-surface);
+  color: var(--ac-ink);
+  text-decoration: none;
+  font-weight: 650;
+  flex: 0 0 auto;
+}
+
+.ac-type-filter a[aria-current='page'] {
+  background: var(--ac-dark);
+  color: #fff;
+  border-color: var(--ac-dark);
+}
+
+.ac-type-filter a:focus-visible {
+  outline-offset: -3px;
+}
+
+.ac-store-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--ac-space-4);
+}
+
+.ac-store-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  background: var(--ac-surface);
+  overflow: hidden;
+}
+
+.ac-store-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  color: var(--ac-ink);
+  text-decoration: none;
+}
+
+.ac-store-link:focus-visible {
+  outline-offset: -3px;
+}
+
+.ac-store-cover {
+  min-height: 9rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--ac-space-6);
+  background: var(--ac-brand-soft);
+}
+
+.ac-store-logo {
+  width: 7rem;
+  height: 7rem;
+  border-radius: var(--ac-radius);
+  object-fit: contain;
+  background: var(--ac-surface);
+}
+
+.ac-store-type {
+  display: block;
+  margin-top: var(--ac-space-2);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--ac-text-xs);
+  color: var(--ac-brand-hover);
+  font-weight: 650;
+  text-align: center;
+}
+
+.ac-store-info {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  padding: var(--ac-space-4);
+  gap: var(--ac-space-2);
+  overflow-wrap: anywhere;
+}
+
+.ac-store-hours {
+  display: flex;
+  align-items: center;
+  gap: var(--ac-space-2);
+  font-size: var(--ac-text-sm);
+  color: var(--ac-muted);
+  margin: 0;
+}
+
+.ac-store-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--ac-space-3);
+  color: var(--ac-brand);
+  font-weight: 700;
+}
+
+.ac-store-link:hover .ac-store-cta {
+  text-decoration: underline;
+}
+
+.ac-store-actions {
+  padding: var(--ac-space-3) var(--ac-space-4);
+  border-top: 1px solid var(--ac-border);
+}
+
+.ac-store-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ac-space-2);
+}
+
+@media (max-width: 767.98px) {
+  .ac-discovery-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--ac-space-4);
+    gap: var(--ac-space-3);
+  }
+
+  .ac-discovery-art {
+    display: none;
+  }
+
+  .ac-discovery-lead {
+    font-size: var(--ac-text-base);
+    margin-bottom: var(--ac-space-3);
+  }
+
+  .ac-market-search .btn .ac-icon {
+    display: none;
+  }
+
+  .ac-market-search-field {
+    padding-inline: 0;
+  }
+
+  .ac-market-search-field .ac-icon {
+    width: 18px;
+  }
+
+  .ac-market-search-field input {
+    font-size: var(--ac-text-sm);
+  }
+
+  .ac-type-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ac-space-3);
+  }
+
+  .ac-type-card {
+    grid-template-rows: 6rem 1fr;
+  }
+
+  .ac-type-art img {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .ac-results-type-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  .ac-results-heading {
+    gap: var(--ac-space-4);
+  }
+}
+
+@media (max-width: 359.98px) {
+  .ac-market-search {
+    flex-wrap: wrap;
+  }
+
+  .ac-market-search-field,
+  .ac-market-search > .btn {
+    flex: 1 1 100%;
+  }
+}
