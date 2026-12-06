@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { decodeOrderCursor, encodeOrderCursor, orderDateRange, parseOrderHistoryQuery, statusLabel } from '../../src/modules/orders/order-history.query.js';
+import {
+  decodeOrderCursor,
+  encodeOrderCursor,
+  orderDateRange,
+  parseOrderHistoryQuery,
+  statusLabel,
+} from '../../src/modules/orders/order-history.query.js';
 
 test('interpreta la fecha civil dominicana como intervalo UTC semiabierto', () => {
   const range = orderDateRange('2026-12-05');

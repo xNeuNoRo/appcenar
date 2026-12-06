@@ -14,7 +14,10 @@ import { USER_ROLE } from '../../src/modules/users/user.constants.js';
 import { hashPassword } from '../../src/modules/auth/password.js';
 import { Order, ORDER_STATUS } from '../../src/modules/orders/order.model.js';
 import { OrderHistoryService } from '../../src/modules/orders/order-history.service.js';
-import { parseOrderHistoryQuery, ORDER_PAGE_SIZE } from '../../src/modules/orders/order-history.query.js';
+import {
+  parseOrderHistoryQuery,
+  ORDER_PAGE_SIZE,
+} from '../../src/modules/orders/order-history.query.js';
 
 const config = loadEnvironment();
 const suffix = randomUUID().slice(0, 12);
@@ -41,18 +44,34 @@ async function login(label) {
   const page = await agent.get('/').expect(200);
   const csrf = /name="_csrf" value="([a-f0-9]{64})"/.exec(page.text);
   assert.ok(csrf);
-  await agent.post('/login').type('form').send({ identifier: label + '-' + suffix, password, _csrf: csrf[1] }).expect(303);
+  await agent
+    .post('/login')
+    .type('form')
+    .send({ identifier: label + '-' + suffix, password, _csrf: csrf[1] })
+    .expect(303);
   return agent;
 }
 
 /** @param {string} clientId @param {string} commerceId @param {string} commerceName @param {import('../../src/modules/orders/order.constants.js').OrderStatus} status @param {string} date */
 async function createOrder(clientId, commerceId, commerceName, status, date) {
   const order = await Order.create({
-    clientId, commerceId, commerceName, commerceLogo: image,
-    address: { addressId: new mongoose.Types.ObjectId(), name: 'Privada', description: 'Dirección confidencial QA' },
+    clientId,
+    commerceId,
+    commerceName,
+    commerceLogo: image,
+    address: {
+      addressId: new mongoose.Types.ObjectId(),
+      name: 'Privada',
+      description: 'Dirección confidencial QA',
+    },
     lines: [{ productId, name: 'Producto histórico QA', priceCents: 10000, image }],
-    itemCount: 1, subtotalCents: 10000, itbisBasisPoints: 1800, itbisAmountCents: 1800, totalCents: 11800,
-    status, createdAt: new Date(date),
+    itemCount: 1,
+    subtotalCents: 10000,
+    itbisBasisPoints: 1800,
+    itbisAmountCents: 1800,
+    totalCents: 11800,
+    status,
+    createdAt: new Date(date),
   });
   return String(order._id);
 }
@@ -61,22 +80,63 @@ beforeAll(async () => {
   assert.equal(config.environment, 'qa');
   const connection = await connectDatabase(config);
   await Promise.all([User.init(), Order.init()]);
-  image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } }).webp().toBuffer();
+  image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } })
+    .webp()
+    .toBuffer();
   const passwordHash = await hashPassword(password);
   for (const { label, role } of [
-    { label: 'client', role: USER_ROLE.CLIENT }, { label: 'other', role: USER_ROLE.CLIENT },
-    { label: 'shop', role: USER_ROLE.COMMERCE }, { label: 'foreign', role: USER_ROLE.COMMERCE },
+    { label: 'client', role: USER_ROLE.CLIENT },
+    { label: 'other', role: USER_ROLE.CLIENT },
+    { label: 'shop', role: USER_ROLE.COMMERCE },
+    { label: 'foreign', role: USER_ROLE.COMMERCE },
     { label: 'delivery', role: USER_ROLE.DELIVERY },
   ]) {
     const username = label + '-' + suffix;
-    const user = await User.create({ username, email: username + '@example.test', name: label, role, active: true, passwordHash, image });
+    const user = await User.create({
+      username,
+      email: username + '@example.test',
+      name: label,
+      role,
+      active: true,
+      passwordHash,
+      image,
+    });
     ids[label] = String(user._id);
   }
-  ownOrder = await createOrder(ids.client, ids.shop, 'Comercio histórico QA', ORDER_STATUS.PENDING, '2026-12-05T04:00:00.000Z');
-  otherOrder = await createOrder(ids.other, ids.shop, 'Segundo pedido QA', ORDER_STATUS.IN_PROGRESS, '2026-12-06T03:59:59.999Z');
-  outsideOrder = await createOrder(ids.client, ids.foreign, 'Comercio ajeno QA', ORDER_STATUS.COMPLETED, '2026-12-06T04:00:00.000Z');
-  await createOrder(ids.other, ids.shop, 'Día siguiente QA', ORDER_STATUS.PENDING, '2026-12-06T04:00:00.000Z');
-  app = createApp({ config, logger: createLogger(config), sessionStore: createSessionStore(connection), isReady: async () => true });
+  ownOrder = await createOrder(
+    ids.client,
+    ids.shop,
+    'Comercio histórico QA',
+    ORDER_STATUS.PENDING,
+    '2026-12-05T04:00:00.000Z',
+  );
+  otherOrder = await createOrder(
+    ids.other,
+    ids.shop,
+    'Segundo pedido QA',
+    ORDER_STATUS.IN_PROGRESS,
+    '2026-12-06T03:59:59.999Z',
+  );
+  outsideOrder = await createOrder(
+    ids.client,
+    ids.foreign,
+    'Comercio ajeno QA',
+    ORDER_STATUS.COMPLETED,
+    '2026-12-06T04:00:00.000Z',
+  );
+  await createOrder(
+    ids.other,
+    ids.shop,
+    'Día siguiente QA',
+    ORDER_STATUS.PENDING,
+    '2026-12-06T04:00:00.000Z',
+  );
+  app = createApp({
+    config,
+    logger: createLogger(config),
+    sessionStore: createSessionStore(connection),
+    isReady: async () => true,
+  });
   for (const label of Object.keys(ids)) agents[label] = await login(label);
 }, 20_000);
 
@@ -102,11 +162,16 @@ test('historial del cliente muestra únicamente sus pedidos y sus datos históri
   assert.match(detail.text, /Producto histórico QA/);
   assert.match(detail.text, /118\.00/);
   assert.doesNotMatch(detail.text, /Dirección confidencial QA|asignación de delivery/);
-  const logo = await agents.client.get(path + '/logo').expect(200).expect('Content-Type', /image\/webp/);
+  const logo = await agents.client
+    .get(path + '/logo')
+    .expect(200)
+    .expect('Content-Type', /image\/webp/);
   assert.equal(Buffer.compare(logo.body, image), 0);
   const product = await agents.client.get(path + '/products/' + productId + '/image').expect(200);
   assert.equal(Buffer.compare(product.body, image), 0);
-  await agents.client.get(path + '/products/' + new mongoose.Types.ObjectId() + '/image').expect(404);
+  await agents.client
+    .get(path + '/products/' + new mongoose.Types.ObjectId() + '/image')
+    .expect(404);
 });
 
 test('comercio filtra por estado y día civil, sin pedidos de otros comercios', async () => {
@@ -116,7 +181,10 @@ test('comercio filtra por estado y día civil, sin pedidos de otros comercios', 
   const day = await agents.shop.get('/commerce').query({ date: '2026-12-05' }).expect(200);
   assert.match(day.text, /Comercio histórico QA|Segundo pedido QA/);
   assert.doesNotMatch(day.text, /Día siguiente QA/);
-  const filtered = await agents.shop.get('/commerce').query({ date: '2026-12-05', status: 'in_progress' }).expect(200);
+  const filtered = await agents.shop
+    .get('/commerce')
+    .query({ date: '2026-12-05', status: 'in_progress' })
+    .expect(200);
   assert.match(filtered.text, /Segundo pedido QA/);
   assert.doesNotMatch(filtered.text, /Comercio histórico QA|Día siguiente QA/);
   await agents.shop.get('/commerce').query({ date: '2026-02-30' }).expect(400);
@@ -133,7 +201,9 @@ test('protege detalles e imágenes de pedidos por propietario y rol', async () =
     await agents.shop.get('/client/orders/' + ownOrder + suffix).expect(403);
     await agents.client.get('/commerce/orders/' + ownOrder + suffix).expect(403);
     await agents.delivery.get('/commerce/orders/' + ownOrder + suffix).expect(403);
-    await request(app).get('/client/orders/' + ownOrder + suffix).expect(303);
+    await request(app)
+      .get('/client/orders/' + ownOrder + suffix)
+      .expect(303);
   }
   await agents.client.get('/client/orders/invalid').expect(404);
   await agents.client.get('/client/orders/' + otherOrder).expect(404);
@@ -144,13 +214,23 @@ test('pagina sin duplicados ni pérdidas cuando todos los pedidos comparten fech
   const date = '2026-12-08T12:00:00.000Z';
   const expected = [];
   for (let i = 0; i < ORDER_PAGE_SIZE + 3; i++) {
-    expected.push(await createOrder(ids.client, ids.shop, 'Paginación QA', ORDER_STATUS.COMPLETED, date));
+    expected.push(
+      await createOrder(ids.client, ids.shop, 'Paginación QA', ORDER_STATUS.COMPLETED, date),
+    );
   }
-  const first = await OrderHistoryService.list('commerce', ids.shop, parseOrderHistoryQuery({ date: '2026-12-08', status: 'completed' }));
+  const first = await OrderHistoryService.list(
+    'commerce',
+    ids.shop,
+    parseOrderHistoryQuery({ date: '2026-12-08', status: 'completed' }),
+  );
   assert.equal(first.rows.length, ORDER_PAGE_SIZE);
   assert.ok(first.nextUrl);
   const url = new URL(first.nextUrl, 'http://localhost');
-  const second = await OrderHistoryService.list('commerce', ids.shop, parseOrderHistoryQuery(Object.fromEntries(url.searchParams)));
+  const second = await OrderHistoryService.list(
+    'commerce',
+    ids.shop,
+    parseOrderHistoryQuery(Object.fromEntries(url.searchParams)),
+  );
   const actual = [...first.rows, ...second.rows].map((row) => row.id);
   assert.deepEqual(actual, expected.sort().reverse());
   assert.equal(second.nextUrl, null);

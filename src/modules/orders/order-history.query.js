@@ -52,7 +52,12 @@ export function decodeOrderCursor(value) {
   const parts = value.split('~');
   const [timestamp, id] = parts;
   const date = new Date(timestamp);
-  if (parts.length !== 2 || !isClientResourceId(id) || !Number.isFinite(date.getTime()) || date.toISOString() !== timestamp) {
+  if (
+    parts.length !== 2 ||
+    !isClientResourceId(id) ||
+    !Number.isFinite(date.getTime()) ||
+    date.toISOString() !== timestamp
+  ) {
     throw new RangeError('Página inválida.');
   }
   return { date, id };
@@ -69,6 +74,10 @@ export function parseOrderHistoryQuery(query) {
     date,
     dateRange: date ? orderDateRange(date) : null,
     cursor: cursor ? decodeOrderCursor(cursor) : null,
-    statuses: Object.entries(statusLabels).map(([value, label]) => ({ value, label, selected: value === status })),
+    statuses: Object.entries(statusLabels).map(([value, label]) => ({
+      value,
+      label,
+      selected: value === status,
+    })),
   };
 }
