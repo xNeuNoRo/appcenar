@@ -1,0 +1,14 @@
+<section class="ac-card" data-enter>
+  <p class="ac-kicker mb-2">Categorías</p><h1 class="h2">{{title}}</h1>
+  {{#if formError}}<div class="alert alert-danger" role="alert">{{formError}}</div>{{/if}}
+  <form method="post" action="{{#if editing}}/commerce/categories/{{id}}/edit{{else}}/commerce/categories/new{{/if}}" class="d-grid gap-4">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    {{> field id="name" name="name" type="text" label="Nombre" value=values.name error=errors.name required=true}}
+    <div class="ac-field">
+      <label for="description">Descripción</label>
+      <textarea class="form-control{{#if errors.description}} is-invalid{{/if}}" id="description" name="description" rows="3" maxlength="500" required {{#if errors.description}}aria-invalid="true" aria-describedby="description-error"{{/if}}>{{values.description}}</textarea>
+      {{#if errors.description}}<p id="description-error" class="invalid-feedback d-block mb-0">{{errors.description}}</p>{{/if}}
+    </div>
+    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="/commerce/categories">Volver</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear categoría{{/if}}</button></div>
+  </form>
+</section>

@@ -30,6 +30,11 @@
           {{> admin-navigation}}
           <div class="ac-preview-content">{{{body}}}</div>
         </div>
+      {{else if commerceWorkspace}}
+        <div class="ac-workspace">
+          {{> commerce-navigation}}
+          <div class="ac-preview-content">{{{body}}}</div>
+        </div>
       {{else}}
         {{{body}}}
       {{/if}}
