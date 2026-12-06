@@ -148,9 +148,12 @@ export class CommerceTypeController {
       if (!(await CommerceTypeService.remove(String(req.params.id)))) return notFound(res);
     } catch (error) {
       if (!(error instanceof CommerceTypeConflict)) throw error;
-      res
-        .status(409)
-        .render('shared/error', { title: 'Eliminación no disponible', message: error.message });
+      const view = adminView(req, 'Eliminación no disponible', {
+        message: error.message,
+        backUrl: typeNavigation(req.query).backUrl,
+        backLabel: 'Volver a tipos de comercio',
+      });
+      res.status(409).render('shared/error', view);
       return;
     }
     setAccountNotice(req, BASE_PATH, 'Tipo de comercio y sus dependencias eliminados.');

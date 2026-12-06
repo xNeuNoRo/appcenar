@@ -44,12 +44,15 @@ function formFailure(error) {
   throw error;
 }
 
-/** @param {import('express').Response} res @param {unknown} error */
-function mutationFailure(res, error) {
+/** @param {import('express').Request} req @param {import('express').Response} res @param {unknown} error @param {'categories' | 'products'} collection */
+function mutationFailure(req, res, error, collection) {
   if (!(error instanceof CatalogConflict)) throw error;
-  res
-    .status(409)
-    .render('shared/error', { title: 'Operación no disponible', message: error.message });
+  const view = commerceView(req, 'Operación no disponible', {
+    message: error.message,
+    backUrl: catalogNavigation(collection, req.query).backUrl,
+    backLabel: 'Volver al listado',
+  });
+  res.status(409).render('shared/error', view);
 }
 
 /** @param {string} commerceId @param {unknown} selected */
@@ -186,7 +189,7 @@ export class CommerceController {
         return notFound(res);
       }
     } catch (error) {
-      return mutationFailure(res, error);
+      return mutationFailure(req, res, error, 'categories');
     }
     const nav = catalogNavigation('categories', req.query);
     setAccountNotice(req, nav.clearUrl, 'Categoría y sus productos eliminados.');
@@ -309,7 +312,7 @@ export class CommerceController {
         return notFound(res);
       }
     } catch (error) {
-      return mutationFailure(res, error);
+      return mutationFailure(req, res, error, 'products');
     }
     const nav = catalogNavigation('products', req.query);
     setAccountNotice(req, nav.clearUrl, 'Producto eliminado.');

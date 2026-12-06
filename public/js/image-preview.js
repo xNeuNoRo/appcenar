@@ -17,7 +17,10 @@ for (const input of document.querySelectorAll('input[type="file"][accept*="image
   caption.className = 'small ac-muted';
   caption.setAttribute('role', 'status');
   preview.append(image, caption);
-  field.append(preview);
+  const feedback = document.createElement('p');
+  feedback.className = 'small ac-image-feedback mb-0';
+  feedback.setAttribute('role', 'status');
+  field.append(preview, feedback);
 
   let revision = 0;
   input.addEventListener('change', () => {
@@ -25,8 +28,16 @@ for (const input of document.querySelectorAll('input[type="file"][accept*="image
     const file = input.files?.[0];
     preview.hidden = true;
     image.removeAttribute('src');
-    if (!file || file.size > 2 * 1024 * 1024) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return;
+    feedback.textContent = '';
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      feedback.textContent = 'La imagen supera los 2 MB. Selecciona un archivo más pequeño.';
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      feedback.textContent = 'Selecciona una imagen JPEG, PNG o WebP.';
+      return;
+    }
 
     const reader = new FileReader();
     reader.addEventListener('load', () => {
@@ -34,6 +45,9 @@ for (const input of document.querySelectorAll('input[type="file"][accept*="image
       image.src = reader.result;
       caption.textContent = file.name + ' · Vista previa';
       preview.hidden = false;
+    });
+    reader.addEventListener('error', () => {
+      if (current === revision) feedback.textContent = 'No se pudo generar la vista previa.';
     });
     reader.readAsDataURL(file);
   });

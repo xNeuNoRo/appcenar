@@ -4,6 +4,7 @@
  * Sin JavaScript, cada formulario mantiene su navegación normal.
  */
 let cartPending = false;
+let cartNeedsRefresh = false;
 
 document.addEventListener('submit', async (event) => {
   const form = event.target;
@@ -12,7 +13,8 @@ document.addEventListener('submit', async (event) => {
   const feedback = view?.querySelector('[data-cart-feedback]');
   if (!(view instanceof HTMLElement) || !(feedback instanceof HTMLElement)) return;
   event.preventDefault();
-  if (cartPending) return;
+  if (cartPending || cartNeedsRefresh) return;
+  const refresh = view.querySelector('[data-cart-refresh]');
 
   const fields = new URLSearchParams();
   for (const [name, value] of new FormData(form)) {
@@ -20,12 +22,19 @@ document.addEventListener('submit', async (event) => {
   }
 
   cartPending = true;
-  const buttons = [...view.querySelectorAll('button[type="submit"]:not(:disabled)')].filter(
-    (button) => button instanceof HTMLButtonElement,
-  );
+  const submitButtons = view.querySelectorAll('[data-cart-mutation] button[type="submit"]:not(:disabled)');
+  const buttons = [...submitButtons].filter((button) => button instanceof HTMLButtonElement);
   for (const button of buttons) button.disabled = true;
   view.setAttribute('aria-busy', 'true');
   feedback.textContent = 'Actualizando tu carrito…';
+
+  /** @param {string} message */
+  const requireRefresh = (message) => {
+    cartNeedsRefresh = true;
+    feedback.textContent = message;
+    if (refresh instanceof HTMLElement) refresh.hidden = false;
+    feedback.focus();
+  };
 
   try {
     const response = await fetch(form.action, {
@@ -41,9 +50,9 @@ document.addEventListener('submit', async (event) => {
       return;
     }
     if (response.status === 409) {
-      feedback.textContent =
-        'Tu carrito cambió o la operación no está disponible. Actualiza el catálogo para revisar el estado actual.';
-      feedback.focus({ preventScroll: true });
+      requireRefresh(
+        'Tu carrito cambió o la operación no está disponible. Actualiza el catálogo para revisar el estado actual.',
+      );
       return;
     }
     if (!response.ok) throw new Error('La operación no pudo confirmarse.');
@@ -58,12 +67,12 @@ document.addEventListener('submit', async (event) => {
     status.focus({ preventScroll: true });
   } catch {
     // Un fallo de red no permite saber si se ejecutó el POST. Nunca se reenvía automáticamente.
-    feedback.textContent =
-      'No pudimos confirmar el cambio. Actualiza la página antes de reintentar.';
-    feedback.focus({ preventScroll: true });
+    requireRefresh('No pudimos confirmar el cambio. Actualiza la página antes de reintentar.');
   } finally {
     view.removeAttribute('aria-busy');
-    for (const button of buttons) button.disabled = false;
+    if (!cartNeedsRefresh) {
+      for (const button of buttons) button.disabled = false;
+    }
     cartPending = false;
   }
 });

@@ -212,7 +212,13 @@ export class AdminController {
       setAccountNotice(req, '/admin/' + req.params.directory, message);
     } catch (error) {
       if (!(error instanceof AdminConflict)) throw error;
-      return errorPage(res, 409, error.message);
+      const suffix = directorySuffix(directoryFilters(req.query));
+      const view = adminView(req, 'Operación no permitida', {
+        message: error.message,
+        backUrl: '/admin/' + req.params.directory + suffix,
+        backLabel: 'Volver al directorio',
+      });
+      return res.status(409).render('shared/error', view);
     }
     const suffix = directorySuffix(directoryFilters(req.query));
     res.redirect(303, '/admin/' + req.params.directory + suffix);

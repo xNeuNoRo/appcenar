@@ -8,13 +8,14 @@ import {
   isClientResourceId,
 } from '../client/marketplace.query.js';
 
-/** @param {import('express').Response} res @param {unknown} error @param {string} id */
-function conflict(res, error, id) {
+/** @param {import('express').Request} req @param {import('express').Response} res @param {unknown} error @param {string} id */
+function conflict(req, res, error, id) {
   if (!(error instanceof OrderConflict)) throw error;
   res.status(409).render('shared/error', {
     title: 'Pedido no disponible',
     message: error.message,
-    backUrl: isClientResourceId(id) ? '/client/commerces/' + id : '/client',
+    backUrl: isClientResourceId(id) ? catalogUrl(id, req.query) : '/client',
+    backLabel: isClientResourceId(id) ? 'Volver al catálogo' : 'Volver al inicio',
   });
 }
 
@@ -59,7 +60,7 @@ export class OrderController {
     try {
       await OrderService.add(clientActor(res), id, req.body?.productId);
     } catch (error) {
-      return conflict(res, error, id);
+      return conflict(req, res, error, id);
     }
     res.redirect(303, catalogUrl(id, req.query));
   }
@@ -70,7 +71,7 @@ export class OrderController {
     try {
       await OrderService.remove(clientActor(res), id, req.body?.productId);
     } catch (error) {
-      return conflict(res, error, id);
+      return conflict(req, res, error, id);
     }
     res.redirect(303, catalogUrl(id, req.query));
   }
@@ -82,7 +83,7 @@ export class OrderController {
     try {
       await OrderService.clear(clientActor(res), req.body?.cartId);
     } catch (error) {
-      return conflict(res, error, id);
+      return conflict(req, res, error, id);
     }
     res.redirect(303, catalogUrl(id, req.query));
   }
@@ -92,7 +93,7 @@ export class OrderController {
     try {
       await checkout(req, res);
     } catch (error) {
-      return conflict(res, error, String(req.params.id));
+      return conflict(req, res, error, String(req.params.id));
     }
   }
 
@@ -113,7 +114,7 @@ export class OrderController {
       try {
         return await checkout(req, res, error.message);
       } catch (refreshError) {
-        return conflict(res, refreshError, id);
+        return conflict(req, res, refreshError, id);
       }
     }
   }
