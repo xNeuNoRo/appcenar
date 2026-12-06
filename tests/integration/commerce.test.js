@@ -64,7 +64,10 @@ async function login(name) {
 
 /** @param {string} path @param {Record<string, string>} data */
 function post(path, data) {
-  return shop.post(path).type('form').send({ _csrf: token, ...data });
+  return shop
+    .post(path)
+    .type('form')
+    .send({ _csrf: token, ...data });
 }
 
 /** @param {string} path @param {Record<string, string>} fields @param {Buffer | null} [image] */
@@ -163,9 +166,15 @@ test('edita únicamente el perfil propio, valida campos y conserva el logo', asy
   await shop.get(base + '/profile').expect(200);
   await multipart(base + '/profile', { ...fields, phone: '' }, null).expect(422);
   await multipart(base + '/profile', { ...fields, openingTime: '25:00' }, null).expect(422);
-  await multipart(base + '/profile', { ...fields, email: 'other-' + suffix + '@example.test' }, null).expect(409);
+  await multipart(
+    base + '/profile',
+    { ...fields, email: 'other-' + suffix + '@example.test' },
+    null,
+  ).expect(409);
   await multipart(base + '/profile', fields, Buffer.from('invalid')).expect(422);
-  await multipart(base + '/profile', { ...fields, role: 'Admin', name: 'Alterado' }, null).expect(303);
+  await multipart(base + '/profile', { ...fields, role: 'Admin', name: 'Alterado' }, null).expect(
+    303,
+  );
   const updated = await User.findById(shopId).select('+image').exec();
   assert.ok(updated?.image);
   assert.equal(updated.email, fields.email);
@@ -173,7 +182,11 @@ test('edita únicamente el perfil propio, valida campos y conserva el logo', asy
   assert.equal(updated.role, USER_ROLE.COMMERCE);
   assert.equal(updated.name, before.name);
   assert.equal(Buffer.compare(updated.image, before.image), 0);
-  const replacement = await sharp({ create: { width: 48, height: 48, channels: 3, background: '#9c432b' } }).png().toBuffer();
+  const replacement = await sharp({
+    create: { width: 48, height: 48, channels: 3, background: '#9c432b' },
+  })
+    .png()
+    .toBuffer();
   await multipart(base + '/profile', fields, replacement).expect(303);
   const logo = await shop.get('/account/image').expect(200);
   assert.equal((await sharp(logo.body).metadata()).width, 48);
@@ -189,7 +202,9 @@ test('mantiene categorías propias con validación y confirmación', async () =>
   assert.doesNotMatch((await shop.get(path).expect(200)).text, /Privada/);
   await shop.get(path + '/' + foreign._id + '/edit').expect(404);
   await post(path + '/' + foreign._id + '/edit', { name: 'Ataque', description: 'QA' }).expect(404);
-  await post(path + '/' + own._id + '/edit', { name: 'Entradas nuevas', description: 'QA' }).expect(303);
+  await post(path + '/' + own._id + '/edit', { name: 'Entradas nuevas', description: 'QA' }).expect(
+    303,
+  );
   assert.equal((await Category.findById(own._id))?.name, 'Entradas nuevas');
   await shop.get(path + '/' + own._id + '/delete').expect(200);
   assert.ok(await Category.exists({ _id: own._id }));
@@ -203,20 +218,34 @@ test('valida propiedad de categoría, precio e imagen y permite editar y elimina
   const own = await category(shopId, 'Platos');
   const foreign = await category(otherId, 'Otro catálogo');
   const path = base + '/products';
-  const fields = { name: 'Pollo QA', description: 'Descripción QA', price: '199.99', categoryId: String(own._id) };
+  const fields = {
+    name: 'Pollo QA',
+    description: 'Descripción QA',
+    price: '199.99',
+    categoryId: String(own._id),
+  };
   await multipart(path + '/new', fields, null).expect(422);
   await multipart(path + '/new', { ...fields, price: '1.001' }).expect(422);
   await multipart(path + '/new', { ...fields, categoryId: String(foreign._id) }).expect(409);
   await multipart(path + '/new', fields, Buffer.from('invalid')).expect(422);
   await multipart(path + '/new', fields).expect(303);
-  const product = await Product.findOne({ commerceId: shopId, name: fields.name }).select('+image').exec();
+  const product = await Product.findOne({ commerceId: shopId, name: fields.name })
+    .select('+image')
+    .exec();
   assert.ok(product);
   assert.equal(product.priceCents, 19999);
   const resource = path + '/' + product._id;
   await other.get(resource + '/edit').expect(404);
   await other.get(resource + '/image').expect(404);
-  await other.post(resource + '/delete').type('form').send({ _csrf: otherToken, confirm: 'true' }).expect(404);
-  await shop.get(resource + '/image').expect(200).expect('Content-Type', /image\/webp/);
+  await other
+    .post(resource + '/delete')
+    .type('form')
+    .send({ _csrf: otherToken, confirm: 'true' })
+    .expect(404);
+  await shop
+    .get(resource + '/image')
+    .expect(200)
+    .expect('Content-Type', /image\/webp/);
   await multipart(resource + '/edit', { ...fields, price: '12.50' }, null).expect(303);
   const updated = await Product.findById(product._id).select('+image').exec();
   assert.ok(updated);
@@ -230,22 +259,34 @@ test('valida propiedad de categoría, precio e imagen y permite editar y elimina
 
 test('requiere rol comercial, sesión y CSRF en cada mantenimiento', async () => {
   const client = await login('client-' + suffix);
-  await request(app).get(base + '/profile').expect(303);
+  await request(app)
+    .get(base + '/profile')
+    .expect(303);
   await client.get(base + '/categories').expect(403);
   await client.post(base + '/products/new').expect(403);
-  await shop.post(base + '/categories/new').type('form').send({ name: 'QA', description: 'QA' }).expect(403);
+  await shop
+    .post(base + '/categories/new')
+    .type('form')
+    .send({ name: 'QA', description: 'QA' })
+    .expect(403);
 });
 
 test('elimina productos de una categoría incluso ante una creación concurrente', async () => {
   const own = await category(shopId, 'Borrar categoría');
-  const input = { name: 'Producto concurrente', description: 'QA', priceCents: 100, categoryId: String(own._id) };
+  const input = {
+    name: 'Producto concurrente',
+    description: 'QA',
+    priceCents: 100,
+    categoryId: String(own._id),
+  };
   const [creation, removal] = await Promise.allSettled([
     CatalogService.saveProduct(shopId, input, png),
     CatalogService.removeCategory(shopId, String(own._id)),
   ]);
   assert.equal(removal.status, 'fulfilled');
   assert.equal(removal.value, true);
-  if (creation.status === 'rejected') assert.match(String(creation.reason), /categoría de tu comercio/);
+  if (creation.status === 'rejected')
+    assert.match(String(creation.reason), /categoría de tu comercio/);
   assert.equal(await Category.exists({ _id: own._id }), null);
   assert.equal(await Product.countDocuments({ categoryId: own._id }), 0);
 });
@@ -253,8 +294,16 @@ test('elimina productos de una categoría incluso ante una creación concurrente
 test('el borrado del tipo elimina catálogo y comercio sin afectar otros propietarios', async () => {
   const own = await category(shopId, 'Cascada');
   const foreign = await category(otherId, 'Sobrevive');
-  await CatalogService.saveProduct(shopId, { name: 'Eliminar', description: 'QA', priceCents: 100, categoryId: String(own._id) }, png);
-  await CatalogService.saveProduct(otherId, { name: 'Conservar', description: 'QA', priceCents: 100, categoryId: String(foreign._id) }, png);
+  await CatalogService.saveProduct(
+    shopId,
+    { name: 'Eliminar', description: 'QA', priceCents: 100, categoryId: String(own._id) },
+    png,
+  );
+  await CatalogService.saveProduct(
+    otherId,
+    { name: 'Conservar', description: 'QA', priceCents: 100, categoryId: String(foreign._id) },
+    png,
+  );
   assert.equal(await CommerceTypeService.remove(typeId), true);
   assert.equal(await User.exists({ _id: shopId }), null);
   assert.equal(await Category.countDocuments({ commerceId: shopId }), 0);
