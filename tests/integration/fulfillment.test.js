@@ -45,7 +45,11 @@ function csrf(html) {
 async function login(label, path) {
   const agent = request.agent(app);
   const page = await agent.get('/').expect(200);
-  await agent.post('/login').type('form').send({ identifier: label, password, _csrf: csrf(page.text) }).expect(303);
+  await agent
+    .post('/login')
+    .type('form')
+    .send({ identifier: label, password, _csrf: csrf(page.text) })
+    .expect(303);
   agents[label] = agent;
   tokens[label] = csrf((await agent.get(path).expect(200)).text);
 }
@@ -53,11 +57,21 @@ async function login(label, path) {
 /** @param {string} commerceId */
 function orderData(commerceId) {
   return {
-    clientId: ids.client, commerceId, commerceName: 'Comercio QA',
+    clientId: ids.client,
+    commerceId,
+    commerceName: 'Comercio QA',
     commerceLogo: image,
-    address: { addressId: new mongoose.Types.ObjectId(), name: 'Casa QA', description: 'Dirección privada de entrega' },
+    address: {
+      addressId: new mongoose.Types.ObjectId(),
+      name: 'Casa QA',
+      description: 'Dirección privada de entrega',
+    },
     lines: [{ productId, name: 'Producto QA', priceCents: 10000, image }],
-    itemCount: 1, subtotalCents: 10000, itbisBasisPoints: 1800, itbisAmountCents: 1800, totalCents: 11800,
+    itemCount: 1,
+    subtotalCents: 10000,
+    itbisBasisPoints: 1800,
+    itbisAmountCents: 1800,
+    totalCents: 11800,
     status: ORDER_STATUS.PENDING,
   };
 }
@@ -73,7 +87,9 @@ beforeAll(async () => {
   mongoose.set('bufferCommands', false);
   await mongoose.connect(config.mongodbUri, { dbName, serverSelectionTimeoutMS: 5000 });
   await Promise.all([User.init(), Order.init()]);
-  image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } }).webp().toBuffer();
+  image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } })
+    .webp()
+    .toBuffer();
   const passwordHash = await hashPassword(password);
   for (const { label, role, active } of [
     { label: 'client', role: USER_ROLE.CLIENT, active: true },
@@ -83,12 +99,27 @@ beforeAll(async () => {
     { label: 'inactive', role: USER_ROLE.DELIVERY, active: false },
     { label: 'admin', role: USER_ROLE.ADMIN, active: true },
   ]) {
-    const user = await User.create({ username: label, email: label + '@example.test', name: label, lastName: 'QA', phone: '8095550100', role, active, passwordHash, image });
+    const user = await User.create({
+      username: label,
+      email: label + '@example.test',
+      name: label,
+      lastName: 'QA',
+      phone: '8095550100',
+      role,
+      active,
+      passwordHash,
+      image,
+    });
     ids[label] = String(user._id);
   }
   first = String((await Order.create(orderData(ids.shop)))._id);
   second = String((await Order.create(orderData(ids.foreign)))._id);
-  app = createApp({ config, logger: createLogger(config), sessionStore: createSessionStore(mongoose.connection), isReady: async () => true });
+  app = createApp({
+    config,
+    logger: createLogger(config),
+    sessionStore: createSessionStore(mongoose.connection),
+    isReady: async () => true,
+  });
   await login('client', '/client');
   await login('shop', '/commerce');
   await login('foreign', '/commerce');
@@ -115,14 +146,24 @@ test('asignación simultánea de dos comercios respeta un único delivery activo
     post('foreign', '/commerce/orders/' + second + '/assign'),
   ]);
   assert.deepEqual(results.map((response) => response.status).sort(), [303, 409]);
-  assert.match(results.find((response) => response.status === 409)?.text ?? '', /No hay delivery disponible/);
+  assert.match(
+    results.find((response) => response.status === 409)?.text ?? '',
+    /No hay delivery disponible/,
+  );
   const busy = await Order.findOne({ status: ORDER_STATUS.IN_PROGRESS }).lean().exec();
   assert.ok(busy?.deliveryId);
   assert.equal(String(busy.deliveryId), ids.rider);
   assert.ok(busy.assignedAt);
   assert.equal(await Order.countDocuments({ status: ORDER_STATUS.IN_PROGRESS }), 1);
   assert.equal(await Order.countDocuments({ status: ORDER_STATUS.PENDING }), 1);
-  await assert.rejects(Order.create({ ...orderData(ids.shop), status: ORDER_STATUS.IN_PROGRESS, deliveryId: ids.rider }), { code: 11000 });
+  await assert.rejects(
+    Order.create({
+      ...orderData(ids.shop),
+      status: ORDER_STATUS.IN_PROGRESS,
+      deliveryId: ids.rider,
+    }),
+    { code: 11000 },
+  );
 });
 
 test('solo el delivery asignado consulta y completa; la dirección deja de proyectarse', async () => {
@@ -130,7 +171,10 @@ test('solo el delivery asignado consulta y completa; la dirección deja de proye
   const pending = await Order.findOne({ status: ORDER_STATUS.PENDING }).lean().exec();
   assert.ok(busy && pending);
   const path = '/delivery/orders/' + busy._id;
-  assert.match((await agents.rider.get('/delivery').expect(200)).text, new RegExp(String(busy._id)));
+  assert.match(
+    (await agents.rider.get('/delivery').expect(200)).text,
+    new RegExp(String(busy._id)),
+  );
   await agents.rider.get('/delivery/orders/' + pending._id).expect(404);
   await post('rider', '/delivery/orders/' + pending._id + '/complete').expect(404);
   await agents.client.get(path).expect(403);
@@ -140,11 +184,24 @@ test('solo el delivery asignado consulta y completa; la dirección deja de proye
   const photo = await agents.rider.get(path + '/products/' + productId + '/image').expect(200);
   assert.equal(Buffer.compare(photo.body, image), 0);
   await agents.rider.post(path + '/complete').expect(403);
-  await agents.admin.post('/admin/deliveries/' + ids.rider + '/state').type('form').send({ _csrf: tokens.admin, active: 'false' }).expect(409);
+  await agents.admin
+    .post('/admin/deliveries/' + ids.rider + '/state')
+    .type('form')
+    .send({ _csrf: tokens.admin, active: 'false' })
+    .expect(409);
   assert.equal((await User.findById(ids.rider))?.active, true);
-  await assert.rejects(AdminService.setActive(ids.admin, USER_ROLE.COMMERCE, String(pending.commerceId), false), /pedidos pendientes/);
-  const complete = await Promise.all([post('rider', path + '/complete'), post('rider', path + '/complete')]);
-  assert.deepEqual(complete.map((response) => response.status), [303, 303]);
+  await assert.rejects(
+    AdminService.setActive(ids.admin, USER_ROLE.COMMERCE, String(pending.commerceId), false),
+    /pedidos pendientes/,
+  );
+  const complete = await Promise.all([
+    post('rider', path + '/complete'),
+    post('rider', path + '/complete'),
+  ]);
+  assert.deepEqual(
+    complete.map((response) => response.status),
+    [303, 303],
+  );
   const completed = await Order.findById(busy._id).select('+address').exec();
   assert.equal(completed?.status, ORDER_STATUS.COMPLETED);
   assert.ok(completed?.completedAt);
@@ -152,9 +209,15 @@ test('solo el delivery asignado consulta y completa; la dirección deja de proye
   const historical = await agents.rider.get(path).expect(200);
   assert.doesNotMatch(historical.text, /Dirección privada de entrega|Completar pedido/);
   assert.match(historical.text, /Completado/);
-  assert.equal(await FulfillmentService.assign(String(pending.commerceId), String(pending._id)), 'success');
+  assert.equal(
+    await FulfillmentService.assign(String(pending.commerceId), String(pending._id)),
+    'success',
+  );
   assert.equal(String((await Order.findById(pending._id))?.deliveryId), ids.rider);
-  assert.equal(await FulfillmentService.assign(String(pending.commerceId), String(pending._id)), 'invalid_state');
+  assert.equal(
+    await FulfillmentService.assign(String(pending.commerceId), String(pending._id)),
+    'invalid_state',
+  );
 });
 
 test('el perfil del delivery comparte validación y conserva campos protegidos', async () => {
@@ -162,10 +225,21 @@ test('el perfil del delivery comparte validación y conserva campos protegidos',
   assert.match(profile.text, /Foto de perfil/);
   await agents.client.get('/delivery/profile').expect(403);
   const fields = { name: 'Repartidor QA', lastName: 'Apellido QA', phone: '8095550123' };
-  const invalid = agents.rider.post('/delivery/profile').field('_csrf', tokens.rider).field('name', fields.name).field('lastName', '').field('phone', fields.phone);
+  const invalid = agents.rider
+    .post('/delivery/profile')
+    .field('_csrf', tokens.rider)
+    .field('name', fields.name)
+    .field('lastName', '')
+    .field('phone', fields.phone);
   await invalid.expect(422);
   const save = agents.rider.post('/delivery/profile').field('_csrf', tokens.rider);
-  for (const [key, value] of Object.entries({ ...fields, role: 'Admin', email: 'changed@example.test', active: 'false' })) save.field(key, value);
+  for (const [key, value] of Object.entries({
+    ...fields,
+    role: 'Admin',
+    email: 'changed@example.test',
+    active: 'false',
+  }))
+    save.field(key, value);
   await save.expect(303);
   const user = await User.findById(ids.rider).select('+image').exec();
   assert.ok(user?.image);

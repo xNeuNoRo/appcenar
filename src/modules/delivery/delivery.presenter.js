@@ -22,7 +22,8 @@ export function deliveryView(req, title, data = {}) {
     deliveryWorkspace: true,
     navigation: navigation.map((item) => ({
       ...item,
-      current: path === item.href || (item.href === '/delivery' && path.startsWith('/delivery/orders/')),
+      current:
+        path === item.href || (item.href === '/delivery' && path.startsWith('/delivery/orders/')),
     })),
     csrfToken: getCsrfToken(req),
   };

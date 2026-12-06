@@ -28,7 +28,8 @@ async function list(req, res, audience) {
   }
   const data = await OrderHistoryService.list(audience, actor(res, audience), query);
   if (audience === 'client') return renderClient(req, res, 'orders', 'Mis pedidos', data);
-  if (audience === 'delivery') return res.render('delivery/home', deliveryView(req, 'Delivery', data));
+  if (audience === 'delivery')
+    return res.render('delivery/home', deliveryView(req, 'Delivery', data));
   res.render('commerce/home', commerceView(req, 'Comercio', data));
 }
 
@@ -44,7 +45,8 @@ async function detail(req, res, audience) {
   }
   if (audience === 'client')
     return renderClient(req, res, 'order-detail', 'Detalle del pedido', data);
-  if (audience === 'delivery') return res.render('delivery/order-detail', deliveryView(req, 'Detalle del pedido', data));
+  if (audience === 'delivery')
+    return res.render('delivery/order-detail', deliveryView(req, 'Detalle del pedido', data));
   res.render('commerce/order-detail', commerceView(req, 'Detalle del pedido', data));
 }
 

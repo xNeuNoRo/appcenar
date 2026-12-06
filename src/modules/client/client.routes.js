@@ -8,10 +8,7 @@ import { PersonalProfileController } from '../users/personal-profile.controller.
 import { personalProfileValidation } from '../users/personal-profile.validator.js';
 import { ClientAccountController } from './client-account.controller.js';
 import { uploadSingleImage } from '../../infrastructure/storage/upload.middleware.js';
-import {
-  addressValidation,
-  confirmationValidation,
-} from './client-account.validator.js';
+import { addressValidation, confirmationValidation } from './client-account.validator.js';
 
 const router = Router();
 router.use(requireAuthentication, requireRole(USER_ROLE.CLIENT));

@@ -110,9 +110,13 @@ export class OrderHistoryService {
           'lines.productId': 1,
           'lines.name': 1,
           'lines.priceCents': 1,
-          ...(audience === 'delivery' ? {
-            address: { $cond: [{ $eq: ['$status', ORDER_STATUS.IN_PROGRESS] }, '$address', '$REMOVE'] },
-          } : {}),
+          ...(audience === 'delivery'
+            ? {
+                address: {
+                  $cond: [{ $eq: ['$status', ORDER_STATUS.IN_PROGRESS] }, '$address', '$REMOVE'],
+                },
+              }
+            : {}),
         },
       },
     ]).exec();

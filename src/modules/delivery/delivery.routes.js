@@ -11,7 +11,13 @@ const router = Router();
 router.use(requireAuthentication, requireRole(USER_ROLE.DELIVERY));
 router.get('/', OrderHistoryController.deliveryList);
 router.get('/profile', PersonalProfileController.profile);
-router.post('/profile', uploadSingleImage('image'), requireCsrf, personalProfileValidation, PersonalProfileController.saveProfile);
+router.post(
+  '/profile',
+  uploadSingleImage('image'),
+  requireCsrf,
+  personalProfileValidation,
+  PersonalProfileController.saveProfile,
+);
 router.get('/orders/:id', OrderHistoryController.deliveryDetail);
 router.get('/orders/:id/logo', OrderHistoryController.deliveryLogo);
 router.get('/orders/:id/products/:productId/image', OrderHistoryController.deliveryImage);
