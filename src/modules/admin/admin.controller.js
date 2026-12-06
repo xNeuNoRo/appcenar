@@ -175,7 +175,12 @@ export class AdminController {
     if (!(await AdminService.find(directory.role, id)))
       return errorPage(res, 404, 'La cuenta no existe.');
     const { active } = matchedData(req, { locations: ['body'] });
-    await AdminService.setActive(actor(res), directory.role, id, active === 'true');
+    try {
+      await AdminService.setActive(actor(res), directory.role, id, active === 'true');
+    } catch (error) {
+      if (!(error instanceof AdminConflict)) throw error;
+      return errorPage(res, 409, error.message);
+    }
     res.redirect(303, '/admin/' + req.params.directory);
   }
 

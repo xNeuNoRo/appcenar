@@ -46,6 +46,7 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.index({ role: 1, createdAt: -1, _id: -1 });
+userSchema.index({ role: 1, active: 1, _id: 1 });
 userSchema.index({ role: 1, active: 1, commerceType: 1, _id: 1 });
 
 // Los índices son dispersos: la mayoría de cuentas no tiene un token vigente.

@@ -37,6 +37,9 @@ const schema = new mongoose.Schema(
       required: true,
       immutable: true,
     },
+    deliveryId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    assignedAt: { type: Date },
+    completedAt: { type: Date },
     commerceName: { type: String, required: true },
     commerceLogo: { type: Buffer, select: false },
     address: { type: addressSchema, required: true, select: false },
@@ -65,5 +68,14 @@ const schema = new mongoose.Schema(
 schema.index({ clientId: 1, createdAt: -1, _id: -1 });
 schema.index({ commerceId: 1, status: 1, createdAt: -1, _id: -1 });
 schema.index({ commerceId: 1, createdAt: -1, _id: -1 });
+
+schema.index({ deliveryId: 1, createdAt: -1, _id: -1 });
+schema.index(
+  { deliveryId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: ORDER_STATUS.IN_PROGRESS, deliveryId: { $type: 'objectId' } },
+  },
+);
 
 export const Order = mongoose.model('Order', schema);
