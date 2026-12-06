@@ -49,7 +49,9 @@ async function seedOrder(client, commerce, status, date, delivery) {
     commerceName: commerce,
     ...(delivery ? { deliveryId: ids[delivery] } : {}),
     address: { addressId: new mongoose.Types.ObjectId(), name: 'Casa', description: 'Privada QA' },
-    lines: [{ productId: new mongoose.Types.ObjectId(), name: 'Producto QA', priceCents: 100, image }],
+    lines: [
+      { productId: new mongoose.Types.ObjectId(), name: 'Producto QA', priceCents: 100, image },
+    ],
     itemCount: 1,
     subtotalCents: 100,
     itbisBasisPoints: 1800,
@@ -68,7 +70,9 @@ beforeAll(async () => {
   await Promise.all([User.init(), Order.init(), Category.init(), Product.init()]);
   image = await sharp({
     create: { width: 24, height: 24, channels: 3, background: '#20543d' },
-  }).webp().toBuffer();
+  })
+    .webp()
+    .toBuffer();
   const passwordHash = await hashPassword(password);
   for (const { name, role, active } of [
     { name: 'client-a', role: USER_ROLE.CLIENT, active: true },
@@ -96,7 +100,11 @@ beforeAll(async () => {
     ids[name] = user._id;
   }
   for (const shop of ['shop-a', 'shop-b']) {
-    const category = await Category.create({ commerceId: ids[shop], name: 'Platos', description: 'QA' });
+    const category = await Category.create({
+      commerceId: ids[shop],
+      name: 'Platos',
+      description: 'QA',
+    });
     await Product.create({
       commerceId: ids[shop],
       categoryId: category._id,
@@ -107,9 +115,27 @@ beforeAll(async () => {
     });
   }
   await seedOrder('client-a', 'shop-a', ORDER_STATUS.PENDING, '2026-12-05T03:59:59.999Z');
-  await seedOrder('client-a', 'shop-a', ORDER_STATUS.IN_PROGRESS, '2026-12-05T04:00:00.000Z', 'rider-a');
-  await seedOrder('client-a', 'shop-b', ORDER_STATUS.COMPLETED, '2026-12-06T03:59:59.999Z', 'rider-a');
-  await seedOrder('client-b', 'shop-a', ORDER_STATUS.COMPLETED, '2026-12-06T04:00:00.000Z', 'rider-b');
+  await seedOrder(
+    'client-a',
+    'shop-a',
+    ORDER_STATUS.IN_PROGRESS,
+    '2026-12-05T04:00:00.000Z',
+    'rider-a',
+  );
+  await seedOrder(
+    'client-a',
+    'shop-b',
+    ORDER_STATUS.COMPLETED,
+    '2026-12-06T03:59:59.999Z',
+    'rider-a',
+  );
+  await seedOrder(
+    'client-b',
+    'shop-a',
+    ORDER_STATUS.COMPLETED,
+    '2026-12-06T04:00:00.000Z',
+    'rider-b',
+  );
   await seedOrder('client-b', 'shop-b', ORDER_STATUS.PENDING, '2026-12-06T12:00:00.000Z');
   app = createApp({
     config,
@@ -152,7 +178,10 @@ test('directorios cuentan pedidos propios y solo entregas completadas del delive
     { role: USER_ROLE.DELIVERY, expected: { 'rider-a': 1, 'rider-b': 1, 'rider-zero': 0 } },
   ]) {
     const { rows } = await AdminService.list(role, undefined);
-    assert.deepEqual(Object.fromEntries(rows.map((row) => [row.username, row.orderCount])), expected);
+    assert.deepEqual(
+      Object.fromEntries(rows.map((row) => [row.username, row.orderCount])),
+      expected,
+    );
   }
   const empty = await AdminMetricsService.countsForDirectory(USER_ROLE.CLIENT, []);
   assert.equal(empty.size, 0);
@@ -178,14 +207,16 @@ test('dashboard y directorios renderizan datos reales y exigen rol administrador
 
 test('los conteos se mantienen al paginar sin perder cuentas ni duplicar resultados', async () => {
   const passwordHash = await hashPassword(password);
-  await User.insertMany(Array.from({ length: 32 }, (_, index) => ({
-    name: 'Cliente adicional',
-    username: 'extra-' + index,
-    email: 'extra-' + index + '@example.test',
-    role: USER_ROLE.CLIENT,
-    active: true,
-    passwordHash,
-  })));
+  await User.insertMany(
+    Array.from({ length: 32 }, (_, index) => ({
+      name: 'Cliente adicional',
+      username: 'extra-' + index,
+      email: 'extra-' + index + '@example.test',
+      role: USER_ROLE.CLIENT,
+      active: true,
+      passwordHash,
+    })),
+  );
   const first = await AdminService.list(USER_ROLE.CLIENT, undefined);
   assert.equal(first.rows.length, 30);
   assert.ok(first.nextCursor);
@@ -193,6 +224,9 @@ test('los conteos se mantienen al paginar sin perder cuentas ni duplicar resulta
   const rows = [...first.rows, ...second.rows];
   assert.equal(rows.length, 35);
   assert.equal(new Set(rows.map((row) => String(row._id))).size, 35);
-  assert.equal(rows.reduce((sum, row) => sum + row.orderCount, 0), 5);
+  assert.equal(
+    rows.reduce((sum, row) => sum + row.orderCount, 0),
+    5,
+  );
   assert.equal(second.nextCursor, null);
 });
