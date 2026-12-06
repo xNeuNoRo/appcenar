@@ -97,16 +97,12 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
         'open',
         width >= 992,
       );
-      await expect
-        .poll(() =>
-          page
-            .locator('.ac-order-layout')
-            .evaluate((element) => {
-              const style = element.ownerDocument.defaultView?.getComputedStyle(element);
-              return style?.gridTemplateColumns.split(' ').length;
-            }),
-        )
-        .toBe(width >= 1200 ? 2 : 1);
+      const layout = page.locator('.ac-order-layout');
+      const columns = await layout.evaluate((element) => {
+        const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+        return style?.gridTemplateColumns.split(' ').length;
+      });
+      expect(columns).toBe(width >= 1200 ? 2 : 1);
       const size = await page.locator('body').evaluate((body) => ({
         scroll: body.scrollWidth,
         width: body.clientWidth,
