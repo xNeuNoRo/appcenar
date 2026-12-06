@@ -40,7 +40,11 @@ export class CatalogService {
   /** @param {string} commerceId @param {unknown} cursor */
   static async categories(commerceId, cursor) {
     const filter = isCatalogId(cursor) ? { commerceId, _id: { $gt: cursor } } : { commerceId };
-    const all = await Category.find(filter).sort({ _id: 1 }).limit(PAGE_SIZE + 1).lean().exec();
+    const all = await Category.find(filter)
+      .sort({ _id: 1 })
+      .limit(PAGE_SIZE + 1)
+      .lean()
+      .exec();
     const rows = all.slice(0, PAGE_SIZE);
     /** @type {{_id: mongoose.Types.ObjectId, count: number}[]} */
     const counts = await Product.aggregate([
@@ -54,7 +58,11 @@ export class CatalogService {
     ]).exec();
     const totals = new Map(counts.map((row) => [String(row._id), row.count]));
     return {
-      rows: rows.map((row) => ({ ...row, id: String(row._id), count: totals.get(String(row._id)) ?? 0 })),
+      rows: rows.map((row) => ({
+        ...row,
+        id: String(row._id),
+        count: totals.get(String(row._id)) ?? 0,
+      })),
       nextCursor: all.length > PAGE_SIZE ? String(rows.at(-1)?._id) : null,
     };
   }
@@ -101,15 +109,26 @@ export class CatalogService {
   /** @param {string} commerceId @param {unknown} cursor */
   static async products(commerceId, cursor) {
     const filter = isCatalogId(cursor) ? { commerceId, _id: { $gt: cursor } } : { commerceId };
-    const all = await Product.find(filter).sort({ _id: 1 }).limit(PAGE_SIZE + 1).lean().exec();
+    const all = await Product.find(filter)
+      .sort({ _id: 1 })
+      .limit(PAGE_SIZE + 1)
+      .lean()
+      .exec();
     const rows = all.slice(0, PAGE_SIZE);
     const categories = await Category.find({
       commerceId,
       _id: { $in: rows.map((row) => row.categoryId) },
-    }).select('name').lean().exec();
+    })
+      .select('name')
+      .lean()
+      .exec();
     const names = new Map(categories.map((row) => [String(row._id), row.name]));
     return {
-      rows: rows.map((row) => ({ ...row, id: String(row._id), categoryName: names.get(String(row.categoryId)) })),
+      rows: rows.map((row) => ({
+        ...row,
+        id: String(row._id),
+        categoryName: names.get(String(row.categoryId)),
+      })),
       nextCursor: all.length > PAGE_SIZE ? String(rows.at(-1)?._id) : null,
     };
   }

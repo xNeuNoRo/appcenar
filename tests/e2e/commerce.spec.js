@@ -8,7 +8,11 @@ test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
   const username = 'catalog-e2e-' + randomUUID().slice(0, 12);
   const password = 'Commerce-Catalog-Testing-2026!';
   const { users, categories, products, close } = await connectQaDatabase();
-  const image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } }).png().toBuffer();
+  const image = await sharp({
+    create: { width: 32, height: 32, channels: 3, background: '#20543d' },
+  })
+    .png()
+    .toBuffer();
   const { insertedId } = await users.insertOne({
     name: 'Comercio QA',
     username,
@@ -44,7 +48,9 @@ test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
     await page.getByLabel('Descripción').fill('Producto de prueba');
     await page.getByLabel('Precio (RD$)').fill('125.50');
     await page.getByLabel('Categoría', { exact: true }).selectOption({ label: 'Entradas' });
-    await page.locator('#image').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: image });
+    await page
+      .locator('#image')
+      .setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: image });
     await page.getByRole('button', { name: 'Crear producto' }).click();
     const row = page.getByRole('row').filter({ hasText: 'Empanada QA' });
     await expect(row).toContainText('125.50');
@@ -60,12 +66,18 @@ test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
     await page.getByRole('button', { name: 'Confirmar eliminación' }).click();
     await expect(row).toHaveCount(0);
     await page.goto('/commerce/categories');
-    await page.getByRole('row').filter({ hasText: 'Entradas' }).getByRole('link', { name: 'Eliminar' }).click();
+    await page
+      .getByRole('row')
+      .filter({ hasText: 'Entradas' })
+      .getByRole('link', { name: 'Eliminar' })
+      .click();
     await page.getByRole('button', { name: 'Confirmar eliminación' }).click();
     await expect(page.getByRole('heading', { name: 'No hay categorías' })).toBeVisible();
     expect(await products.countDocuments({ commerceId: insertedId })).toBe(0);
     expect(await categories.countDocuments({ commerceId: insertedId })).toBe(0);
-    const metrics = await page.locator('body').evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
+    const metrics = await page
+      .locator('body')
+      .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
   } finally {
     try {

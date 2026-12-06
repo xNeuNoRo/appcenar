@@ -2,7 +2,12 @@ import mongoose from 'mongoose';
 
 const schema = new mongoose.Schema(
   {
-    commerceId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
+    commerceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      immutable: true,
+    },
     name: { type: String, required: true, trim: true, maxlength: 100 },
     description: { type: String, required: true, trim: true, maxlength: 500 },
   },

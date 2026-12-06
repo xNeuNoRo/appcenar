@@ -3,7 +3,12 @@ import { MAX_PRICE_CENTS } from './price.js';
 
 const schema = new mongoose.Schema(
   {
-    commerceId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
+    commerceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      immutable: true,
+    },
     categoryId: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
     name: { type: String, required: true, trim: true, maxlength: 100 },
     description: { type: String, required: true, trim: true, maxlength: 500 },

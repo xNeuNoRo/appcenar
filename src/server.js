@@ -18,7 +18,13 @@ async function start() {
   const config = loadEnvironment();
   const logger = createLogger(config);
   const connection = await connectDatabase(config);
-  await Promise.all([User.init(), CommerceType.init(), Settings.init(), Category.init(), Product.init()]);
+  await Promise.all([
+    User.init(),
+    CommerceType.init(),
+    Settings.init(),
+    Category.init(),
+    Product.init(),
+  ]);
 
   connection.on('error', () => logger.error('MongoDB connection error'));
 

@@ -44,7 +44,10 @@ export const categoryValidation = [
 export const productValidation = [
   ...categoryValidation,
   body('categoryId').isString().bail().isMongoId().withMessage('Selecciona una categoría.'),
-  body('price').isString().bail().trim()
+  body('price')
+    .isString()
+    .bail()
+    .trim()
     .custom((value) => parsePriceCents(value) !== null)
     .withMessage('Ingresa un precio positivo con hasta dos decimales.'),
 ];

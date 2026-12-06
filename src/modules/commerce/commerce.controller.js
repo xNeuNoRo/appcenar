@@ -16,10 +16,7 @@ function notFound(res) {
 /** @param {import('express').Request} req */
 function errors(req) {
   return Object.fromEntries(
-    Object.entries(validationResult(req).mapped()).map(([key, error]) => [
-      key,
-      String(error.msg),
-    ]),
+    Object.entries(validationResult(req).mapped()).map(([key, error]) => [key, String(error.msg)]),
   );
 }
 
@@ -48,7 +45,9 @@ function formFailure(error) {
 /** @param {import('express').Response} res @param {unknown} error */
 function mutationFailure(res, error) {
   if (!(error instanceof CatalogConflict)) throw error;
-  res.status(409).render('shared/error', { title: 'Operación no disponible', message: error.message });
+  res
+    .status(409)
+    .render('shared/error', { title: 'Operación no disponible', message: error.message });
 }
 
 /** @param {string} commerceId @param {unknown} selected */
@@ -134,7 +133,13 @@ export class CommerceController {
     }
     const input = matchedData(req, { locations: ['body'] });
     try {
-      if (!(await CatalogService.saveCategory(actor, { name: input.name, description: input.description }, id))) {
+      if (
+        !(await CatalogService.saveCategory(
+          actor,
+          { name: input.name, description: input.description },
+          id,
+        ))
+      ) {
         return notFound(res);
       }
     } catch (error) {
@@ -190,11 +195,13 @@ export class CommerceController {
       editing,
       id,
       categories,
-      values: product ? {
-        name: product.name,
-        description: product.description,
-        price: formatPrice(product.priceCents),
-      } : {},
+      values: product
+        ? {
+            name: product.name,
+            description: product.description,
+            price: formatPrice(product.priceCents),
+          }
+        : {},
     });
   }
 
@@ -206,7 +213,12 @@ export class CommerceController {
     if (editing && !(await CatalogService.product(actor, id))) return notFound(res);
     const title = editing ? 'Editar producto' : 'Nuevo producto';
     const fields = values(req, ['name', 'description', 'price', 'categoryId']);
-    const data = { editing, id, values: fields, categories: await categoryOptions(actor, fields.categoryId) };
+    const data = {
+      editing,
+      id,
+      values: fields,
+      categories: await categoryOptions(actor, fields.categoryId),
+    };
     const invalid = errors(req);
     if (!editing && !req.file) invalid.image = 'Selecciona una imagen del producto.';
     const input = matchedData(req, { locations: ['body'] });
@@ -218,7 +230,12 @@ export class CommerceController {
     try {
       const updated = await CatalogService.saveProduct(
         actor,
-        { name: input.name, description: input.description, categoryId: input.categoryId, priceCents },
+        {
+          name: input.name,
+          description: input.description,
+          categoryId: input.categoryId,
+          priceCents,
+        },
         req.file?.buffer,
         id,
       );
