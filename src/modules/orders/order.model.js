@@ -65,10 +65,12 @@ const schema = new mongoose.Schema(
   { timestamps: true },
 );
 
+schema.index({ createdAt: 1 });
 schema.index({ clientId: 1, createdAt: -1, _id: -1 });
 schema.index({ commerceId: 1, status: 1, createdAt: -1, _id: -1 });
 schema.index({ commerceId: 1, createdAt: -1, _id: -1 });
 
+schema.index({ deliveryId: 1, status: 1 });
 schema.index({ deliveryId: 1, createdAt: -1, _id: -1 });
 schema.index(
   { deliveryId: 1 },

@@ -2,6 +2,7 @@ import { matchedData, validationResult } from 'express-validator';
 import { getCurrentUser } from '../auth/auth.middleware.js';
 import { getDirectory } from './admin.constants.js';
 import { AdminConflict, AdminService, isUserId } from './admin.service.js';
+import { AdminMetricsService } from './admin-metrics.service.js';
 import { adminView } from './admin.presenter.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { User } from '../users/user.model.js';
@@ -44,8 +45,9 @@ function renderForm(req, res, data, status = 200) {
 
 export class AdminController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
-  static home(req, res) {
-    res.render('admin/home', adminView(req, 'Administración'));
+  static async home(req, res) {
+    const metrics = await AdminMetricsService.dashboard();
+    res.render('admin/home', adminView(req, 'Administración', { metrics }));
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -60,6 +62,7 @@ export class AdminController {
     );
     const administrators = directory.role === USER_ROLE.ADMIN;
     const commerce = directory.role === USER_ROLE.COMMERCE;
+    const deliveries = directory.role === USER_ROLE.DELIVERY;
     const rows = result.rows.map((user) => ({
       ...user,
       id: String(user._id),
@@ -74,6 +77,7 @@ export class AdminController {
         key,
         administrators,
         commerce,
+        deliveries,
         nextCursor: result.nextCursor,
       }),
     );

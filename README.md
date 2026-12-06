@@ -143,3 +143,7 @@ El cliente consulta sus pedidos y el comercio recibe los suyos desde Home, orden
 ## Delivery
 
 El comercio asigna automáticamente un delivery activo sin pedidos en proceso, por ID ascendente. La disponibilidad se deriva del pedido, no de una bandera duplicada en el usuario. Un índice único parcial impide más de un pedido en proceso por delivery y las transacciones coordinan las escrituras con los cambios de estado de cuentas. Solo el delivery asignado puede completar el pedido; la dirección se proyecta exclusivamente en su detalle en proceso y no se entrega al navegador una vez completado. Se conserva el historial y se libera la disponibilidad al completar. No se puede inactivar un delivery ocupado ni un comercio con pedidos pendientes; se evita dejar pedidos sin posibilidad de avanzar. El perfil personal comparte validación, servicio y formulario con el cliente.
+
+## Indicadores administrativos
+
+El dashboard consulta cantidades reales de pedidos históricos, pedidos del día civil dominicano, productos actualmente registrados y cuentas activas e inactivas de cada rol operativo. Los directorios calculan los pedidos de clientes y comercios y exclusivamente los pedidos completados de delivery mediante una agregación acotada a los usuarios de la página. Los indicadores son consultas en vivo, sin contadores duplicados ni caché; pueden reflejar escrituras concurrentes entre consultas. Los pedidos históricos completados se conservan aunque se elimine un comercio.

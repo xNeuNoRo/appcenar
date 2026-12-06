@@ -3,6 +3,7 @@ import { Order, ORDER_STATUS } from '../orders/order.model.js';
 import { MongoServerError } from 'mongodb';
 import { User } from '../users/user.model.js';
 import { USER_ROLE } from '../users/user.constants.js';
+import { AdminMetricsService } from './admin-metrics.service.js';
 import { hashPassword } from '../auth/password.js';
 
 /** @typedef {import('../users/user.constants.js').UserRole} UserRole */
@@ -45,7 +46,12 @@ export class AdminService {
       : { role };
     const users = await User.find(filter).sort({ createdAt: -1, _id: -1 }).limit(31).lean().exec();
     const hasMore = users.length > 30;
-    const rows = users.slice(0, 30);
+    const page = users.slice(0, 30);
+    const counts = await AdminMetricsService.countsForDirectory(
+      role,
+      page.map((user) => user._id),
+    );
+    const rows = page.map((user) => ({ ...user, orderCount: counts.get(String(user._id)) ?? 0 }));
     return { rows, nextCursor: hasMore ? String(rows.at(-1)?._id) : null };
   }
 

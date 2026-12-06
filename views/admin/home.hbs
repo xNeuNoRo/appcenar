@@ -1,11 +1,51 @@
-<section class="ac-card" data-enter>
+<section data-enter>
   <p class="ac-kicker">Administración</p>
   <h1>Hola, {{currentUser.name}}.</h1>
-  <p class="ac-muted">Gestiona las cuentas y la configuración de AppCenar.</p>
+  <p class="ac-muted">Resumen operativo de AppCenar.</p>
+  <h2 class="h4 mt-4 mb-3">Pedidos y catálogo</h2>
+  <div class="row g-3">
+    <div class="col-12 col-md-4"><article class="ac-card h-100" aria-labelledby="total-orders-label">
+      <h3 class="h6 ac-muted" id="total-orders-label">Pedidos históricos</h3>
+      <p class="display-6 fw-semibold mb-0" data-metric="orders">{{metrics.orders}}</p>
+    </article></div>
+    <div class="col-12 col-md-4"><article class="ac-card h-100" aria-labelledby="today-orders-label">
+      <h3 class="h6 ac-muted" id="today-orders-label">Pedidos de hoy</h3>
+      <p class="display-6 fw-semibold mb-1" data-metric="today">{{metrics.today}}</p>
+      <p class="small ac-muted mb-0">{{metrics.date}} · Hora dominicana</p>
+    </article></div>
+    <div class="col-12 col-md-4"><article class="ac-card h-100" aria-labelledby="products-label">
+      <h3 class="h6 ac-muted" id="products-label">Productos creados</h3>
+      <p class="display-6 fw-semibold mb-0" data-metric="products">{{metrics.products}}</p>
+    </article></div>
+  </div>
+  <h2 class="h4 mt-4 mb-3">Cuentas registradas</h2>
+  <div class="row g-3">
+    <div class="col-12 col-md-4"><article class="ac-card h-100">
+      <h3 class="h5">Comercios</h3>
+      <dl class="mb-0">
+        <div class="d-flex justify-content-between gap-2 py-2"><dt class="fw-normal">Activos</dt><dd class="fw-semibold mb-0" data-metric="commerces-active">{{metrics.commerces.active}}</dd></div>
+        <div class="d-flex justify-content-between gap-2 border-top py-2"><dt class="fw-normal">Inactivos</dt><dd class="fw-semibold mb-0" data-metric="commerces-inactive">{{metrics.commerces.inactive}}</dd></div>
+      </dl>
+    </article></div>
+    <div class="col-12 col-md-4"><article class="ac-card h-100">
+      <h3 class="h5">Clientes</h3>
+      <dl class="mb-0">
+        <div class="d-flex justify-content-between gap-2 py-2"><dt class="fw-normal">Activos</dt><dd class="fw-semibold mb-0" data-metric="clients-active">{{metrics.clients.active}}</dd></div>
+        <div class="d-flex justify-content-between gap-2 border-top py-2"><dt class="fw-normal">Inactivos</dt><dd class="fw-semibold mb-0" data-metric="clients-inactive">{{metrics.clients.inactive}}</dd></div>
+      </dl>
+    </article></div>
+    <div class="col-12 col-md-4"><article class="ac-card h-100">
+      <h3 class="h5">Delivery</h3>
+      <dl class="mb-0">
+        <div class="d-flex justify-content-between gap-2 py-2"><dt class="fw-normal">Activos</dt><dd class="fw-semibold mb-0" data-metric="deliveries-active">{{metrics.deliveries.active}}</dd></div>
+        <div class="d-flex justify-content-between gap-2 border-top py-2"><dt class="fw-normal">Inactivos</dt><dd class="fw-semibold mb-0" data-metric="deliveries-inactive">{{metrics.deliveries.inactive}}</dd></div>
+      </dl>
+    </article></div>
+  </div>
+  <h2 class="h4 mt-4 mb-3">Mantenimientos</h2>
   <div class="ac-grid">
     {{#each navigation}}
-      <a class="ac-card ac-link-card" href="{{href}}"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span><h3>{{label}}</h3></a>
+      {{#unless current}}<a class="ac-card ac-link-card" href="{{href}}"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span><h3 class="h5">{{label}}</h3></a>{{/unless}}
     {{/each}}
   </div>
-  <p class="ac-muted small mt-4 mb-0">Los indicadores de pedidos y productos se incorporarán cuando estén disponibles sus módulos.</p>
 </section>
