@@ -20,3 +20,23 @@ export function adminView(req, title, data = {}) {
     csrfToken: getCsrfToken(req),
   };
 }
+
+/** @param {Awaited<ReturnType<typeof import('./admin-metrics.service.js').AdminMetricsService.dashboard>>} metrics */
+export function dashboardAccounts(metrics) {
+  return [
+    { key: 'commerces', label: 'Comercios', icon: 'store', counts: metrics.commerces },
+    { key: 'clients', label: 'Clientes', icon: 'users', counts: metrics.clients },
+    { key: 'deliveries', label: 'Delivery', icon: 'bike', counts: metrics.deliveries },
+  ].map(({ counts, ...role }) => {
+    const total = counts.active + counts.inactive;
+    return {
+      ...role,
+      ...counts,
+      total,
+      activeMetric: role.key + '-active',
+      inactiveMetric: role.key + '-inactive',
+      percent: total ? Math.round((counts.active / total) * 100) : 0,
+      href: '/admin/' + role.key,
+    };
+  });
+}

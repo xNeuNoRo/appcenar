@@ -3,7 +3,8 @@ import { getCurrentUser } from '../auth/auth.middleware.js';
 import { getDirectory } from './admin.constants.js';
 import { AdminConflict, AdminService, isUserId } from './admin.service.js';
 import { AdminMetricsService } from './admin-metrics.service.js';
-import { adminView } from './admin.presenter.js';
+import { adminView, dashboardAccounts } from './admin.presenter.js';
+import { directoryFilters, directorySuffix } from './directory.query.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { User } from '../users/user.model.js';
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
@@ -47,7 +48,10 @@ export class AdminController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async home(req, res) {
     const metrics = await AdminMetricsService.dashboard();
-    res.render('admin/home', adminView(req, 'Administración', { metrics }));
+    res.render(
+      'admin/home',
+      adminView(req, 'Administración', { metrics, accounts: dashboardAccounts(metrics) }),
+    );
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -56,10 +60,10 @@ export class AdminController {
     const directory = getDirectory(key);
     if (!directory) return errorPage(res, 404, 'Listado no disponible.');
 
-    const result = await AdminService.list(
-      directory.role,
-      typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
-    );
+    const filters = directoryFilters(req.query);
+    const result = await AdminService.list(directory.role, filters.cursor, filters);
+    const base = '/admin/' + key;
+    const suffix = directorySuffix(filters);
     const administrators = directory.role === USER_ROLE.ADMIN;
     const commerce = directory.role === USER_ROLE.COMMERCE;
     const deliveries = directory.role === USER_ROLE.DELIVERY;
@@ -79,6 +83,15 @@ export class AdminController {
         commerce,
         deliveries,
         nextCursor: result.nextCursor,
+        filters,
+        suffix,
+        filtered: Boolean(filters.q || filters.state),
+        activeFilter: filters.state === 'active',
+        inactiveFilter: filters.state === 'inactive',
+        firstUrl: filters.cursor ? base + directorySuffix({ ...filters, cursor: '' }) : null,
+        nextUrl: result.nextCursor
+          ? base + directorySuffix({ ...filters, cursor: result.nextCursor })
+          : null,
       }),
     );
   }
@@ -164,6 +177,7 @@ export class AdminController {
         name: user.name,
         desired: String(!user.active),
         actionLabel: user.active ? 'Inactivar' : 'Activar',
+        suffix: directorySuffix(directoryFilters(req.query)),
       }),
     );
   }
@@ -185,7 +199,8 @@ export class AdminController {
       if (!(error instanceof AdminConflict)) throw error;
       return errorPage(res, 409, error.message);
     }
-    res.redirect(303, '/admin/' + req.params.directory);
+    const suffix = directorySuffix(directoryFilters(req.query));
+    res.redirect(303, '/admin/' + req.params.directory + suffix);
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
