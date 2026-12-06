@@ -1,12 +1,8 @@
-<section class="ac-card" data-enter>
+<section data-enter>
   <p class="ac-kicker mb-2">Comercio</p>
   <h1>Hola, {{currentUser.name}}.</h1>
-  <p class="ac-muted">Gestiona tu perfil y organiza los productos de tu catálogo.</p>
-  <div class="ac-grid">
-    {{#each navigation}}
-      {{#unless current}}<a class="ac-card ac-link-card" href="{{href}}"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span><h3>{{label}}</h3></a>{{/unless}}
-    {{/each}}
-  </div>
+  <p class="ac-muted">Consulta los pedidos recibidos y mantén tu catálogo al día.</p>
+  <div class="d-flex flex-wrap gap-2"><a class="btn ac-btn" href="/commerce/products/new"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20">Crear producto</a><a class="btn btn-outline-secondary" href="/commerce/categories/new">Crear categoría</a></div>
 
 </section>
 <section class="mt-4" aria-label="Pedidos recibidos">
@@ -14,7 +10,7 @@
   <form class="ac-card mb-3" method="get" action="/commerce">
     <div class="row g-3 align-items-end">
       <div class="col-12 col-xl-5 ac-field"><label class="form-label" for="status">Estado</label><select class="form-select" name="status" id="status"><option value="">Todos los estados</option>{{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
-      <div class="col-md-5"><label class="form-label" for="date">Fecha del pedido</label><input class="form-control" id="date" name="date" type="date" value="{{date}}"></div>
+      <div class="col-md-5 ac-field"><label class="form-label" for="date">Fecha del pedido</label><input class="form-control" id="date" name="date" type="date" value="{{date}}"></div>
       <div class="col-12 col-xl-2"><button type="submit" class="btn ac-btn w-100">Filtrar</button></div>
     </div>
     {{#if filtered}}<a class="d-inline-block mt-3" href="/commerce">Limpiar filtros</a>{{/if}}
