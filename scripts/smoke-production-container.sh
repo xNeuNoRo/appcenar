@@ -26,8 +26,7 @@ docker run --detach --name "$name" --network host --read-only \
   -e SESSION_SECRET='ci-only-production-container-session-secret' \
   -e APP_BASE_URL='https://appcenar.example.test' \
   -e TRUST_PROXY=true \
-  -e SMTP_HOST=127.0.0.1 -e SMTP_PORT=1025 \
-  -e SMTP_USER=ci-only -e SMTP_PASSWORD=ci-only \
+  -e MAIL_TRANSPORT=resend -e RESEND_API_KEY=ci-only \
   -e MAIL_FROM=appcenar@example.test \
   "$image"
 

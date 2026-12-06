@@ -10,6 +10,8 @@ const environmentSchema = z.object({
     .regex(/^mongodb(?:\+srv)?:\/\//),
   SESSION_SECRET: z.string().min(32),
   APP_BASE_URL: z.url().optional(),
+  MAIL_TRANSPORT: z.enum(['smtp', 'resend']).default('smtp'),
+  RESEND_API_KEY: z.string().trim().min(1).optional(),
   SMTP_HOST: z.string().min(1).optional(),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).optional(),
   SMTP_SECURE: z.enum(['true', 'false']).default('false'),
@@ -57,15 +59,21 @@ export function parseEnvironment(source) {
     (production &&
       (baseUrl.protocol !== 'https:' ||
         !env.APP_BASE_URL ||
-        !env.SMTP_HOST ||
-        !env.SMTP_PORT ||
-        !env.SMTP_USER ||
-        !env.SMTP_PASSWORD ||
         !env.MAIL_FROM))
   ) {
-    throw new Error('Configuración inválida: APP_BASE_URL o SMTP');
+    throw new Error('Configuración inválida: APP_BASE_URL o MAIL_FROM');
   }
-  if (Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD)) {
+  if (env.MAIL_TRANSPORT === 'resend' && (!env.RESEND_API_KEY || !env.MAIL_FROM)) {
+    throw new Error('Configuración inválida: RESEND_API_KEY, MAIL_FROM');
+  }
+  if (
+    env.MAIL_TRANSPORT === 'smtp' &&
+    production &&
+    (!env.SMTP_HOST || !env.SMTP_PORT || !env.SMTP_USER || !env.SMTP_PASSWORD)
+  ) {
+    throw new Error('Configuración inválida: SMTP');
+  }
+  if (env.MAIL_TRANSPORT === 'smtp' && Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD)) {
     throw new Error('Configuración inválida: SMTP_USER, SMTP_PASSWORD');
   }
 
@@ -80,6 +88,8 @@ export function parseEnvironment(source) {
     secureCookies: production,
     baseUrl: baseUrl.origin,
     mail: {
+      transport: env.MAIL_TRANSPORT,
+      resendApiKey: env.RESEND_API_KEY,
       host: env.SMTP_HOST ?? '127.0.0.1',
       port: env.SMTP_PORT ?? 1025,
       secure: env.SMTP_SECURE === 'true',
