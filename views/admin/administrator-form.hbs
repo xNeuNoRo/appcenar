@@ -1,4 +1,4 @@
-<section class="ac-card" data-enter>
+<section class="ac-card ac-form-panel" data-enter>
   <p class="ac-kicker mb-2">Administradores</p><h1 class="h2">{{title}}</h1>
   {{#if formError}}<div class="alert alert-danger" role="alert">{{formError}}</div>{{/if}}
   <form method="post" action="{{#if editing}}/admin/administrators/{{id}}/edit{{else}}/admin/administrators/new{{/if}}" class="d-grid gap-4">
