@@ -65,10 +65,11 @@ export function decodeOrderCursor(value) {
 
 /** @param {{status?: unknown, date?: unknown, cursor?: unknown}} query */
 export function parseOrderHistoryQuery(query) {
-  const status = optionalText(query.status);
+  const rawStatus = optionalText(query.status);
+  const status = Object.values(ORDER_STATUS).find((value) => value === rawStatus) ?? '';
   const date = optionalText(query.date);
   const cursor = optionalText(query.cursor);
-  if (status && !Object.hasOwn(statusLabels, status)) throw new RangeError('Estado inválido.');
+  if (rawStatus && !status) throw new RangeError('Estado inválido.');
   return {
     status,
     date,
