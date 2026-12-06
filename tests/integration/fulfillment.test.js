@@ -194,11 +194,41 @@ test('solo el delivery asignado consulta y completa; la dirección deja de proye
     new RegExp(String(busy._id)),
   );
   await agents.rider.get('/delivery/orders/' + pending._id).expect(404);
+  await agents.rider.get('/delivery/orders/' + pending._id + '/complete').expect(404);
+  await agents.client.get(path + '/complete').expect(403);
   await post('rider', '/delivery/orders/' + pending._id + '/complete').expect(404);
   await agents.client.get(path).expect(403);
   const detail = await agents.rider.get(path).expect(200);
   assert.match(detail.text, /Dirección privada de entrega/);
   assert.match(detail.text, /Completar pedido/);
+  const review = await agents.rider.get(path + '/complete').expect(200);
+  assert.match(review.text, /Confirmar entrega/);
+  assert.doesNotMatch(review.text, /Dirección privada de entrega/);
+  assert.equal((await Order.findById(busy._id))?.status, ORDER_STATUS.IN_PROGRESS);
+  const history = await Order.insertMany(
+    Array.from({ length: 25 }, (_, index) => ({
+      ...orderData(ids.shop),
+      commerceName: 'Histórico QA ' + index,
+      deliveryId: ids.rider,
+      status: ORDER_STATUS.COMPLETED,
+      createdAt: new Date(Date.now() + 1000 + index),
+    })),
+  );
+  try {
+    const page = await agents.rider.get('/delivery').expect(200);
+    assert.match(page.text, /Tienes una entrega en proceso/);
+    assert.doesNotMatch(page.text, /Dirección privada de entrega/);
+    const last = history[1];
+    const cursor = last.createdAt.toISOString() + '~' + last._id;
+    const secondPage = await agents.rider.get('/delivery').query({ cursor }).expect(200);
+    assert.match(secondPage.text, /Tienes una entrega en proceso/);
+    assert.match(secondPage.text, new RegExp(String(busy._id)));
+    assert.match(secondPage.text, /Histórico QA 0/);
+    assert.doesNotMatch(secondPage.text, /Histórico QA 24/);
+  } finally {
+    const historicalIds = history.map((row) => row._id);
+    await Order.deleteMany({ _id: { $in: historicalIds } });
+  }
   const photo = await agents.rider.get(path + '/products/' + productId + '/image').expect(200);
   assert.equal(Buffer.compare(photo.body, image), 0);
   await agents.rider.post(path + '/complete').expect(403);
@@ -227,6 +257,10 @@ test('solo el delivery asignado consulta y completa; la dirección deja de proye
   const historical = await agents.rider.get(path).expect(200);
   assert.doesNotMatch(historical.text, /Dirección privada de entrega|Completar pedido/);
   assert.match(historical.text, /Completado/);
+  assert.match(historical.text, /Entrega confirmada correctamente/);
+  await agents.rider.get(path + '/complete').expect(303).expect('Location', path);
+  const refreshed = await agents.rider.get(path).expect(200);
+  assert.doesNotMatch(refreshed.text, /Entrega confirmada correctamente/);
   assert.equal(
     await FulfillmentService.assign(String(pending.commerceId), String(pending._id)),
     'success',

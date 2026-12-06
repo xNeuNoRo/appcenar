@@ -16,10 +16,9 @@ export function deliveryHistorySuffix(input) {
 export function deliveryQueueView(data, active, query) {
   const suffix = orderHistorySuffix(query);
   // El estado de historial es fijo; solo se propaga su cursor.
-  const next = data.nextUrl ? new URLSearchParams(data.nextUrl.split('?')[1]) : null;
-  const cursor = next?.get('cursor');
+  const cursor = data.nextCursor;
   return {
-    active,
+    active: active ? { ...active, href: active.href + suffix } : null,
     rows: data.rows.map((row) => ({ ...row, href: row.href + suffix })),
     refreshUrl: '/delivery' + suffix,
     firstUrl: query.cursor ? '/delivery' : null,

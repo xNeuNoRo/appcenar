@@ -89,6 +89,10 @@ export class OrderHistoryService {
         all.length > ORDER_PAGE_SIZE && last
           ? paths(audience).list + '?' + params.toString()
           : null,
+      nextCursor:
+        all.length > ORDER_PAGE_SIZE && last
+          ? encodeOrderCursor(last.createdAt, String(last._id))
+          : null,
       statuses: query.statuses,
       date: query.date,
       filtered: Boolean(query.status || query.date),

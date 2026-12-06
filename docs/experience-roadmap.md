@@ -17,8 +17,8 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 | UX-06 | Carrito y checkout | Carrito de un comercio, resumen, dirección, cotización, impuestos, confirmación y conflictos; W17–W20. | CI aprobado; revisión visual realizada |
 | UX-07 | Cuenta y seguimiento | Historial y detalle de pedidos, perfil, direcciones, favoritos y eliminación; W21–W28. | CI aprobado; artefacto visual descargado |
 | UX-08 | Operación del comercio | Pedidos y filtros, priorización, detalle y asignación; W29–W30. | CI aprobado; revisión visual pendiente |
-| UX-09 | Catálogo del comercio | Perfil, categorías, productos, imágenes, edición y confirmaciones; W31–W38. | Implementado; CI y revisión visual pendientes |
-| UX-10 | Delivery | Pedido activo, dirección autorizada, entrega, historial y perfil; W39–W42. | Pendiente |
+| UX-09 | Catálogo del comercio | Perfil, categorías, productos, imágenes, edición y confirmaciones; W31–W38. | CI aprobado; revisión visual pendiente |
+| UX-10 | Delivery | Pedido activo, dirección autorizada, entrega, historial y perfil; W39–W42. | Implementado; CI y revisión visual pendientes |
 | UX-11 | Dashboard y directorios administrativos | Indicadores reales, tablas, estados y acciones de clientes, deliveries, comercios; W43–W46. | Pendiente |
 | UX-12 | Mantenimientos administrativos | ITBIS, administradores, tipos de comercio, validación y acciones destructivas; W47–W54. | Pendiente |
 | UX-13 | Calidad transversal | Feedback, errores, carga, estados vacíos, accesibilidad, teclado, movimiento reducido, conflictos, desbordamientos y fallback sin JS. | Pendiente |
@@ -38,7 +38,7 @@ El árbol del commit `cca497fc2e6abbef0df72ed77fe9a60213af09eb` contiene 55 plan
 | UX-07 | `client/orders`, `client/order-detail`, `client/profile`, `client/addresses`, `client/address-form`, `client/favorites`, `client/account-delete` |
 | UX-08 | `commerce/home` (todos los estados y fecha), `commerce/order-detail` (asignación, falta de repartidor, historial) |
 | UX-09 | `commerce/profile`, `commerce/categories`, `commerce/category-form`, `commerce/products`, `commerce/product-form`, `commerce/delete` (categoría/producto) |
-| UX-10 | `delivery/home`, `delivery/order-detail` (en proceso/completado), `delivery/profile` |
+| UX-10 | `delivery/home`, `delivery/order-detail` (en proceso/completado), `delivery/confirm`, `delivery/profile` |
 | UX-11 | `admin/home`, `admin/directory` (clientes, comercios, delivery, administradores) |
 | UX-12 | `admin/administrator-form`, `admin/confirm-state`, `admin/commerce-types`, `admin/commerce-type-form`, `admin/commerce-type-delete`, `admin/settings`, `admin/settings-form` |
 | UX-01/02/13 | `layout`, todos los parciales, `shared/error`, referencias de desarrollo `ui/index` y `ui/preview` |
@@ -97,3 +97,6 @@ Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-we
 
 - UX-08: [CI 47674307171](https://github.com/xNeuNoRo/appcenar/actions/runs/47674307171) aprobado en sus tres jobs. Revisión visual pendiente.
 - UX-09: perfil comercial con identidad y horario, listados compactos con búsqueda literal previa a paginación, filtro por categoría, creación preseleccionada, regreso contextual y edición con imagen. Confirmaciones de una sola lectura y conteo informativo de productos a eliminar; transacciones originales intactas. Pendiente CI y revisión visual.
+
+- UX-09: [CI 47675249111](https://github.com/xNeuNoRo/appcenar/actions/runs/47675249111) aprobado en los tres jobs. Pendiente revisión visual.
+- UX-10: entrega activa separada del historial completado con consulta indexada, detalle mobile-first con dirección autorizada prioritaria, revisión GET de confirmación y POST existente con CSRF, seguimiento persistido y regreso contextual. Se reutiliza perfil personal. Se amplía regresión de paginación, privacidad, cancelación y confirmación. Pendiente CI y revisión visual.
