@@ -11,7 +11,7 @@ Reconstruir la experiencia completa, no solamente cambiar la apariencia de los C
 | UX-00 | Estabilización y auditoría inicial | Inventario completo, baseline, problemas de navegación y compra; CI verde antes de avanzar. | Estabilización aprobada (CI 47660779270) |
 | UX-01 | Identidad y sistema de diseño | Tokens semánticos, escala tipográfica, iconografía, superficies, componentes y muestras renderizadas. | CI aprobado; revisión de biblioteca y muestras realizada |
 | UX-02 | Shells y navegación | Cliente orientado a compra; comercio/admin orientados a operación; delivery mobile-first; rutas activas, teclado, retorno contextual. | Implementado; CI y revisión visual pendientes |
-| UX-03 | Autenticación y onboarding | Login, registro personal/comercial, activación, reenvío, recuperación, reset y resultados; W01–W07. | Pendiente |
+| UX-03 | Autenticación y onboarding | Login, registro personal/comercial, activación, reenvío, recuperación, reset y resultados; W01–W07. | Implementado; CI y revisión visual pendientes |
 | UX-04 | Marketplace | Inicio, tipos, descubrimiento, comercios, búsqueda, conteos y estados vacíos; W08–W14. | Pendiente |
 | UX-05 | Catálogo y favoritos | Tarjetas, categorías, acciones, imágenes, favoritos y contexto del comercio; W13–W16, W27–W28. | Pendiente |
 | UX-06 | Carrito y checkout | Carrito de un comercio, resumen, dirección, cotización, impuestos, confirmación y conflictos; W17–W20. | Pendiente |
@@ -76,3 +76,6 @@ Mantener trazabilidad con [requirements.md](requirements.md) y [qa-web.md](qa-we
 - UX-02: shell por familia de roles, navegación personal inferior móvil y rail operativo adaptativo, cabecera compartida, landmarks, rutas activas y sesión. Se amplía la regresión en navegador con sesiones reales y sin JS; queda pendiente verificar el nuevo CI y las capturas.
 
 - UX-02: [CI 47665392511](https://github.com/xNeuNoRo/appcenar/actions/runs/47665392511) aprobó 49 unitarias, 63 integración y 52 navegador, con 28 capturas de shells reales (cinco resoluciones por rol y subrutas en ambos perfiles). La revisión de las capturas a 320 px detectó una etiqueta partida y poco espacio en cabecera. Se ajusta el wordmark móvil y se añade una aserción de ajuste de las etiquetas dentro de cada destino. La revisión visual no sustituye la futura auditoría de los flujos específicos UX-03–UX-14.
+
+- UX-02: la aserción nueva de etiquetas móviles falló en [CI 47665861831](https://github.com/xNeuNoRo/appcenar/actions/runs/47665861831), con calidad e integración aprobadas. Se conserva la prueba y se utiliza una etiqueta más compacta en móvil para direcciones; pendiente de confirmación en CI.
+- UX-03: siete vistas públicas reconstruidas; registro por etapas sobre un POST multipart único, radios nativos, imagen local, requisitos de contraseña y ciclo de cuenta consistente. Se amplía la regresión real (incluido registro sin JS, errores de login, coincidencia, vuelta entre pasos y enlace consumido). Sin cambios de reglas de negocio ni dependencias. W01–W07 siguen siendo los contratos a verificar; no se declara la certificación hasta aprobar CI e inspección visual.

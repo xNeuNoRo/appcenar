@@ -21,13 +21,14 @@ test('registro, activación por correo y restablecimiento real en navegador', as
   const { users, close } = await connectQaDatabase();
   try {
     await page.goto('/register');
-    await page.getByLabel('Tipo de cuenta').selectOption('Client');
+    await page.getByRole('radio', { name: /Cliente/ }).check();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
     await page.getByLabel('Apellido').fill('QA');
     await page.getByLabel('Teléfono').fill('8095550123');
     await page
       .getByLabel('Foto de perfil')
       .setInputFiles({ name: 'profile.png', mimeType: 'image/png', buffer: image });
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Nombre de usuario').fill(username);
     await page.locator('#password').fill(password);
@@ -41,12 +42,17 @@ test('registro, activación por correo y restablecimiento real en navegador', as
     await captureScreen(page, 'activar-cuenta');
     await page.getByRole('button', { name: 'Activar cuenta' }).click();
     await expect(page.getByRole('heading', { name: 'Cuenta activada' })).toBeVisible();
+    await captureScreen(page, 'activacion-exitosa');
+    await page.goto(activation.pathname + activation.search);
+    await expect(page.getByRole('heading', { name: 'Enlace no disponible' })).toBeVisible();
+    await captureScreen(page, 'enlace-no-disponible');
     await page.getByRole('link', { name: 'Volver al inicio de sesión' }).click();
     await page.getByRole('link', { name: 'Restablecer contraseña' }).click();
     await captureScreen(page, 'solicitar-recuperacion');
     await page.getByLabel('Correo o nombre de usuario').fill(email);
     await page.getByRole('button', { name: 'Enviar enlace' }).click();
     await expect(page.getByRole('status')).toContainText('Si la cuenta existe');
+    await captureScreen(page, 'solicitud-recibida');
 
     const reset = await latestAccountLink(email, 'reset-password');
     expect(reset.origin).toBe(baseURL);
@@ -56,6 +62,7 @@ test('registro, activación por correo y restablecimiento real en navegador', as
     await page.getByLabel('Confirmar contraseña').fill(newPassword);
     await page.getByRole('button', { name: 'Guardar nueva contraseña' }).click();
     await expect(page.getByRole('heading', { name: 'Contraseña actualizada' })).toBeVisible();
+    await captureScreen(page, 'contrasena-actualizada');
     await page.getByRole('link', { name: 'Volver al inicio de sesión' }).click();
     await page.getByLabel('Correo o nombre de usuario').fill(username);
     await page.locator('#password').fill(newPassword);

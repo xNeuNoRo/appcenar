@@ -20,7 +20,9 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
     await page.getByRole('link', { name: 'Crear cuenta personal' }).click();
     await captureScreen(page, 'registro-personal');
     await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toBeVisible();
-    await page.getByLabel('Tipo de cuenta').selectOption('Delivery');
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText('Paso 1 de 2')).toBeVisible();
+    await page.getByRole('radio', { name: /Delivery/ }).check();
     await page.getByLabel('Nombre', { exact: true }).fill('Ana');
     await page.getByLabel('Apellido').fill('Prueba');
     await page.getByLabel('Teléfono').fill('8095550123');
@@ -28,10 +30,25 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
       .getByLabel('Foto de perfil')
       .setInputFiles({ name: 'profile.png', mimeType: 'image/png', buffer: image });
     await expect(page.locator('[data-image-preview] img')).toBeVisible();
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText('Paso 2 de 2')).toBeVisible();
+    await page.getByRole('button', { name: 'Anterior' }).click();
+    await expect(page.getByLabel('Nombre', { exact: true })).toHaveValue('Ana');
+    await expect(page.getByRole('radio', { name: /Delivery/ })).toBeChecked();
+    await expect(page.locator('[data-image-preview] img')).toBeVisible();
+    await page.getByRole('button', { name: 'Continuar' }).click();
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Nombre de usuario').fill(username);
     await page.locator('#password').fill(password);
+    await page.getByLabel('Confirmar contraseña').fill('No coincide');
+    await expect(page.locator('[data-password-match]')).toHaveAttribute('data-satisfied', 'false');
+    await page.getByRole('button', { name: 'Crear cuenta' }).click();
+    await expect(page).toHaveURL('/register');
+    expect(await users.countDocuments({ email })).toBe(0);
     await page.getByLabel('Confirmar contraseña').fill(password);
+    await expect(page.locator('[data-password-length]')).toHaveAttribute('data-satisfied', 'true');
+    await expect(page.locator('[data-password-match]')).toHaveAttribute('data-satisfied', 'true');
+    await captureScreen(page, 'registro-personal-acceso');
     const dimensions = await page
       .locator('body')
       .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
@@ -87,9 +104,12 @@ test('registro comercial con tipo real, horario y logo', async ({ page }) => {
     await page
       .getByLabel('Logo del comercio')
       .setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: image });
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText('Paso 2 de 2')).toBeVisible();
     await page.getByLabel('Correo electrónico').fill(email);
     await page.locator('#password').fill(password);
     await page.getByLabel('Confirmar contraseña').fill(password);
+    await captureScreen(page, 'registro-comercio-acceso');
     const metrics = await page
       .locator('body')
       .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
@@ -108,6 +128,46 @@ test('registro comercial con tipo real, horario y logo', async ({ page }) => {
     try {
       await users.deleteOne({ email });
       await commerceTypes.deleteOne({ name: typeName });
+    } finally {
+      await close();
+    }
+  }
+});
+
+test('registro personal completo sin JavaScript', async ({ browser, baseURL }) => {
+  const username = 'reg-fallback-' + randomUUID().slice(0, 12);
+  const email = username + '@example.test';
+  const password = 'Registration-2026!';
+  const { users, close } = await connectQaDatabase();
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  try {
+    const image = await sharp({
+      create: { width: 40, height: 40, channels: 3, background: '#20543d' },
+    })
+      .png()
+      .toBuffer();
+    const page = await context.newPage();
+    await page.goto('/register');
+    await page.getByRole('radio', { name: /Cliente/ }).check();
+    await page.getByLabel('Nombre', { exact: true }).fill('Ana');
+    await page.getByLabel('Apellido').fill('Prueba');
+    await page.getByLabel('Teléfono').fill('8095550123');
+    await page
+      .getByLabel('Foto de perfil')
+      .setInputFiles({ name: 'profile.png', mimeType: 'image/png', buffer: image });
+    await page.getByLabel('Correo electrónico').fill(email);
+    await page.getByLabel('Nombre de usuario').fill(username);
+    await page.locator('#password').fill(password);
+    await page.getByLabel('Confirmar contraseña').fill(password);
+    await page.getByRole('button', { name: 'Crear cuenta' }).click();
+    await expect(page).toHaveURL('/register/complete');
+    const user = await users.findOne({ email });
+    expect(user?.role).toBe('Client');
+    expect(user?.active).toBe(false);
+  } finally {
+    try {
+      await context.close();
+      await users.deleteOne({ email });
     } finally {
       await close();
     }
