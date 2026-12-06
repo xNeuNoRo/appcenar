@@ -101,11 +101,10 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
         .poll(() =>
           page
             .locator('.ac-order-layout')
-            .evaluate(
-              (element) =>
-                element.ownerDocument.defaultView?.getComputedStyle(element).gridTemplateColumns
-                  .split(' ').length,
-            ),
+            .evaluate((element) => {
+              const style = element.ownerDocument.defaultView?.getComputedStyle(element);
+              return style?.gridTemplateColumns.split(' ').length;
+            }),
         )
         .toBe(width >= 1200 ? 2 : 1);
       const size = await page.locator('body').evaluate((body) => ({
