@@ -1,0 +1,30 @@
+<section data-enter>
+  <a href="/client/commerces/{{commerce.id}}" class="d-inline-flex align-items-center gap-2 mb-3">Volver al catálogo</a>
+  <h1 class="h2 mb-4">{{title}}</h1>
+  <form method="post" action="/client/commerces/{{commerce.id}}/checkout" class="ac-order-layout">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    <input type="hidden" name="cartId" value="{{cartId}}">
+    <input type="hidden" name="quote" value="{{quote}}">
+    <section class="ac-card">
+      <fieldset>
+        <legend class="h4">Dirección de entrega</legend>
+        {{#each addresses}}
+          <label class="d-flex gap-3 border rounded p-3 mb-2">
+            <input class="form-check-input flex-shrink-0" type="radio" name="addressId" value="{{id}}" required>
+            <span class="text-break"><strong>{{name}}</strong><span class="d-block ac-muted">{{description}}</span></span>
+          </label>
+        {{else}}<p class="ac-muted">Debes crear una dirección antes de realizar un pedido.</p><a href="/client/addresses/new" class="btn btn-outline-secondary">Crear dirección</a>{{/each}}
+      </fieldset>
+    </section>
+    <aside class="ac-card ac-order-summary">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <img class="ac-market-logo" src="/client/commerces/{{commerce.id}}/logo" alt="" width="64" height="64">
+        <h2 class="h5 mb-0 text-break">{{commerce.name}}</h2>
+      </div>
+      <div class="d-flex justify-content-between gap-2 mb-2"><span>Subtotal</span><strong>RD$ {{subtotal}}</strong></div>
+      <div class="d-flex justify-content-between gap-2 mb-2"><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div>
+      <div class="d-flex justify-content-between gap-2 border-top pt-3 mb-3"><strong>Total</strong><strong>RD$ {{total}}</strong></div>
+      <button class="btn ac-btn w-100" type="submit" {{#unless addresses}}disabled{{/unless}}>Pedir</button>
+    </aside>
+  </form>
+</section>

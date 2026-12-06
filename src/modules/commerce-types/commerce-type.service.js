@@ -7,6 +7,8 @@ import { normalizeImage } from '../../infrastructure/storage/image.js';
 
 import { Category } from '../commerce/category.model.js';
 import { Favorite } from '../client/favorite.model.js';
+import { Cart } from '../orders/cart.model.js';
+import { Order, ORDER_STATUS } from '../orders/order.model.js';
 import { Product } from '../commerce/product.model.js';
 
 const PAGE_SIZE = 30;
@@ -123,6 +125,13 @@ export class CommerceTypeService {
       const commerceIds = users.map((user) => user._id);
       // El catálogo coordina sus escrituras mediante el documento User.
       await User.deleteMany(filter, { session }).exec();
+      if (await Order.exists({
+        commerceId: { $in: commerceIds },
+        status: { $in: [ORDER_STATUS.PENDING, ORDER_STATUS.IN_PROGRESS] },
+      }).session(session)) {
+        throw new CommerceTypeConflict('No se pueden eliminar comercios con pedidos pendientes o en proceso.');
+      }
+      await Cart.deleteMany({ commerceId: { $in: commerceIds } }, { session }).exec();
       await Favorite.deleteMany({ commerceId: { $in: commerceIds } }, { session }).exec();
       await Product.deleteMany({ commerceId: { $in: commerceIds } }, { session }).exec();
       await Category.deleteMany({ commerceId: { $in: commerceIds } }, { session }).exec();

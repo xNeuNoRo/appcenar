@@ -1,5 +1,6 @@
 import { clientActor as actor, renderClient as render } from './client.presenter.js';
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
+import { OrderService } from '../orders/order.service.js';
 import { MarketplaceService } from './marketplace.service.js';
 import { searchText } from './marketplace.query.js';
 
@@ -52,7 +53,19 @@ export class ClientController {
   static async catalog(req, res) {
     const result = await MarketplaceService.catalog(req.params.id);
     if (!result) return missing(res);
-    render(req, res, 'catalog', result.commerce.name, result);
+    const cart = await OrderService.cartView(actor(res), result.commerce.id);
+    const selected = new Set(cart.rows.map((row) => row.id));
+    render(req, res, 'catalog', result.commerce.name, {
+      ...result,
+      cart,
+      categories: result.categories.map((category) => ({
+        ...category,
+        products: category.products.map((product) => ({
+          ...product,
+          selected: selected.has(product.id),
+        })),
+      })),
+    });
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
