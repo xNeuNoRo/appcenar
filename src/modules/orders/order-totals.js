@@ -1,20 +1,49 @@
-/** Máximo de líneas del carrito web: una unidad por producto. */
-export const MAX_CART_ITEMS = 30;
+/**
+ * @typedef {object} OrderTotals
+ * @property {number} subtotalCents
+ * @property {number} itbisAmountCents
+ * @property {number} totalCents
+ */
 
-/** @param {number[]} prices @param {number} itbisBasisPoints */
-export function calculateTotals(prices, itbisBasisPoints) {
-  if (!Number.isInteger(itbisBasisPoints) || itbisBasisPoints < 0 || itbisBasisPoints > 10000) {
-    throw new RangeError('ITBIS inválido.');
+/**
+ * Calcula el subtotal y el impuesto de un pedido a partir de precios del servidor.
+ * Cada producto de la web aporta una unidad. Se redondea el impuesto una sola
+ * vez, al centavo más cercano, sobre el subtotal completo.
+ *
+ * @param {readonly number[]} pricesCents Precios unitarios en centavos.
+ * @param {number} itbisBasisPoints Tasa en centésimas de punto porcentual (18 % = 1800).
+ * @returns {OrderTotals}
+ */
+export function calculateOrderTotals(pricesCents, itbisBasisPoints) {
+  if (pricesCents.length === 0) {
+    throw new RangeError('El pedido debe incluir al menos un producto.');
   }
-  if (
-    !prices.length ||
-    prices.length > MAX_CART_ITEMS ||
-    prices.some((price) => !Number.isSafeInteger(price) || price < 1 || price > 999999999)
-  ) {
-    throw new RangeError('Importes inválidos.');
+
+  if (!Number.isInteger(itbisBasisPoints) || itbisBasisPoints < 0 || itbisBasisPoints > 10_000) {
+    throw new RangeError('La tasa de ITBIS debe estar entre 0 y 100 %.');
   }
-  const subtotalCents = prices.reduce((sum, price) => sum + price, 0);
-  // Redondeo comercial al centavo, una sola vez sobre el subtotal.
-  const taxCents = Math.floor((subtotalCents * itbisBasisPoints + 5000) / 10000);
-  return { subtotalCents, taxCents, totalCents: subtotalCents + taxCents };
+
+  let subtotalCents = 0;
+
+  for (const price of pricesCents) {
+    if (!Number.isSafeInteger(price) || price < 0) {
+      throw new RangeError('El precio debe ser una cantidad válida de centavos.');
+    }
+
+    subtotalCents += price;
+    if (!Number.isSafeInteger(subtotalCents)) {
+      throw new RangeError('El subtotal excede el límite admitido.');
+    }
+  }
+
+  // Se mantiene exacta la multiplicación antes de redondear a centavos.
+  const taxNumerator = BigInt(subtotalCents) * BigInt(itbisBasisPoints);
+  const itbisAmountCents = Number((taxNumerator + 5_000n) / 10_000n);
+  const totalCents = subtotalCents + itbisAmountCents;
+
+  if (!Number.isSafeInteger(totalCents)) {
+    throw new RangeError('El total excede el límite admitido.');
+  }
+
+  return { subtotalCents, itbisAmountCents, totalCents };
 }

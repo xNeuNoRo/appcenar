@@ -74,7 +74,7 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
     const order = await orders.findOne({ clientId: client.insertedId });
     expect(order?.status).toBe('pending');
     expect(order?.subtotalCents).toBe(10000);
-    expect(order?.totalCents).toBe(order?.subtotalCents + order?.taxCents);
+    expect(order?.totalCents).toBe(order?.subtotalCents + order?.itbisAmountCents);
     expect(order?.address.addressId).toEqual(address.insertedId);
     expect(order?.lines[0].productId).toEqual(product.insertedId);
     expect(await carts.countDocuments({ clientId: client.insertedId })).toBe(0);

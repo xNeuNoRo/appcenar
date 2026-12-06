@@ -52,7 +52,7 @@ const schema = new mongoose.Schema(
       max: 10000,
       validate: Number.isInteger,
     },
-    taxCents: { type: Number, required: true, min: 0, validate: Number.isSafeInteger },
+    itbisAmountCents: { type: Number, required: true, min: 0, validate: Number.isSafeInteger },
     totalCents: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
     status: {
       type: String,

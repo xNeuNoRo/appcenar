@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { MAX_CART_ITEMS } from './order-totals.js';
+export const MAX_CART_ITEMS = 30;
 
 const schema = new mongoose.Schema(
   {
