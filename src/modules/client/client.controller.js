@@ -49,13 +49,20 @@ export class ClientController {
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async commerces(req, res) {
-    const result = await MarketplaceService.commerces(actor(res), req.params.typeId, req.query.q, req.query.cursor);
+    const result = await MarketplaceService.commerces(
+      actor(res),
+      req.params.typeId,
+      req.query.q,
+      req.query.cursor,
+    );
     if (!result) return missing(res);
     const query = new URLSearchParams({ q: result.search });
     if (result.nextCursor) query.set('cursor', result.nextCursor);
     render(req, res, 'commerces', result.type.name, {
       ...result,
-      nextUrl: result.nextCursor ? '/client/types/' + result.type.id + '?' + query.toString() : null,
+      nextUrl: result.nextCursor
+        ? '/client/types/' + result.type.id + '?' + query.toString()
+        : null,
     });
   }
 

@@ -35,10 +35,21 @@ export class MarketplaceService {
     const [total, matching, rows] = await Promise.all([
       User.countDocuments(base).exec(),
       search ? User.countDocuments(filter).exec() : Promise.resolve(null),
-      User.find(pageFilter).select('name openingTime closingTime').sort({ _id: 1 }).limit(PAGE_SIZE + 1).lean().exec(),
+      User.find(pageFilter)
+        .select('name openingTime closingTime')
+        .sort({ _id: 1 })
+        .limit(PAGE_SIZE + 1)
+        .lean()
+        .exec(),
     ]);
     const page = rows.slice(0, PAGE_SIZE);
-    const favorites = await Favorite.find({ clientId, commerceId: { $in: page.map((row) => row._id) } }).select('commerceId').lean().exec();
+    const favorites = await Favorite.find({
+      clientId,
+      commerceId: { $in: page.map((row) => row._id) },
+    })
+      .select('commerceId')
+      .lean()
+      .exec();
     const marked = new Set(favorites.map((row) => String(row.commerceId)));
     return {
       type: { id: String(type._id), name: type.name },
@@ -59,7 +70,10 @@ export class MarketplaceService {
   /** @param {unknown} id */
   static async commerce(id) {
     if (!isMarketplaceId(id)) return null;
-    return User.findOne({ ...activeCommerce, _id: id }).select('name commerceType openingTime closingTime').lean().exec();
+    return User.findOne({ ...activeCommerce, _id: id })
+      .select('name commerceType openingTime closingTime')
+      .lean()
+      .exec();
   }
 
   /** @param {unknown} id */
@@ -67,32 +81,55 @@ export class MarketplaceService {
     const commerce = await this.commerce(id);
     if (!commerce) return null;
     const [categories, products] = await Promise.all([
-      Category.find({ commerceId: commerce._id }).select('name description').sort({ name: 1, _id: 1 }).lean().exec(),
-      Product.find({ commerceId: commerce._id }).select('name description categoryId priceCents').sort({ name: 1, _id: 1 }).lean().exec(),
+      Category.find({ commerceId: commerce._id })
+        .select('name description')
+        .sort({ name: 1, _id: 1 })
+        .lean()
+        .exec(),
+      Product.find({ commerceId: commerce._id })
+        .select('name description categoryId priceCents')
+        .sort({ name: 1, _id: 1 })
+        .lean()
+        .exec(),
     ]);
     /** @type {Map<string, Array<{id: string, name: string, description: string, price: string}>>} */
     const groups = new Map();
     for (const product of products) {
       const key = String(product.categoryId);
       const group = groups.get(key) ?? [];
-      group.push({ id: String(product._id), name: product.name, description: product.description, price: formatPrice(product.priceCents) });
+      group.push({
+        id: String(product._id),
+        name: product.name,
+        description: product.description,
+        price: formatPrice(product.priceCents),
+      });
       groups.set(key, group);
     }
     return {
-      commerce: { id: String(commerce._id), name: commerce.name, typeId: String(commerce.commerceType ?? ''), openingTime: commerce.openingTime, closingTime: commerce.closingTime },
-      categories: categories.map((category) => ({
-        id: String(category._id),
-        name: category.name,
-        description: category.description,
-        products: groups.get(String(category._id)) ?? [],
-      })).filter((category) => category.products.length > 0),
+      commerce: {
+        id: String(commerce._id),
+        name: commerce.name,
+        typeId: String(commerce.commerceType ?? ''),
+        openingTime: commerce.openingTime,
+        closingTime: commerce.closingTime,
+      },
+      categories: categories
+        .map((category) => ({
+          id: String(category._id),
+          name: category.name,
+          description: category.description,
+          products: groups.get(String(category._id)) ?? [],
+        }))
+        .filter((category) => category.products.length > 0),
     };
   }
 
   /** @param {unknown} id */
   static async logo(id) {
     if (!isMarketplaceId(id)) return null;
-    const commerce = await User.findOne({ ...activeCommerce, _id: id }).select('image').exec();
+    const commerce = await User.findOne({ ...activeCommerce, _id: id })
+      .select('image')
+      .exec();
     return commerce?.image ?? null;
   }
 
