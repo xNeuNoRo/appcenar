@@ -69,6 +69,16 @@ for (const model of roles) {
         for (const height of metrics.links) expect(height).toBeGreaterThanOrEqual(44);
         if (model.personal && width < 768) {
           expect(Math.abs(metrics.bottom - metrics.viewport)).toBeLessThanOrEqual(6);
+          const labelsFit = await nav.evaluate((element) =>
+            [...element.querySelectorAll('.ac-nav-label-mobile')].every((label) => {
+              const link = label.closest('a');
+              if (!link) return false;
+              const text = label.getBoundingClientRect();
+              const bounds = link.getBoundingClientRect();
+              return text.left >= bounds.left - 1 && text.right <= bounds.right + 1;
+            }),
+          );
+          expect(labelsFit).toBe(true);
         }
         if (!model.personal && width >= 992) expect(metrics.mainAfterRail).toBe(true);
         await captureScreen(page, 'shell-' + model.role.toLowerCase() + '-' + width);
