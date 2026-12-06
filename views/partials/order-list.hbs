@@ -1,0 +1,22 @@
+{{#if rows}}
+  <div class="d-grid gap-3">
+    {{#each rows}}
+      <a class="ac-card ac-link-card ac-order-row" href="{{href}}" data-enter>
+        <img class="ac-market-logo" src="{{logoUrl}}" alt="" width="64" height="64" loading="lazy">
+        <div class="min-w-0">
+          <span class="ac-order-status ac-order-status-{{status}}">{{statusLabel}}</span>
+          <h3 class="h5 mb-1 mt-2 text-break">{{commerceName}}</h3>
+          <time class="ac-muted small" datetime="{{timestamp}}">{{date}}</time>
+        </div>
+        <div class="ac-order-row-total">
+          <strong class="d-block">RD$ {{total}}</strong>
+          <span class="ac-muted small">Productos: {{itemCount}}</span>
+          <span class="d-block small mt-1">Ver detalle</span>
+        </div>
+      </a>
+    {{/each}}
+  </div>
+  {{#if nextUrl}}<a class="btn btn-outline-secondary mt-3" href="{{nextUrl}}">Siguiente página</a>{{/if}}
+{{else}}
+  {{> empty heading="No hay pedidos" message="No hay pedidos para mostrar con estos criterios."}}
+{{/if}}

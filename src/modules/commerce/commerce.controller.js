@@ -62,11 +62,6 @@ async function categoryOptions(commerceId, selected) {
 
 export class CommerceController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
-  static home(req, res) {
-    render(req, res, 'home', 'Comercio', {});
-  }
-
-  /** @param {import('express').Request} req @param {import('express').Response} res */
   static async profile(req, res) {
     const profile = await CommerceProfileService.find(commerceActor(res));
     if (!profile) return notFound(res);

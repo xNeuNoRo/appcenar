@@ -3,6 +3,7 @@ import { getCsrfToken } from '../auth/auth.session.js';
 
 const navigation = [
   { label: 'Home', href: '/client', icon: 'layout-grid' },
+  { label: 'Mis pedidos', href: '/client/orders', icon: 'receipt-text' },
   { label: 'Mi perfil', href: '/client/profile', icon: 'user-round' },
   { label: 'Mis direcciones', href: '/client/addresses', icon: 'map-pin' },
   { label: 'Mis favoritos', href: '/client/favorites', icon: 'heart' },

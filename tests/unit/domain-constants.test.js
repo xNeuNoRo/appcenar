@@ -9,5 +9,5 @@ test('el sistema define exactamente los cuatro roles del enunciado', () => {
 });
 
 test('el pedido tiene únicamente los tres estados oficiales', () => {
-  assert.deepEqual(Object.values(ORDER_STATUS), ['Pending', 'InProgress', 'Completed']);
+  assert.deepEqual(Object.values(ORDER_STATUS), ['pending', 'in_progress', 'completed']);
 });

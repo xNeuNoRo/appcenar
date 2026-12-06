@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuthentication, requireRole, requireCsrf } from '../auth/auth.middleware.js';
 import { USER_ROLE } from '../users/user.constants.js';
+import { OrderHistoryController } from '../orders/order-history.controller.js';
 import { OrderController } from '../orders/order.controller.js';
 import { ClientController } from './client.controller.js';
 import { ClientAccountController } from './client-account.controller.js';
@@ -15,6 +16,10 @@ const router = Router();
 router.use(requireAuthentication, requireRole(USER_ROLE.CLIENT));
 
 router.get('/', ClientController.home);
+router.get('/orders', OrderHistoryController.clientList);
+router.get('/orders/:id', OrderHistoryController.clientDetail);
+router.get('/orders/:id/logo', OrderHistoryController.clientLogo);
+router.get('/orders/:id/products/:productId/image', OrderHistoryController.clientImage);
 router.get('/profile', ClientAccountController.profile);
 router.post(
   '/profile',

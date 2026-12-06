@@ -1,0 +1,74 @@
+import { ORDER_STATUS } from './order.constants.js';
+import { isClientResourceId } from '../client/marketplace.query.js';
+
+export const ORDER_PAGE_SIZE = 24;
+
+const statusLabels = {
+  [ORDER_STATUS.PENDING]: 'Pendiente',
+  [ORDER_STATUS.IN_PROGRESS]: 'En proceso',
+  [ORDER_STATUS.COMPLETED]: 'Completado',
+};
+
+const dateFormatter = new Intl.DateTimeFormat('es-DO', {
+  timeZone: 'America/Santo_Domingo',
+  dateStyle: 'medium',
+  timeStyle: 'short',
+});
+
+/** @param {import('./order.constants.js').OrderStatus} status */
+export function statusLabel(status) {
+  return statusLabels[status];
+}
+
+/** @param {Date} date */
+export function formatOrderDate(date) {
+  return dateFormatter.format(date);
+}
+
+/** @param {unknown} value */
+function optionalText(value) {
+  if (value === undefined || value === '') return '';
+  if (typeof value !== 'string') throw new RangeError('Filtro inválido.');
+  return value;
+}
+
+/** Día civil dominicano: intervalo semiabierto en UTC. @param {string} value */
+export function orderDateRange(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new RangeError('Fecha inválida.');
+  const start = new Date(value + 'T04:00:00.000Z');
+  if (!Number.isFinite(start.getTime()) || start.toISOString().slice(0, 10) !== value) {
+    throw new RangeError('Fecha inválida.');
+  }
+  return { $gte: start, $lt: new Date(start.getTime() + 86400000) };
+}
+
+/** @param {Date} date @param {string} id */
+export function encodeOrderCursor(date, id) {
+  return date.toISOString() + '~' + id;
+}
+
+/** @param {string} value */
+export function decodeOrderCursor(value) {
+  const parts = value.split('~');
+  const [timestamp, id] = parts;
+  const date = new Date(timestamp);
+  if (parts.length !== 2 || !isClientResourceId(id) || !Number.isFinite(date.getTime()) || date.toISOString() !== timestamp) {
+    throw new RangeError('Página inválida.');
+  }
+  return { date, id };
+}
+
+/** @param {{status?: unknown, date?: unknown, cursor?: unknown}} query */
+export function parseOrderHistoryQuery(query) {
+  const status = optionalText(query.status);
+  const date = optionalText(query.date);
+  const cursor = optionalText(query.cursor);
+  if (status && !Object.hasOwn(statusLabels, status)) throw new RangeError('Estado inválido.');
+  return {
+    status,
+    date,
+    dateRange: date ? orderDateRange(date) : null,
+    cursor: cursor ? decodeOrderCursor(cursor) : null,
+    statuses: Object.entries(statusLabels).map(([value, label]) => ({ value, label, selected: value === status })),
+  };
+}

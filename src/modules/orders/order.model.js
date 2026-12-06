@@ -1,10 +1,8 @@
 import mongoose from 'mongoose';
 
-export const ORDER_STATUS = Object.freeze({
-  PENDING: 'pending',
-  IN_PROGRESS: 'in_progress',
-  COMPLETED: 'completed',
-});
+import { ORDER_STATUS } from './order.constants.js';
+
+export { ORDER_STATUS };
 
 const lineSchema = new mongoose.Schema(
   {
@@ -66,5 +64,6 @@ const schema = new mongoose.Schema(
 
 schema.index({ clientId: 1, createdAt: -1, _id: -1 });
 schema.index({ commerceId: 1, status: 1, createdAt: -1, _id: -1 });
+schema.index({ commerceId: 1, createdAt: -1, _id: -1 });
 
 export const Order = mongoose.model('Order', schema);

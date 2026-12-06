@@ -179,3 +179,48 @@
   border-radius: var(--ac-radius-sm);
   background: var(--ac-bg);
 }
+
+.ac-order-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  color: var(--ac-ink);
+  text-decoration: none;
+}
+
+.ac-order-row-total {
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.ac-order-status {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--ac-brand-soft);
+  color: var(--ac-brand);
+}
+
+.ac-order-status-pending {
+  background: #fff0d5;
+  color: #79520c;
+}
+
+.ac-order-status-in_progress {
+  background: #e5edf7;
+  color: #274d76;
+}
+
+@media (max-width: 575.98px) {
+  .ac-order-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ac-order-row-total {
+    grid-column: 2;
+    text-align: start;
+  }
+}

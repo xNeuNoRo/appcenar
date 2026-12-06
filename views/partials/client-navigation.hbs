@@ -3,7 +3,6 @@
     {{#each navigation}}
       <a href="{{href}}" {{#if current}}aria-current="page"{{/if}}><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="20" height="20">{{label}}</a>
     {{/each}}
-    <span class="ac-muted small align-self-center px-2">Mis pedidos (próximamente)</span>
   </nav>
   <form method="post" action="/logout">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
