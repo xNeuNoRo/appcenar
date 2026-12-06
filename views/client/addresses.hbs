@@ -1,0 +1,20 @@
+<section data-enter>
+  <p class="ac-kicker mb-2">Mi cuenta</p>
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h1 class="h2 mb-0">{{title}}</h1><a class="btn ac-btn" href="/client/addresses/new">Nueva dirección</a>
+  </div>
+  {{#if rows}}
+    <div class="ac-grid">
+      {{#each rows}}
+        <article class="ac-card ac-market-card">
+          <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/map-pin.svg" alt="" width="24" height="24"></span>
+          <h2 class="h5 text-break mb-0">{{name}}</h2>
+          <p class="ac-muted text-break mb-0">{{description}}</p>
+          <div class="d-flex flex-wrap gap-2 mt-auto"><a class="btn btn-outline-secondary" href="/client/addresses/{{id}}/edit">Editar</a><a class="btn btn-outline-danger" href="/client/addresses/{{id}}/delete">Eliminar</a></div>
+        </article>
+      {{/each}}
+    </div>
+  {{else}}
+    {{> empty heading="No hay direcciones" message="Agrega una dirección para recibir tus futuros pedidos."}}
+  {{/if}}
+</section>

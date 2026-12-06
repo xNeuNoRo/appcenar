@@ -1,0 +1,14 @@
+<section class="ac-card" data-enter>
+  <p class="ac-kicker mb-2">Mis direcciones</p>
+  <h1 class="h2">{{title}}</h1>
+  <form method="post" action="{{#if editing}}/client/addresses/{{id}}/edit{{else}}/client/addresses/new{{/if}}" class="d-grid gap-4">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    {{> field id="name" name="name" type="text" label="Nombre de la dirección" value=values.name error=errors.name required=true}}
+    <div class="ac-field">
+      <label for="description">Descripción</label>
+      <textarea class="form-control{{#if errors.description}} is-invalid{{/if}}" id="description" name="description" rows="4" maxlength="500" required {{#if errors.description}}aria-invalid="true" aria-describedby="description-error"{{/if}}>{{values.description}}</textarea>
+      {{#if errors.description}}<p class="invalid-feedback d-block mb-0" id="description-error">{{errors.description}}</p>{{/if}}
+    </div>
+    <div class="d-flex flex-wrap justify-content-between gap-3"><a class="btn btn-outline-secondary" href="/client/addresses">Volver</a><button class="btn ac-btn" type="submit">{{#if editing}}Guardar cambios{{else}}Crear dirección{{/if}}</button></div>
+  </form>
+</section>

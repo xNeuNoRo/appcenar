@@ -1,7 +1,9 @@
 <div class="ac-card mb-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
   <nav class="ac-nav" aria-label="Navegación del cliente">
-    <a href="/client"><img class="ac-icon" src="/assets/icons/layout-grid.svg" alt="" width="20" height="20">Home</a>
-    <span class="ac-muted small align-self-center px-2">Mi perfil · Mis pedidos · Mis direcciones · Mis favoritos (próximamente)</span>
+    {{#each navigation}}
+      <a href="{{href}}" {{#if current}}aria-current="page"{{/if}}><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="20" height="20">{{label}}</a>
+    {{/each}}
+    <span class="ac-muted small align-self-center px-2">Mis pedidos (próximamente)</span>
   </nav>
   <form method="post" action="/logout">
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
