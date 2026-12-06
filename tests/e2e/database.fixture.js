@@ -21,6 +21,7 @@ export async function connectQaDatabase() {
       commerceTypes: db.collection('commercetypes'),
       categories: db.collection('categories'),
       products: db.collection('products'),
+      favorites: db.collection('favorites'),
       close: () => client.close(),
     };
   } catch (error) {

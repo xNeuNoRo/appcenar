@@ -117,7 +117,7 @@ export class MarketplaceService {
       if (!commerce.matchedCount) return false;
       await Favorite.updateOne(
         { clientId, commerceId },
-        { $setOnInsert: { clientId, commerceId } },
+        { $setOnInsert: { clientId, commerceId, createdAt: new Date(), updatedAt: new Date() } },
         { upsert: true, session, timestamps: false },
       ).exec();
       return true;
