@@ -106,7 +106,7 @@ export class OrderController {
         req.body?.addressId,
         req.body?.quote,
       );
-      res.redirect(303, '/client/orders/' + orderId + '?placed=1');
+      res.redirect(303, '/client?placed=' + orderId);
     } catch (error) {
       if (!(error instanceof OrderConflict)) throw error;
       try {

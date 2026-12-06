@@ -40,6 +40,12 @@ document.addEventListener('submit', async (event) => {
       window.location.assign(destination.href);
       return;
     }
+    if (response.status === 409) {
+      feedback.textContent =
+        'Tu carrito cambió o la operación no está disponible. Actualiza el catálogo para revisar el estado actual.';
+      feedback.focus({ preventScroll: true });
+      return;
+    }
     if (!response.ok) throw new Error('La operación no pudo confirmarse.');
     const document = new DOMParser().parseFromString(await response.text(), 'text/html');
     const replacement = document.querySelector('[data-cart-view]');

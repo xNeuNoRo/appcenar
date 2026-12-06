@@ -1,33 +1,55 @@
-<section data-enter>
-  <a href="/client/commerces/{{commerce.id}}" class="d-inline-flex align-items-center gap-2 mb-3">Volver al catálogo</a>
-  <p class="ac-kicker mb-1">Último paso</p><h1 class="mb-2">{{title}}</h1><p class="ac-muted mb-4">Selecciona dónde recibir tu pedido y revisa el total antes de confirmarlo.</p>
-  <form method="post" action="/client/commerces/{{commerce.id}}/checkout" class="ac-order-layout" data-checkout>
+<section class="ac-checkout" data-enter>
+  <a href="{{catalogUrl}}" class="ac-discovery-back"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver al catálogo</a>
+  <header class="ac-checkout-header">
+    <p class="ac-kicker mb-2">Finaliza tu pedido</p>
+    <h1 class="mb-2">{{title}}</h1>
+    <p class="ac-muted mb-3">Revisa tus productos, selecciona dónde recibirlos y confirma el importe.</p>
+    <ol class="ac-checkout-progress" aria-label="Proceso de compra"><li><img class="ac-icon" src="/assets/icons/check.svg" alt="" width="18" height="18">Carrito</li><li aria-current="step"><span>2</span>Entrega y revisión</li><li><span>3</span>Pedido recibido</li></ol>
+  </header>
+  {{#if checkoutError}}<div class="ac-purchase-warning mb-4" role="alert"><strong>Revisa tu pedido antes de confirmar</strong><p class="mb-0">{{checkoutError}}</p></div>{{/if}}
+  <form method="post" action="{{checkoutUrl}}" class="ac-order-layout" data-checkout>
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
     <input type="hidden" name="cartId" value="{{cartId}}">
     <input type="hidden" name="quote" value="{{quote}}">
-    <section class="ac-card ac-checkout-addresses">
-      <div class="ac-checkout-step"><span>1</span><div><h2 class="h5 mb-1">Dónde entregamos</h2><p class="ac-muted small mb-0">Elige una dirección guardada o agrega una nueva.</p></div></div>
-      <fieldset>
-        <legend class="visually-hidden">Dirección de entrega</legend>
-        {{#each addresses}}
-          <label class="ac-address-option d-flex gap-3 border rounded p-3 mb-2">
-            <input class="form-check-input flex-shrink-0" type="radio" name="addressId" value="{{id}}" required>
-            <span class="text-break"><strong>{{name}}</strong><span class="d-block ac-muted">{{description}}</span></span>
-          </label>
-        {{else}}<p class="ac-muted">Debes crear una dirección antes de realizar un pedido.</p>{{/each}}
-        <a href="/client/addresses/new?checkoutCommerceId={{commerce.id}}" class="btn btn-outline-secondary ac-new-address"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20"> Crear dirección</a>
-      </fieldset>
-    </section>
-    <aside class="ac-card ac-order-summary" aria-label="Resumen de compra">
-      <div class="ac-checkout-step"><span>2</span><div><h2 class="h5 mb-1">Confirma tu compra</h2><p class="ac-muted small mb-0">Revisa el importe final.</p></div></div>
-      <div class="d-flex align-items-center gap-2 mb-3">
-        <img class="ac-market-logo" src="/client/commerces/{{commerce.id}}/logo" alt="" width="64" height="64">
-        <h2 class="h5 mb-0 text-break">{{commerce.name}}</h2>
+    <div class="ac-checkout-main">
+      <section class="ac-card ac-checkout-addresses">
+        <div class="ac-purchase-heading"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/map-pin.svg" alt="" width="24" height="24"></span><div><h2 class="h5 mb-1">Dirección de entrega</h2><p class="ac-muted small mb-0">Selecciona dónde quieres recibir tu pedido.</p></div></div>
+        <fieldset class="ac-checkout-address-list">
+          <legend class="visually-hidden">Dirección de entrega</legend>
+          {{#each addresses}}
+            <label class="ac-address-option">
+              <input class="form-check-input" type="radio" name="addressId" value="{{id}}" required {{#if selected}}checked{{/if}}>
+              <span><strong>{{name}}</strong><span class="d-block ac-muted small">{{description}}</span></span>
+              <img class="ac-icon" src="/assets/icons/map-pin.svg" alt="" width="20" height="20">
+            </label>
+          {{else}}
+            <div class="ac-cart-empty"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/map-pin.svg" alt="" width="24" height="24"></span><h3 class="h6">No tienes direcciones guardadas</h3><p class="ac-muted small mb-0">Debes crear una dirección antes de realizar un pedido.</p></div>
+          {{/each}}
+          <a href="{{addressUrl}}" class="btn ac-btn-secondary ac-new-address"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20"> Crear dirección</a>
+        </fieldset>
+      </section>
+      <section class="ac-card">
+        <div class="ac-purchase-heading"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/shopping-bag.svg" alt="" width="24" height="24"></span><div><h2 class="h5 mb-1">Productos del pedido</h2><p class="ac-muted small mb-0">{{itemCount}} productos · {{commerce.name}}</p></div></div>
+        {{#each lines}}
+          <div class="ac-purchase-line ac-checkout-line">
+            <img class="ac-purchase-thumb" src="/client/commerces/{{../commerce.id}}/products/{{id}}/image" alt="" width="48" height="48" loading="lazy">
+            <strong class="text-break">{{name}}</strong><strong>RD$ {{price}}</strong>
+          </div>
+        {{/each}}
+        <a href="{{catalogUrl}}" class="d-inline-flex align-items-center gap-2 mt-3">Editar carrito <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="18" height="18"></a>
+      </section>
+    </div>
+    <aside class="ac-card ac-order-summary ac-checkout-summary" aria-label="Resumen de compra">
+      <div class="ac-purchase-heading"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/receipt-text.svg" alt="" width="24" height="24"></span><div><h2 class="h5 mb-1">Resumen de compra</h2><p class="ac-muted small mb-0">Importes en pesos dominicanos</p></div></div>
+      <div class="ac-checkout-shop"><img class="ac-market-logo" src="/client/commerces/{{commerce.id}}/logo" alt="" width="48" height="48"><strong class="text-break">{{commerce.name}}</strong></div>
+      <div class="ac-purchase-totals">
+        <div><span>Subtotal</span><strong>RD$ {{subtotal}}</strong></div>
+        <div><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div>
+        <div class="ac-checkout-total"><strong>Total</strong><strong class="ac-total">RD$ {{total}}</strong></div>
       </div>
-      <div class="d-flex justify-content-between gap-2 mb-2"><span>Subtotal</span><strong>RD$ {{subtotal}}</strong></div>
-      <div class="d-flex justify-content-between gap-2 mb-2"><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div>
-      <div class="d-flex justify-content-between gap-2 border-top pt-3 mb-3"><strong>Total</strong><strong class="ac-total">RD$ {{total}}</strong></div>
-      <button class="btn ac-btn w-100" type="submit" data-place-order {{#unless addresses}}disabled{{/unless}}>Pedir</button>
+      <p class="small ac-muted" data-checkout-feedback role="status">Selecciona una dirección para confirmar tu pedido.</p>
+      <button class="btn ac-btn w-100" type="submit" data-place-order {{#unless addresses}}disabled{{/unless}}>Pedir <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></button>
+      <p class="small ac-muted mt-3 mb-0">Al confirmar, el pedido se registrará como pendiente. No se realiza un cobro en línea.</p>
     </aside>
   </form>
 </section>

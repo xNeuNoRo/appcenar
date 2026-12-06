@@ -1,3 +1,10 @@
+{{#if placedOrder}}
+  <section class="ac-purchase-confirmation mb-4" aria-label="Pedido registrado">
+    <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/check.svg" alt="" width="24" height="24"></span>
+    <div><h2 class="h4 mb-1">¡Pedido registrado!</h2><p class="mb-1">Tu pedido de {{placedOrder.commerceName}} se registró correctamente.</p><p class="small mb-0">Estado: {{placedOrder.statusLabel}} · RD$ {{placedOrder.total}}</p></div>
+    <a href="{{placedOrder.href}}" class="btn ac-btn">Ver pedido <img class="ac-icon" src="/assets/icons/arrow-right.svg" alt="" width="20" height="20"></a>
+  </section>
+{{/if}}
 <section class="ac-discovery-hero" data-enter>
   <div class="ac-discovery-copy">
     <p class="ac-kicker mb-2">Tu marketplace local</p>

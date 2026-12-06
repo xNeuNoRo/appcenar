@@ -1,6 +1,7 @@
 import { clientActor as actor, renderClient as render } from './client.presenter.js';
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
 import { OrderService } from '../orders/order.service.js';
+import { OrderHistoryService } from '../orders/order-history.service.js';
 import { MarketplaceService } from './marketplace.service.js';
 import { catalogContext, catalogUrl, literalSearch, marketplaceUrl } from './marketplace.query.js';
 import { FavoriteService } from './favorite.service.js';
@@ -25,8 +26,12 @@ function sendImage(res, image) {
 export class ClientController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async home(req, res) {
-    const types = await MarketplaceService.types();
+    const [types, placedOrder] = await Promise.all([
+      MarketplaceService.types(),
+      OrderHistoryService.detail('client', actor(res), req.query.placed),
+    ]);
     render(req, res, 'home', 'Inicio', {
+      placedOrder,
       types: types.map((type) => ({ id: String(type._id), name: type.name })),
     });
   }
