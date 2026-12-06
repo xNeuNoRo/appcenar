@@ -1,0 +1,27 @@
+<section data-enter>
+  <p class="ac-kicker mb-2">Mi cuenta</p>
+  <h1 class="h2 mb-4">{{title}}</h1>
+  {{#if rows}}
+    <div class="ac-grid">
+      {{#each rows}}
+        <article class="ac-card ac-market-card">
+          {{#if available}}
+            <a href="/client/commerces/{{id}}" class="ac-market-link">
+              <img class="ac-market-logo" src="/client/commerces/{{id}}/logo" alt="" width="64" height="64" loading="lazy">
+              <h2 class="h5 text-break mb-0">{{name}}</h2>
+              <span>Ver catálogo</span>
+            </a>
+          {{else}}
+            <span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/store.svg" alt="" width="24" height="24"></span>
+            <h2 class="h5 text-break mb-0">{{name}}</h2>
+            <p class="ac-muted mb-0">Comercio no disponible actualmente.</p>
+          {{/if}}
+          <a class="btn btn-outline-danger mt-auto" href="/client/favorites/{{id}}/delete" aria-label="Quitar {{name}} de favoritos">Quitar favorito</a>
+        </article>
+      {{/each}}
+    </div>
+  {{else}}
+    {{> empty heading="No hay favoritos" message="Guarda comercios desde el marketplace para encontrarlos aquí."}}
+    <a class="btn ac-btn mt-3" href="/client">Explorar comercios</a>
+  {{/if}}
+</section>

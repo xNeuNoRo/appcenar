@@ -1,0 +1,11 @@
+<section class="ac-card mx-auto ac-register-complete" data-enter>
+  <h1 class="h2">{{title}}</h1>
+  <p>{{#if address}}¿Estás seguro de que deseas eliminar esta dirección?{{else}}¿Estás seguro de que deseas quitar este comercio de tus favoritos?{{/if}}</p>
+  <div class="alert alert-warning"><strong class="text-break">{{name}}</strong>{{#if address}}<p class="mb-0 mt-2">Esta acción es irreversible.</p>{{/if}}</div>
+  <form method="post" action="/client/{{collection}}/{{id}}/delete" class="d-flex flex-wrap justify-content-between gap-3">
+    <input type="hidden" name="_csrf" value="{{csrfToken}}">
+    <input type="hidden" name="confirm" value="true">
+    <a class="btn btn-outline-secondary" href="/client/{{collection}}">Cancelar</a>
+    <button class="btn btn-danger" type="submit">{{#if address}}Confirmar eliminación{{else}}Confirmar retiro{{/if}}</button>
+  </form>
+</section>

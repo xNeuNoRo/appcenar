@@ -1,0 +1,31 @@
+import { getCurrentUser } from '../auth/auth.middleware.js';
+import { getCsrfToken } from '../auth/auth.session.js';
+
+const navigation = [
+  { label: 'Home', href: '/client', icon: 'layout-grid' },
+  { label: 'Mi perfil', href: '/client/profile', icon: 'user-round' },
+  { label: 'Mis direcciones', href: '/client/addresses', icon: 'map-pin' },
+  { label: 'Mis favoritos', href: '/client/favorites', icon: 'heart' },
+];
+
+/** @param {import('express').Response} res */
+export function clientActor(res) {
+  const user = getCurrentUser(res);
+  if (!user) throw new Error('Identidad requerida.');
+  return user.id;
+}
+
+/** @param {import('express').Request} req @param {import('express').Response} res @param {string} page @param {string} title @param {Record<string, unknown>} data @param {number} [status] */
+export function renderClient(req, res, page, title, data, status = 200) {
+  const path = req.originalUrl.split('?')[0];
+  res.status(status).render('client/' + page, {
+    ...data,
+    title,
+    clientWorkspace: true,
+    navigation: navigation.map((item) => ({
+      ...item,
+      current: path === item.href || (item.href !== '/client' && path.startsWith(item.href + '/')),
+    })),
+    csrfToken: getCsrfToken(req),
+  });
+}

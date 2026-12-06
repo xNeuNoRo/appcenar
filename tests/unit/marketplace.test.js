@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import {
-  isMarketplaceId,
+  isClientResourceId,
   literalSearch,
   searchText,
 } from '../../src/modules/client/marketplace.query.js';
@@ -17,8 +17,8 @@ test('limita la búsqueda a texto y escapa expresiones regulares', () => {
 });
 
 test('valida los identificadores antes de consultar MongoDB', () => {
-  assert.equal(isMarketplaceId('0123456789abcdef01234567'), true);
+  assert.equal(isClientResourceId('0123456789abcdef01234567'), true);
   for (const id of ['invalid', '', null, [], { $ne: null }]) {
-    assert.equal(isMarketplaceId(id), false);
+    assert.equal(isClientResourceId(id), false);
   }
 });

@@ -12,6 +12,7 @@ import { User } from './modules/users/user.model.js';
 import { CommerceType } from './modules/commerce-types/commerce-type.model.js';
 
 import { Category } from './modules/commerce/category.model.js';
+import { Address } from './modules/client/address.model.js';
 import { Favorite } from './modules/client/favorite.model.js';
 import { Product } from './modules/commerce/product.model.js';
 
@@ -26,6 +27,7 @@ async function start() {
     Category.init(),
     Product.init(),
     Favorite.init(),
+    Address.init(),
   ]);
 
   connection.on('error', () => logger.error('MongoDB connection error'));

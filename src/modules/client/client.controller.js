@@ -1,31 +1,13 @@
-import { getCurrentUser } from '../auth/auth.middleware.js';
-import { getCsrfToken } from '../auth/auth.session.js';
+import { clientActor as actor, renderClient as render } from './client.presenter.js';
 import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
 import { MarketplaceService } from './marketplace.service.js';
 import { searchText } from './marketplace.query.js';
-
-/** @param {import('express').Response} res */
-function actor(res) {
-  const user = getCurrentUser(res);
-  if (!user) throw new Error('Identidad requerida.');
-  return user.id;
-}
 
 /** @param {import('express').Response} res */
 function missing(res) {
   res.status(404).render('shared/error', {
     title: 'Comercio no disponible',
     message: 'El recurso solicitado no está disponible.',
-  });
-}
-
-/** @param {import('express').Request} req @param {import('express').Response} res @param {string} page @param {string} title @param {Record<string, unknown>} data */
-function render(req, res, page, title, data) {
-  res.render('client/' + page, {
-    ...data,
-    title,
-    clientWorkspace: true,
-    csrfToken: getCsrfToken(req),
   });
 }
 

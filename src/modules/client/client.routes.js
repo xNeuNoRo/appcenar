@@ -2,11 +2,26 @@ import { Router } from 'express';
 import { requireAuthentication, requireRole, requireCsrf } from '../auth/auth.middleware.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { ClientController } from './client.controller.js';
+import { ClientAccountController } from './client-account.controller.js';
+import { uploadSingleImage } from '../../infrastructure/storage/upload.middleware.js';
+import { clientProfileValidation, addressValidation, confirmationValidation } from './client-account.validator.js';
 
 const router = Router();
 router.use(requireAuthentication, requireRole(USER_ROLE.CLIENT));
 
 router.get('/', ClientController.home);
+router.get('/profile', ClientAccountController.profile);
+router.post('/profile', uploadSingleImage('image'), requireCsrf, clientProfileValidation, ClientAccountController.saveProfile);
+router.get('/addresses', ClientAccountController.addresses);
+router.get('/addresses/new', ClientAccountController.addressForm);
+router.get('/addresses/:id/edit', ClientAccountController.addressForm);
+router.post('/addresses/new', requireCsrf, addressValidation, ClientAccountController.saveAddress);
+router.post('/addresses/:id/edit', requireCsrf, addressValidation, ClientAccountController.saveAddress);
+router.get('/addresses/:id/delete', ClientAccountController.confirmAddress);
+router.post('/addresses/:id/delete', requireCsrf, confirmationValidation, ClientAccountController.removeAddress);
+router.get('/favorites', ClientAccountController.favorites);
+router.get('/favorites/:id/delete', ClientAccountController.confirmFavorite);
+router.post('/favorites/:id/delete', requireCsrf, confirmationValidation, ClientAccountController.removeFavorite);
 router.get('/types/:typeId', ClientController.commerces);
 router.get('/types/:typeId/icon', ClientController.typeIcon);
 router.post('/types/:typeId/commerces/:id/favorite', requireCsrf, ClientController.favorite);

@@ -5,7 +5,7 @@ import { Product } from '../commerce/product.model.js';
 import { User } from '../users/user.model.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { Favorite } from './favorite.model.js';
-import { isMarketplaceId, literalSearch, searchText } from './marketplace.query.js';
+import { isClientResourceId, literalSearch, searchText } from './marketplace.query.js';
 import { formatPrice } from '../commerce/price.js';
 
 const PAGE_SIZE = 24;
@@ -18,20 +18,20 @@ export class MarketplaceService {
 
   /** @param {unknown} id */
   static async typeIcon(id) {
-    if (!isMarketplaceId(id)) return null;
+    if (!isClientResourceId(id)) return null;
     const type = await CommerceType.findById(id).select('icon').exec();
     return type?.icon ?? null;
   }
 
   /** @param {string} clientId @param {unknown} typeId @param {unknown} query @param {unknown} cursor */
   static async commerces(clientId, typeId, query, cursor) {
-    if (!isMarketplaceId(typeId)) return null;
+    if (!isClientResourceId(typeId)) return null;
     const type = await CommerceType.findById(typeId).select('name').lean().exec();
     if (!type) return null;
     const search = searchText(query);
     const base = { ...activeCommerce, commerceType: typeId };
     const filter = search ? { ...base, name: literalSearch(search) } : base;
-    const pageFilter = isMarketplaceId(cursor) ? { ...filter, _id: { $gt: cursor } } : filter;
+    const pageFilter = isClientResourceId(cursor) ? { ...filter, _id: { $gt: cursor } } : filter;
     const [total, matching, rows] = await Promise.all([
       User.countDocuments(base).exec(),
       search ? User.countDocuments(filter).exec() : Promise.resolve(null),
@@ -69,7 +69,7 @@ export class MarketplaceService {
 
   /** @param {unknown} id */
   static async commerce(id) {
-    if (!isMarketplaceId(id)) return null;
+    if (!isClientResourceId(id)) return null;
     return User.findOne({ ...activeCommerce, _id: id })
       .select('name commerceType openingTime closingTime')
       .lean()
@@ -126,7 +126,7 @@ export class MarketplaceService {
 
   /** @param {unknown} id */
   static async logo(id) {
-    if (!isMarketplaceId(id)) return null;
+    if (!isClientResourceId(id)) return null;
     const commerce = await User.findOne({ ...activeCommerce, _id: id })
       .select('image')
       .exec();
@@ -135,7 +135,7 @@ export class MarketplaceService {
 
   /** @param {unknown} commerceId @param {unknown} productId */
   static async productImage(commerceId, productId) {
-    if (!isMarketplaceId(commerceId) || !isMarketplaceId(productId)) return null;
+    if (!isClientResourceId(commerceId) || !isClientResourceId(productId)) return null;
     if (!(await this.commerce(commerceId))) return null;
     const product = await Product.findOne({ commerceId, _id: productId }).select('image').exec();
     return product?.image ?? null;
@@ -143,7 +143,7 @@ export class MarketplaceService {
 
   /** @param {string} clientId @param {string} commerceId @param {string} typeId */
   static async addFavorite(clientId, commerceId, typeId) {
-    if (!isMarketplaceId(commerceId) || !isMarketplaceId(typeId)) return false;
+    if (!isClientResourceId(commerceId) || !isClientResourceId(typeId)) return false;
     return mongoose.connection.transaction(async (session) => {
       // Escribe el comercio para competir con suspensión y borrado en cascada.
       const commerce = await User.updateOne(
