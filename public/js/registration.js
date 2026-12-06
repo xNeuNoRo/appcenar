@@ -28,7 +28,7 @@ for (const form of document.querySelectorAll('[data-registration]')) {
   form.noValidate = true;
 
   /** @param {number} index @param {boolean} focus */
-  function show(index, focus) {
+  const show = (index, focus) => {
     current = index;
     steps.forEach((step, i) => {
       step.hidden = i !== index;
@@ -44,10 +44,10 @@ for (const form of document.querySelectorAll('[data-registration]')) {
     progress.hidden = false;
     progress.textContent = 'Paso ' + (index + 1) + ' de ' + steps.length;
     if (focus) steps[index].querySelector('legend')?.focus();
-  }
+  };
 
   /** @param {number} index */
-  function validate(index) {
+  const validate = (index) => {
     const controls = steps[index].querySelectorAll('input, select, textarea');
     for (const control of controls) {
       if (
@@ -62,11 +62,11 @@ for (const form of document.querySelectorAll('[data-registration]')) {
       }
     }
     return true;
-  }
+  };
 
-  function advance() {
+  const advance = () => {
     if (validate(0)) show(1, true);
-  }
+  };
 
   next.addEventListener('click', advance);
   back.addEventListener('click', () => show(0, true));
