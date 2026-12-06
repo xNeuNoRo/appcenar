@@ -7,9 +7,9 @@
     <div class="ac-field">
       <img src="/account/image" class="ac-directory-logo mb-3" width="40" height="40" alt="Logo actual">
       <label for="image">Logo (opcional)</label>
-      <input class="form-control{{#if errors.image}} is-invalid{{/if}}" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" {{#if errors.image}}aria-invalid="true" aria-describedby="image-error"{{/if}}>
+      <input class="form-control{{#if errors.image}} is-invalid{{/if}}" id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="image-help{{#if errors.image}} image-error{{/if}}" {{#if errors.image}}aria-invalid="true"{{/if}}>
       {{#if errors.image}}<p class="invalid-feedback d-block" id="image-error">{{errors.image}}</p>{{/if}}
-      <p class="form-text mb-0">JPEG, PNG o WebP de hasta 2 MB. Si no eliges otro archivo se conserva el logo.</p>
+      <p class="form-text mb-0" id="image-help">JPEG, PNG o WebP de hasta 2 MB. Si no eliges otro archivo se conserva el logo.</p>
     </div>
     <div class="row g-3">
       <div class="col-md-6">{{> field id="email" name="email" type="email" label="Correo electrónico" value=values.email error=errors.email required=true}}</div>

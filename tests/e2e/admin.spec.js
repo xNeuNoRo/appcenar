@@ -40,11 +40,23 @@ test('administración: navegación, creación, edición, confirmación y estado'
     await page.getByRole('button', { name: 'Crear administrador' }).click();
     await expect(page).toHaveURL('/admin/administrators');
 
+    const tableRegion = page.locator('.ac-table-scroll');
+    await expect(tableRegion).toHaveAttribute('role', 'region');
+    await expect(tableRegion).toHaveAttribute('aria-label', /Tabla de/);
+    await tableRegion.focus();
+    await expect(tableRegion).toBeFocused();
+    if (isMobile) {
+      expect(await tableRegion.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+    }
     const row = page.getByRole('row').filter({ hasText: target });
     await expect(row).toBeVisible();
     const own = page.getByRole('row').filter({ hasText: actor });
     await expect(own.getByRole('link', { name: 'Editar' })).toHaveCount(0);
     await row.getByRole('link', { name: 'Editar' }).click();
+    await expect(page.locator('.ac-nav a[href="/admin/administrators"]')).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await page.getByLabel('Nombre', { exact: true }).fill('Editado QA');
     await page.locator('#password').fill(password);
     await page.getByLabel('Confirmar contraseña').fill(password);
