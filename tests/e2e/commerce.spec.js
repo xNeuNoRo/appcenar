@@ -33,13 +33,15 @@ test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page).toHaveURL('/commerce');
     await captureScreen(page, 'comercio-inicio');
-    await page.getByRole('link', { name: 'Mi perfil', exact: true }).last().click();
+    const navigation = page.getByRole('navigation', { name: 'Navegación del espacio' });
+    await expect(navigation.getByRole('link', { name: 'Mi perfil' })).toBeVisible();
+    await navigation.getByRole('link', { name: 'Mi perfil' }).click();
     await captureScreen(page, 'comercio-perfil');
     await page.getByLabel('Teléfono').fill('8095550199');
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page.getByLabel('Teléfono')).toHaveValue('8095550199');
     await page.getByRole('link', { name: 'Volver' }).click();
-    await page.getByRole('link', { name: 'Categorías', exact: true }).last().click();
+    await navigation.getByRole('link', { name: 'Categorías', exact: true }).click();
     await page.getByRole('link', { name: 'Nueva categoría' }).click();
     await captureScreen(page, 'comercio-categoria-formulario');
     await page.getByLabel('Nombre', { exact: true }).fill('Entradas');
@@ -56,6 +58,7 @@ test('comercio: perfil y mantenimiento del catálogo', async ({ page }) => {
     await page
       .locator('#image')
       .setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: image });
+    await expect(page.locator('[data-image-preview] img')).toBeVisible();
     await page.getByRole('button', { name: 'Crear producto' }).click();
     const row = page.getByRole('row').filter({ hasText: 'Empanada QA' });
     await expect(row).toContainText('125.50');

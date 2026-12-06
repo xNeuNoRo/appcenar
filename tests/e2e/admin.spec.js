@@ -78,7 +78,6 @@ test('administración: navegación, creación, edición, confirmación y estado'
       .locator('body')
       .evaluate((body) => ({ scroll: body.scrollWidth, width: body.clientWidth }));
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
-    if (isMobile) await page.locator('details[data-responsive-nav] summary').click();
     await page
       .getByRole('navigation', { name: 'Navegación del espacio' })
       .getByRole('link', { name: 'Configuración' })

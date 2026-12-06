@@ -5,19 +5,21 @@
     <input type="hidden" name="_csrf" value="{{csrfToken}}">
     <input type="hidden" name="cartId" value="{{cartId}}">
     <input type="hidden" name="quote" value="{{quote}}">
-    <section class="ac-card">
+    <section class="ac-card ac-checkout-addresses">
+      <div class="ac-checkout-step"><span>1</span><div><h2 class="h5 mb-1">Dónde entregamos</h2><p class="ac-muted small mb-0">Elige una dirección guardada o agrega una nueva.</p></div></div>
       <fieldset>
-        <legend class="h4">Dirección de entrega</legend>
+        <legend class="visually-hidden">Dirección de entrega</legend>
         {{#each addresses}}
           <label class="ac-address-option d-flex gap-3 border rounded p-3 mb-2">
             <input class="form-check-input flex-shrink-0" type="radio" name="addressId" value="{{id}}" required>
             <span class="text-break"><strong>{{name}}</strong><span class="d-block ac-muted">{{description}}</span></span>
           </label>
-        {{else}}<p class="ac-muted">Debes crear una dirección antes de realizar un pedido.</p><a href="/client/addresses/new" class="btn btn-outline-secondary">Crear dirección</a>{{/each}}
+        {{else}}<p class="ac-muted">Debes crear una dirección antes de realizar un pedido.</p>{{/each}}
+        <a href="/client/addresses/new?checkoutCommerceId={{commerce.id}}" class="btn btn-outline-secondary ac-new-address"><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20"> Crear dirección</a>
       </fieldset>
     </section>
     <aside class="ac-card ac-order-summary" aria-label="Resumen de compra">
-      <p class="ac-kicker mb-3">Resumen de compra</p>
+      <div class="ac-checkout-step"><span>2</span><div><h2 class="h5 mb-1">Confirma tu compra</h2><p class="ac-muted small mb-0">Revisa el importe final.</p></div></div>
       <div class="d-flex align-items-center gap-2 mb-3">
         <img class="ac-market-logo" src="/client/commerces/{{commerce.id}}/logo" alt="" width="64" height="64">
         <h2 class="h5 mb-0 text-break">{{commerce.name}}</h2>

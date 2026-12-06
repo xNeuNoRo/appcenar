@@ -2,6 +2,7 @@ import { matchedData, validationResult } from 'express-validator';
 import { clientActor, renderClient } from './client.presenter.js';
 import { AddressService } from './address.service.js';
 import { FavoriteService } from './favorite.service.js';
+import { isClientResourceId } from './marketplace.query.js';
 
 /** @param {import('express').Response} res */
 function missing(res) {
@@ -28,6 +29,19 @@ function values(req, fields) {
   );
 }
 
+/**
+ * El retorno al checkout acepta exclusivamente un ID, nunca una URL del cliente.
+ * @param {unknown} commerceId
+ * @param {boolean} editing
+ */
+function checkoutContext(commerceId, editing) {
+  if (editing || !isClientResourceId(commerceId)) return {};
+  return {
+    checkoutCommerceId: commerceId,
+    checkoutUrl: '/client/commerces/' + commerceId + '/checkout',
+  };
+}
+
 export class ClientAccountController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async addresses(req, res) {
@@ -45,6 +59,7 @@ export class ClientAccountController {
       editing,
       id,
       values: address,
+      ...checkoutContext(req.query.checkoutCommerceId, editing),
     });
   }
 
@@ -54,6 +69,7 @@ export class ClientAccountController {
     const editing = req.params.id !== undefined;
     const id = editing ? String(req.params.id) : undefined;
     if (editing && !(await AddressService.find(clientId, id))) return missing(res);
+    const context = checkoutContext(req.body?.checkoutCommerceId, editing);
     const invalid = errors(req);
     if (Object.keys(invalid).length) {
       return renderClient(
@@ -66,6 +82,7 @@ export class ClientAccountController {
           id,
           values: values(req, ['name', 'description']),
           errors: invalid,
+          ...context,
         },
         422,
       );
@@ -79,7 +96,7 @@ export class ClientAccountController {
       ))
     )
       return missing(res);
-    res.redirect(303, '/client/addresses');
+    res.redirect(303, context.checkoutUrl ?? '/client/addresses');
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */

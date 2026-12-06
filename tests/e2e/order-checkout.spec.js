@@ -50,11 +50,6 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
       priceCents: 10000,
       image,
     });
-    const address = await addresses.insertOne({
-      clientId: client.insertedId,
-      name: 'Casa QA',
-      description: 'Calle QA',
-    });
     await page.goto('/');
     await page.getByLabel('Correo o nombre de usuario').fill(username);
     await page.locator('#password').fill(password);
@@ -73,14 +68,24 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
     } else {
       await expect(jump).toBeHidden();
     }
+    const documentTime = await page.evaluate(() => performance.timeOrigin);
     await page.getByRole('button', { name: 'Agregar al carrito' }).click();
     await expect(page.getByText('Agregado al carrito')).toBeVisible();
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentTime);
     await captureScreen(page, 'cliente-carrito');
     await page.getByRole('button', { name: 'Quitar Plato QA' }).click();
     await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
     await page.getByRole('button', { name: 'Agregar al carrito' }).click();
     await page.getByRole('link', { name: 'Continuar' }).click();
     await expect(page.getByRole('button', { name: 'Pedir' })).toBeDisabled();
+    await page.getByRole('link', { name: 'Crear dirección' }).click();
+    await expect(page.getByRole('link', { name: 'Volver al pedido' })).toBeVisible();
+    await page.getByLabel('Nombre de la dirección').fill('Casa QA');
+    await page.getByLabel('Descripción').fill('Calle QA');
+    await page.getByRole('button', { name: 'Crear dirección' }).click();
+    await expect(page).toHaveURL('/client/commerces/' + commerce.insertedId + '/checkout');
+    const address = await addresses.findOne({ clientId: client.insertedId });
+    expect(address).not.toBeNull();
     await page.getByRole('radio', { name: /Casa QA/ }).check();
     await expect(page.getByRole('button', { name: 'Pedir' })).toBeEnabled();
     await captureScreen(page, 'cliente-checkout');
@@ -94,7 +99,7 @@ test('cliente: selecciona productos, dirección y crea un pedido pendiente', asy
     expect(order?.status).toBe('pending');
     expect(order?.subtotalCents).toBe(10000);
     expect(order?.totalCents).toBe(order?.subtotalCents + order?.itbisAmountCents);
-    expect(order?.address.addressId).toEqual(address.insertedId);
+    expect(order?.address.addressId).toEqual(address?._id);
     expect(order?.lines[0].productId).toEqual(product.insertedId);
     expect(await carts.countDocuments({ clientId: client.insertedId })).toBe(0);
   } finally {

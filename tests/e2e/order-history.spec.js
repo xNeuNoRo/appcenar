@@ -96,10 +96,10 @@ test('cliente y comercio consultan el mismo pedido histórico desde sus espacios
     expect(metrics.scroll).toBeLessThanOrEqual(metrics.width + 1);
     for (const width of [320, 768, 1024, 1280]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.locator('details[data-responsive-nav]')).toHaveJSProperty(
-        'open',
-        width >= 992,
-      );
+      await expect(
+        page.getByRole('navigation', { name: 'Navegación del espacio' }),
+      ).toBeVisible();
+      await expect(page.getByRole('link', { name: 'Mi perfil', exact: true })).toBeVisible();
       const layout = page.locator('.ac-order-layout');
       const columns = await layout.evaluate((element) => {
         const style = element.ownerDocument.defaultView?.getComputedStyle(element);

@@ -9,6 +9,15 @@
       <time class="ac-muted small" datetime="{{timestamp}}">{{date}}</time>
     </div>
   </header>
+  <section class="ac-card ac-tracking mb-4" aria-label="Progreso del pedido">
+    <h2 class="h5 mb-3">Seguimiento</h2>
+    <ol class="ac-order-progress" data-order-status="{{status}}">
+      <li><span class="ac-progress-dot"><img class="ac-icon" src="/assets/icons/check.svg" alt="" width="20" height="20"></span><strong>Pedido recibido</strong></li>
+      <li><span class="ac-progress-dot"><img class="ac-icon" src="/assets/icons/bike.svg" alt="" width="20" height="20"></span><strong>Entrega en proceso</strong></li>
+      <li><span class="ac-progress-dot"><img class="ac-icon" src="/assets/icons/package.svg" alt="" width="20" height="20"></span><strong>Pedido entregado</strong></li>
+    </ol>
+    <p class="small ac-muted mb-0 mt-3">Estado actual: {{statusLabel}}</p>
+  </section>
   <div class="ac-order-layout">
     <section class="ac-card">
       <h2 class="h4 mb-3">Productos del pedido</h2>

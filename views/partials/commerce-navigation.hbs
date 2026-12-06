@@ -1,11 +1,11 @@
-<aside class="ac-side">
-  <details data-responsive-nav open>
-    <summary>Comercio · Navegación</summary>
+<aside class="ac-side ac-operational-nav">
+  <div class="ac-operational-menu">
+    <p class="ac-nav-caption">Comercio · Navegación</p>
     <div class="ac-side-heading"><span class="ac-kicker">Gestión del negocio</span><strong>{{currentUser.name}}</strong></div>
     {{> navigation}}
     <form method="post" action="/logout" class="mt-3">
       <input type="hidden" name="_csrf" value="{{csrfToken}}">
       <button class="btn btn-outline-secondary w-100" type="submit">Cerrar sesión</button>
     </form>
-  </details>
+  </div>
 </aside>

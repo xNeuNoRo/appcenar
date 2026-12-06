@@ -27,6 +27,7 @@ test('registro personal completo con foto y confirmación de cuenta inactiva', a
     await page
       .getByLabel('Foto de perfil')
       .setInputFiles({ name: 'profile.png', mimeType: 'image/png', buffer: image });
+    await expect(page.locator('[data-image-preview] img')).toBeVisible();
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Nombre de usuario').fill(username);
     await page.locator('#password').fill(password);

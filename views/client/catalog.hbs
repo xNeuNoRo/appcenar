@@ -1,10 +1,14 @@
-<section data-enter>
+<section data-enter data-cart-view>
   {{#if commerce.typeId}}<a href="/client/types/{{commerce.typeId}}" class="d-inline-flex align-items-center gap-2 mb-3"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a comercios</a>{{else}}<a href="/client">Volver al inicio</a>{{/if}}
   <header class="ac-card d-flex align-items-center gap-3 mb-4">
     <img class="ac-market-logo" src="/client/commerces/{{commerce.id}}/logo" alt="" width="64" height="64">
     <div class="min-w-0"><p class="ac-kicker mb-1">Catálogo</p><h1 class="h2 text-break mb-1">{{commerce.name}}</h1>{{#if commerce.openingTime}}<p class="ac-muted mb-0">{{commerce.openingTime}} – {{commerce.closingTime}}</p>{{/if}}</div>
   </header>
-  <a href="#cart-summary" class="btn btn-outline-secondary ac-cart-jump mb-3">Ver mi pedido</a>
+  <div class="ac-cart-mobile mb-3">
+    <div><span class="ac-muted small d-block">Mi carrito</span><strong>{{#if cart.otherCommerce}}Otro comercio{{else}}RD$ {{cart.subtotal}}{{/if}}</strong></div>
+    <a href="#cart-summary" class="btn ac-btn ac-cart-jump">Ver mi pedido <img class="ac-icon" src="/assets/icons/shopping-bag.svg" alt="" width="20" height="20"></a>
+  </div>
+  <p class="ac-cart-feedback" data-cart-feedback role="status" tabindex="-1"></p>
   {{#if categories}}<nav class="ac-category-links" aria-label="Categorías del catálogo">{{#each categories}}<a href="#category-{{id}}">{{name}}</a>{{/each}}</nav>{{/if}}
   <div class="ac-order-layout">
   <div class="min-w-0">
@@ -22,7 +26,7 @@
               <p class="ac-muted text-break mb-0">{{description}}</p>
               <strong class="ac-product-price">RD$ {{price}}</strong>
               {{#if selected}}<span class="ac-chip">Agregado al carrito</span>{{else}}
-                <form method="post" action="/client/commerces/{{../../commerce.id}}/cart/add">
+                <form method="post" data-cart-mutation action="/client/commerces/{{../../commerce.id}}/cart/add">
                   <input type="hidden" name="_csrf" value="{{../../csrfToken}}">
                   <input type="hidden" name="productId" value="{{id}}">
                   <button class="btn ac-btn w-100" type="submit" {{#if ../../cart.otherCommerce}}disabled{{/if}}><img class="ac-icon" src="/assets/icons/plus.svg" alt="" width="20" height="20">Agregar al carrito</button>
@@ -43,7 +47,7 @@
     {{#if cart.otherCommerce}}
       <p class="ac-muted">Tienes un carrito de otro comercio.</p>
       <a class="btn btn-outline-secondary w-100 mb-2" href="/client/commerces/{{cart.otherCommerce}}">Ver carrito anterior</a>
-      <form method="post" action="/client/commerces/{{commerce.id}}/cart/clear">
+      <form method="post" data-cart-mutation action="/client/commerces/{{commerce.id}}/cart/clear">
         <input type="hidden" name="_csrf" value="{{csrfToken}}">
         <button class="btn btn-outline-danger w-100" type="submit">Vaciar carrito anterior</button>
       </form>
@@ -51,13 +55,13 @@
       {{#each cart.rows}}
         <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 border-bottom py-2">
           <div class="text-break"><strong>{{name}}</strong>{{#if price}}<p class="mb-0">RD$ {{price}}</p>{{else}}<p class="ac-muted mb-0">Retira este producto</p>{{/if}}</div>
-          <form method="post" action="/client/commerces/{{../commerce.id}}/cart/remove">
+          <form method="post" data-cart-mutation action="/client/commerces/{{../commerce.id}}/cart/remove">
             <input type="hidden" name="_csrf" value="{{../csrfToken}}">
             <input type="hidden" name="productId" value="{{id}}">
             <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Quitar {{name}}">Quitar</button>
           </form>
         </div>
-      {{else}}<p class="ac-muted">Agrega productos para comenzar.</p>{{/each}}
+      {{else}}<div class="ac-cart-empty"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/shopping-bag.svg" alt="" width="24" height="24"></span><h3 class="h6">Tu carrito está vacío</h3><p class="ac-muted small mb-0">Elige un producto del catálogo para comenzar tu pedido.</p></div>{{/each}}
       <div class="d-flex justify-content-between gap-2 my-3"><strong>Subtotal</strong><strong class="ac-total">RD$ {{cart.subtotal}}</strong></div>
       {{#if cart.ready}}<a class="btn ac-btn w-100" href="/client/commerces/{{commerce.id}}/checkout">Continuar</a>{{else}}<button class="btn ac-btn w-100" disabled>Continuar</button>{{/if}}
     {{/if}}
