@@ -61,29 +61,60 @@ function csrf(html) {
 async function login(label) {
   const agent = request.agent(app);
   const page = await agent.get('/').expect(200);
-  await agent.post('/login').type('form').send({ identifier: label + '-' + suffix, password, _csrf: csrf(page.text) }).expect(303);
+  await agent
+    .post('/login')
+    .type('form')
+    .send({ identifier: label + '-' + suffix, password, _csrf: csrf(page.text) })
+    .expect(303);
   return agent;
 }
 /** @param {string} path @param {Record<string, string>} fields */
 function post(path, fields) {
-  return client.post('/client/commerces/' + shopId + path).type('form').send({ _csrf: token, ...fields });
+  return client
+    .post('/client/commerces/' + shopId + path)
+    .type('form')
+    .send({ _csrf: token, ...fields });
 }
 
 beforeAll(async () => {
   assert.equal(config.environment, 'qa');
   const connection = await connectDatabase(config);
-  await Promise.all([User.init(), Address.init(), Product.init(), Category.init(), CommerceType.init(), Cart.init(), Order.init(), Settings.init()]);
-  const image = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#20543d' } }).webp().toBuffer();
-  const type = await CommerceType.create({ name: 'Pedidos ' + suffix, description: 'QA', icon: image });
+  await Promise.all([
+    User.init(),
+    Address.init(),
+    Product.init(),
+    Category.init(),
+    CommerceType.init(),
+    Cart.init(),
+    Order.init(),
+    Settings.init(),
+  ]);
+  const image = await sharp({
+    create: { width: 32, height: 32, channels: 3, background: '#20543d' },
+  })
+    .webp()
+    .toBuffer();
+  const type = await CommerceType.create({
+    name: 'Pedidos ' + suffix,
+    description: 'QA',
+    icon: image,
+  });
   typeId = String(type._id);
   const passwordHash = await hashPassword(password);
   for (const { label, role } of [
-    { label: 'client', role: USER_ROLE.CLIENT }, { label: 'other', role: USER_ROLE.CLIENT },
-    { label: 'shop', role: USER_ROLE.COMMERCE }, { label: 'foreign', role: USER_ROLE.COMMERCE },
+    { label: 'client', role: USER_ROLE.CLIENT },
+    { label: 'other', role: USER_ROLE.CLIENT },
+    { label: 'shop', role: USER_ROLE.COMMERCE },
+    { label: 'foreign', role: USER_ROLE.COMMERCE },
   ]) {
     const username = label + '-' + suffix;
     const user = await User.create({
-      username, email: username + '@example.test', name: label, role, active: true, passwordHash,
+      username,
+      email: username + '@example.test',
+      name: label,
+      role,
+      active: true,
+      passwordHash,
       ...(role === USER_ROLE.COMMERCE ? { commerceType: typeId, image } : {}),
     });
     if (label === 'client') clientId = String(user._id);
@@ -92,16 +123,50 @@ beforeAll(async () => {
     else otherShopId = String(user._id);
   }
   const category = await Category.create({ commerceId: shopId, name: 'Platos', description: 'QA' });
-  const foreignCategory = await Category.create({ commerceId: otherShopId, name: 'Otro', description: 'QA' });
-  const product = await Product.create({ commerceId: shopId, categoryId: category._id, name: 'Plato QA', description: 'QA', priceCents: 10000, image });
-  const second = await Product.create({ commerceId: shopId, categoryId: category._id, name: 'Bebida QA', description: 'QA', priceCents: 5050, image });
-  const foreign = await Product.create({ commerceId: otherShopId, categoryId: foreignCategory._id, name: 'Otro plato', description: 'QA', priceCents: 100, image });
+  const foreignCategory = await Category.create({
+    commerceId: otherShopId,
+    name: 'Otro',
+    description: 'QA',
+  });
+  const product = await Product.create({
+    commerceId: shopId,
+    categoryId: category._id,
+    name: 'Plato QA',
+    description: 'QA',
+    priceCents: 10000,
+    image,
+  });
+  const second = await Product.create({
+    commerceId: shopId,
+    categoryId: category._id,
+    name: 'Bebida QA',
+    description: 'QA',
+    priceCents: 5050,
+    image,
+  });
+  const foreign = await Product.create({
+    commerceId: otherShopId,
+    categoryId: foreignCategory._id,
+    name: 'Otro plato',
+    description: 'QA',
+    priceCents: 100,
+    image,
+  });
   productId = String(product._id);
   secondProductId = String(second._id);
   foreignProductId = String(foreign._id);
-  addressId = String((await Address.create({ clientId, name: 'Casa QA', description: 'Calle QA' }))._id);
-  foreignAddressId = String((await Address.create({ clientId: otherId, name: 'Ajena', description: 'Privada' }))._id);
-  app = createApp({ config, logger: createLogger(config), sessionStore: createSessionStore(connection), isReady: async () => true });
+  addressId = String(
+    (await Address.create({ clientId, name: 'Casa QA', description: 'Calle QA' }))._id,
+  );
+  foreignAddressId = String(
+    (await Address.create({ clientId: otherId, name: 'Ajena', description: 'Privada' }))._id,
+  );
+  app = createApp({
+    config,
+    logger: createLogger(config),
+    sessionStore: createSessionStore(connection),
+    isReady: async () => true,
+  });
   client = await login('client');
   token = csrf((await client.get('/client').expect(200)).text);
 }, 20_000);
@@ -124,12 +189,18 @@ afterAll(async () => {
 
 test('carrito único por cliente y comercio, con adición idempotente y retiro', async () => {
   await post('/cart/add', { productId: foreignProductId }).expect(409);
-  await Promise.all([OrderService.add(clientId, shopId, productId), OrderService.add(clientId, shopId, productId)]);
+  await Promise.all([
+    OrderService.add(clientId, shopId, productId),
+    OrderService.add(clientId, shopId, productId),
+  ]);
   await post('/cart/add', { productId: secondProductId }).expect(303);
   const cart = await Cart.findOne({ clientId }).exec();
   assert.ok(cart);
   assert.equal(cart.productIds.length, 2);
-  await assert.rejects(OrderService.add(clientId, otherShopId, foreignProductId), /Vacía el carrito/);
+  await assert.rejects(
+    OrderService.add(clientId, otherShopId, foreignProductId),
+    /Vacía el carrito/,
+  );
   const html = await client.get('/client/commerces/' + shopId).expect(200);
   assert.match(html.text, /Agregado al carrito/);
   assert.match(html.text, /150\.50/);
@@ -144,7 +215,11 @@ test('checkout exige dirección propia y protege contra CSRF y rol incorrecto', 
   assert.match(page.text, /Casa QA/);
   assert.doesNotMatch(page.text, /Privada/);
   await client.post(path).type('form').send({ cartId: quote.cartId }).expect(403);
-  await post('/checkout', { cartId: quote.cartId, quote: quote.quote, addressId: foreignAddressId }).expect(409);
+  await post('/checkout', {
+    cartId: quote.cartId,
+    quote: quote.quote,
+    addressId: foreignAddressId,
+  }).expect(409);
   await post('/checkout', { cartId: quote.cartId, quote: quote.quote }).expect(409);
   assert.equal(await Order.countDocuments({ clientId }), 0);
   const other = await login('other');
@@ -159,7 +234,13 @@ test('rechaza cotizaciones obsoletas y crea un solo pedido con importes y snapsh
   await Product.updateOne({ _id: productId }, { priceCents: 20000 });
   await post('/checkout', { cartId: stale.cartId, quote: stale.quote, addressId }).expect(409);
   const quote = await OrderService.quote(clientId, shopId);
-  const payload = { cartId: quote.cartId, quote: quote.quote, addressId, totalCents: '1', status: 'completed' };
+  const payload = {
+    cartId: quote.cartId,
+    quote: quote.quote,
+    addressId,
+    totalCents: '1',
+    status: 'completed',
+  };
   const results = await Promise.all([post('/checkout', payload), post('/checkout', payload)]);
   for (const response of results) {
     assert.equal(response.status, 303);

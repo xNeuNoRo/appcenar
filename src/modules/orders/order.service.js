@@ -42,7 +42,9 @@ async function lockCommerce(commerceId, session) {
 
 /** @param {string} cartId @param {{id: string, priceCents: number}[]} lines @param {number} rate */
 function quoteHash(cartId, lines, rate) {
-  return createHash('sha256').update(JSON.stringify([cartId, lines.map((line) => [line.id, line.priceCents]), rate])).digest('hex');
+  return createHash('sha256')
+    .update(JSON.stringify([cartId, lines.map((line) => [line.id, line.priceCents]), rate]))
+    .digest('hex');
 }
 
 export class OrderService {
@@ -50,13 +52,26 @@ export class OrderService {
   static async cartView(clientId, commerceId) {
     const cart = await Cart.findOne({ clientId }).lean().exec();
     if (!cart || String(cart.commerceId) !== commerceId) {
-      return { rows: [], subtotal: '0.00', ready: false, otherCommerce: cart ? String(cart.commerceId) : null };
+      return {
+        rows: [],
+        subtotal: '0.00',
+        ready: false,
+        otherCommerce: cart ? String(cart.commerceId) : null,
+      };
     }
-    const products = await Product.find({ commerceId, _id: { $in: cart.productIds } }).select('name priceCents').lean().exec();
+    const products = await Product.find({ commerceId, _id: { $in: cart.productIds } })
+      .select('name priceCents')
+      .lean()
+      .exec();
     const byId = new Map(products.map((product) => [String(product._id), product]));
     const rows = cart.productIds.map((id) => {
       const product = byId.get(String(id));
-      return { id: String(id), name: product?.name ?? 'Producto no disponible', price: product ? formatPrice(product.priceCents) : null, priceCents: product?.priceCents ?? 0 };
+      return {
+        id: String(id),
+        name: product?.name ?? 'Producto no disponible',
+        price: product ? formatPrice(product.priceCents) : null,
+        priceCents: product?.priceCents ?? 0,
+      };
     });
     return {
       rows,
@@ -77,13 +92,15 @@ export class OrderService {
         throw new OrderConflict('El producto no pertenece al comercio o ya no existe.');
       }
       const cart = await Cart.findOne({ clientId }).session(session).exec();
-      if (cart && String(cart.commerceId) !== commerceId) throw new OrderConflict('Vacía el carrito anterior antes de cambiar de comercio.');
+      if (cart && String(cart.commerceId) !== commerceId)
+        throw new OrderConflict('Vacía el carrito anterior antes de cambiar de comercio.');
       if (!cart) {
         await Cart.create([{ clientId, commerceId, productIds: [productId] }], { session });
         return;
       }
       if (cart.productIds.some((id) => String(id) === productId)) return;
-      if (cart.productIds.length >= MAX_CART_ITEMS) throw new OrderConflict('El carrito admite hasta 30 productos distintos.');
+      if (cart.productIds.length >= MAX_CART_ITEMS)
+        throw new OrderConflict('El carrito admite hasta 30 productos distintos.');
       cart.productIds.push(new mongoose.Types.ObjectId(productId));
       await cart.save({ session });
     });
@@ -116,9 +133,15 @@ export class OrderService {
     requireId(commerceId);
     const cart = await Cart.findOne({ clientId, commerceId }).lean().exec();
     if (!cart) throw new OrderConflict('Agrega productos antes de continuar.');
-    const commerce = await User.findOne({ _id: commerceId, role: USER_ROLE.COMMERCE, active: true }).select('name').lean().exec();
+    const commerce = await User.findOne({ _id: commerceId, role: USER_ROLE.COMMERCE, active: true })
+      .select('name')
+      .lean()
+      .exec();
     if (!commerce) throw new OrderConflict('El comercio ya no está disponible.');
-    const products = await Product.find({ commerceId, _id: { $in: cart.productIds } }).select('name priceCents').lean().exec();
+    const products = await Product.find({ commerceId, _id: { $in: cart.productIds } })
+      .select('name priceCents')
+      .lean()
+      .exec();
     const byId = new Map(products.map((product) => [String(product._id), product]));
     const lines = cart.productIds.map((id) => {
       const product = byId.get(String(id));
@@ -127,7 +150,10 @@ export class OrderService {
     });
     const settings = await Settings.findById('global').lean().exec();
     const rate = settings?.itbisBasisPoints ?? 1800;
-    const totals = calculateTotals(lines.map((line) => line.priceCents), rate);
+    const totals = calculateTotals(
+      lines.map((line) => line.priceCents),
+      rate,
+    );
     return {
       cartId: String(cart._id),
       quote: quoteHash(String(cart._id), lines, rate),
@@ -144,29 +170,51 @@ export class OrderService {
     const commerceId = requireId(commerce);
     const cartId = requireId(cart);
     const addressId = requireId(address);
-    if (typeof quote !== 'string' || !/^[a-f0-9]{64}$/.test(quote)) throw new OrderConflict('Actualiza la cotización.');
+    if (typeof quote !== 'string' || !/^[a-f0-9]{64}$/.test(quote))
+      throw new OrderConflict('Actualiza la cotización.');
     return mongoose.connection.transaction(async (session) => {
       await lockClient(clientId, session);
       const existing = await Order.exists({ _id: cartId, clientId, commerceId }).session(session);
       if (existing) return String(existing._id);
       await lockCommerce(commerceId, session);
-      const current = await Cart.findOne({ _id: cartId, clientId, commerceId }).session(session).exec();
+      const current = await Cart.findOne({ _id: cartId, clientId, commerceId })
+        .session(session)
+        .exec();
       if (!current) throw new OrderConflict('El carrito cambió. Vuelve al catálogo.');
-      const destination = await Address.findOne({ _id: addressId, clientId }).session(session).lean().exec();
+      const destination = await Address.findOne({ _id: addressId, clientId })
+        .session(session)
+        .lean()
+        .exec();
       if (!destination) throw new OrderConflict('Selecciona una dirección de tu cuenta.');
       const shop = await User.findById(commerceId).select('name image').session(session).exec();
       if (!shop) throw new OrderConflict('El comercio ya no está disponible.');
-      const products = await Product.find({ commerceId, _id: { $in: current.productIds } }).select('name priceCents image').session(session).exec();
+      const products = await Product.find({ commerceId, _id: { $in: current.productIds } })
+        .select('name priceCents image')
+        .session(session)
+        .exec();
       const byId = new Map(products.map((product) => [String(product._id), product]));
       const lines = current.productIds.map((id) => {
         const product = byId.get(String(id));
         if (!product) throw new OrderConflict('Retira del carrito los productos no disponibles.');
-        return { productId: id, name: product.name, priceCents: product.priceCents, image: product.image };
+        return {
+          productId: id,
+          name: product.name,
+          priceCents: product.priceCents,
+          image: product.image,
+        };
       });
       const settings = await Settings.findById('global').session(session).lean().exec();
       const rate = settings?.itbisBasisPoints ?? 1800;
-      if (quoteHash(cartId, lines.map((line) => ({ id: String(line.productId), priceCents: line.priceCents })), rate) !== quote) {
-        throw new OrderConflict('Los precios, el carrito o el ITBIS cambiaron. Revisa el nuevo total antes de confirmar.');
+      if (
+        quoteHash(
+          cartId,
+          lines.map((line) => ({ id: String(line.productId), priceCents: line.priceCents })),
+          rate,
+        ) !== quote
+      ) {
+        throw new OrderConflict(
+          'Los precios, el carrito o el ITBIS cambiaron. Revisa el nuevo total antes de confirmar.',
+        );
       }
       const data = {
         _id: current._id,
@@ -174,15 +222,23 @@ export class OrderService {
         commerceId,
         commerceName: shop.name,
         commerceLogo: shop.image,
-        address: { addressId: destination._id, name: destination.name, description: destination.description },
+        address: {
+          addressId: destination._id,
+          name: destination.name,
+          description: destination.description,
+        },
         lines,
         itemCount: lines.length,
-        ...calculateTotals(lines.map((line) => line.priceCents), rate),
+        ...calculateTotals(
+          lines.map((line) => line.priceCents),
+          rate,
+        ),
         itbisBasisPoints: rate,
         status: ORDER_STATUS.PENDING,
       };
       // Margen para metadatos BSON y timestamps del documento final.
-      if (BSON.calculateObjectSize(data) > 15 * 1024 * 1024) throw new OrderConflict('El pedido es demasiado grande. Reduce los productos.');
+      if (BSON.calculateObjectSize(data) > 15 * 1024 * 1024)
+        throw new OrderConflict('El pedido es demasiado grande. Reduce los productos.');
       await Order.create([data], { session });
       await current.deleteOne({ session });
       return cartId;

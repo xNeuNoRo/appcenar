@@ -27,18 +27,39 @@ const addressSchema = new mongoose.Schema(
 
 const schema = new mongoose.Schema(
   {
-    clientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
-    commerceId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
+    clientId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      immutable: true,
+    },
+    commerceId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      immutable: true,
+    },
     commerceName: { type: String, required: true },
     commerceLogo: { type: Buffer, select: false },
     address: { type: addressSchema, required: true, select: false },
     lines: { type: [lineSchema], required: true, select: false },
     itemCount: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
     subtotalCents: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
-    itbisBasisPoints: { type: Number, required: true, min: 0, max: 10000, validate: Number.isInteger },
+    itbisBasisPoints: {
+      type: Number,
+      required: true,
+      min: 0,
+      max: 10000,
+      validate: Number.isInteger,
+    },
     taxCents: { type: Number, required: true, min: 0, validate: Number.isSafeInteger },
     totalCents: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
-    status: { type: String, enum: Object.values(ORDER_STATUS), required: true, default: ORDER_STATUS.PENDING },
+    status: {
+      type: String,
+      enum: Object.values(ORDER_STATUS),
+      required: true,
+      default: ORDER_STATUS.PENDING,
+    },
   },
   { timestamps: true },
 );

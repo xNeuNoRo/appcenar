@@ -128,7 +128,9 @@ export class CommerceTypeController {
       if (!(await CommerceTypeService.remove(String(req.params.id)))) return notFound(res);
     } catch (error) {
       if (!(error instanceof CommerceTypeConflict)) throw error;
-      res.status(409).render('shared/error', { title: 'Eliminación no disponible', message: error.message });
+      res
+        .status(409)
+        .render('shared/error', { title: 'Eliminación no disponible', message: error.message });
       return;
     }
     res.redirect(303, BASE_PATH);
