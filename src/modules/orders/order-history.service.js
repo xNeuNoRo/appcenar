@@ -98,7 +98,7 @@ export class OrderHistoryService {
   static async detail(audience, actorId, orderId) {
     if (!isClientResourceId(orderId)) return null;
     // Solo el repartidor asignado puede leer la dirección mientras el pedido está en proceso.
-    /** @type {(Summary & {subtotalCents: number, itbisBasisPoints: number, itbisAmountCents: number, address?: {name: string, description: string}, lines: {productId: mongoose.Types.ObjectId, name: string, priceCents: number}[]})[]} */
+    /** @type {(Summary & {subtotalCents: number, itbisBasisPoints: number, itbisAmountCents: number, address?: {name: string, description: string} | null, lines: {productId: mongoose.Types.ObjectId, name: string, priceCents: number}[]})[]} */
     const rows = await Order.aggregate([
       { $match: { ...owner(audience, actorId), _id: new mongoose.Types.ObjectId(orderId) } },
       {
@@ -113,7 +113,7 @@ export class OrderHistoryService {
           ...(audience === 'delivery'
             ? {
                 address: {
-                  $cond: [{ $eq: ['$status', ORDER_STATUS.IN_PROGRESS] }, '$address', '$REMOVE'],
+                  $cond: [{ $eq: ['$status', ORDER_STATUS.IN_PROGRESS] }, '$address', null],
                 },
               }
             : {}),
