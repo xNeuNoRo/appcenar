@@ -1,0 +1,64 @@
+import { clientActor, renderClient } from '../client/client.presenter.js';
+import { commerceActor, commerceView } from '../commerce/commerce.presenter.js';
+import { IMAGE_CONTENT_TYPE } from '../../infrastructure/storage/image.js';
+import { OrderHistoryService } from './order-history.service.js';
+import { parseOrderHistoryQuery } from './order-history.query.js';
+
+/** @typedef {import('./order-history.service.js').OrderAudience} OrderAudience */
+
+/** @param {import('express').Response} res @param {OrderAudience} audience */
+function actor(res, audience) {
+  return audience === 'client' ? clientActor(res) : commerceActor(res);
+}
+
+/** @param {import('express').Request} req @param {import('express').Response} res @param {OrderAudience} audience */
+async function list(req, res, audience) {
+  let query;
+  try {
+    query = parseOrderHistoryQuery(audience === 'client' ? { cursor: req.query.cursor } : req.query);
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+    res.status(400).render('shared/error', { title: 'Filtros inválidos', message: error.message });
+    return;
+  }
+  const data = await OrderHistoryService.list(audience, actor(res, audience), query);
+  if (audience === 'client') return renderClient(req, res, 'orders', 'Mis pedidos', data);
+  res.render('commerce/home', commerceView(req, 'Comercio', data));
+}
+
+/** @param {import('express').Request} req @param {import('express').Response} res @param {OrderAudience} audience */
+async function detail(req, res, audience) {
+  const data = await OrderHistoryService.detail(audience, actor(res, audience), req.params.id);
+  if (!data) {
+    res.status(404).render('shared/error', { title: 'Pedido no encontrado', message: 'El pedido solicitado no existe en tu cuenta.' });
+    return;
+  }
+  if (audience === 'client') return renderClient(req, res, 'order-detail', 'Detalle del pedido', data);
+  res.render('commerce/order-detail', commerceView(req, 'Detalle del pedido', data));
+}
+
+/** @param {import('express').Request} req @param {import('express').Response} res @param {OrderAudience} audience @param {boolean} product */
+async function image(req, res, audience, product) {
+  const result = await OrderHistoryService.image(audience, actor(res, audience), req.params.id, product ? req.params.productId : undefined);
+  if (!result) return res.sendStatus(404);
+  res.set('Cache-Control', 'private, no-store').type(IMAGE_CONTENT_TYPE).send(result);
+}
+
+export class OrderHistoryController {
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static clientList(req, res) { return list(req, res, 'client'); }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static commerceList(req, res) { return list(req, res, 'commerce'); }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static clientDetail(req, res) { return detail(req, res, 'client'); }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static commerceDetail(req, res) { return detail(req, res, 'commerce'); }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static clientLogo(req, res) { return image(req, res, 'client', false); }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static commerceLogo(req, res) { return image(req, res, 'commerce', false); }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static clientImage(req, res) { return image(req, res, 'client', true); }
+  /** @param {import('express').Request} req @param {import('express').Response} res */
+  static commerceImage(req, res) { return image(req, res, 'commerce', true); }
+}

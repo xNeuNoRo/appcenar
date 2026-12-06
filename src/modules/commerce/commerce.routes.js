@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuthentication, requireRole, requireCsrf } from '../auth/auth.middleware.js';
 import { USER_ROLE } from '../users/user.constants.js';
 import { uploadSingleImage } from '../../infrastructure/storage/upload.middleware.js';
+import { OrderHistoryController } from '../orders/order-history.controller.js';
 import { CommerceController } from './commerce.controller.js';
 import {
   categoryValidation,
@@ -13,7 +14,10 @@ import {
 const router = Router();
 router.use(requireAuthentication, requireRole(USER_ROLE.COMMERCE));
 
-router.get('/', CommerceController.home);
+router.get('/', OrderHistoryController.commerceList);
+router.get('/orders/:id', OrderHistoryController.commerceDetail);
+router.get('/orders/:id/logo', OrderHistoryController.commerceLogo);
+router.get('/orders/:id/products/:productId/image', OrderHistoryController.commerceImage);
 router.get('/profile', CommerceController.profile);
 router.post(
   '/profile',

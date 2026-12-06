@@ -1,0 +1,31 @@
+<section data-enter>
+  <a href="{{backUrl}}" class="d-inline-flex align-items-center gap-2 mb-3"><img class="ac-icon" src="/assets/icons/arrow-left.svg" alt="" width="20" height="20">Volver a pedidos</a>
+  <h1 class="h2 mb-4">{{title}}</h1>
+  <header class="ac-card d-flex align-items-center gap-3 mb-4">
+    <img class="ac-market-logo" src="{{logoUrl}}" alt="" width="64" height="64">
+    <div class="min-w-0">
+      <span class="ac-order-status ac-order-status-{{status}}">{{statusLabel}}</span>
+      <h2 class="h4 text-break mt-2 mb-1">{{commerceName}}</h2>
+      <time class="ac-muted small" datetime="{{timestamp}}">{{date}}</time>
+    </div>
+  </header>
+  <div class="ac-order-layout">
+    <section class="ac-card">
+      <h2 class="h4 mb-3">Productos del pedido</h2>
+      {{#each lines}}
+        <div class="d-flex align-items-center gap-3 border-bottom py-3">
+          <img class="ac-market-logo" src="{{imageUrl}}" alt="Imagen de {{name}}" width="64" height="64" loading="lazy">
+          <div class="flex-grow-1 min-w-0"><h3 class="h6 mb-0 text-break">{{name}}</h3></div>
+          <strong class="text-nowrap">RD$ {{price}}</strong>
+        </div>
+      {{/each}}
+    </section>
+    <aside class="ac-card ac-order-summary" aria-label="Resumen del pedido">
+      <h2 class="h4 mb-3">Resumen</h2>
+      <div class="d-flex justify-content-between gap-2 mb-2"><span>Subtotal</span><strong>RD$ {{subtotal}}</strong></div>
+      <div class="d-flex justify-content-between gap-2 mb-2"><span>ITBIS ({{itbis}} %)</span><strong>RD$ {{tax}}</strong></div>
+      <div class="d-flex justify-content-between gap-2 border-top pt-3"><strong>Total</strong><strong>RD$ {{total}}</strong></div>
+      {{#if pendingAssignment}}<p class="ac-muted small mt-3 mb-0">La asignación de delivery estará disponible en el siguiente incremento.</p>{{/if}}
+    </aside>
+  </div>
+</section>

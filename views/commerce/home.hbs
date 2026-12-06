@@ -7,5 +7,17 @@
       {{#unless current}}<a class="ac-card ac-link-card" href="{{href}}"><span class="ac-icon-tile"><img class="ac-icon" src="/assets/icons/{{icon}}.svg" alt="" width="24" height="24"></span><h3>{{label}}</h3></a>{{/unless}}
     {{/each}}
   </div>
-  <p class="ac-muted small mt-4 mb-0">Los pedidos estarán disponibles cuando se incorpore su módulo.</p>
+  
+</section>
+<section class="mt-4" aria-label="Pedidos recibidos">
+  <h2 class="h3 mb-3">Pedidos recibidos</h2>
+  <form class="ac-card mb-3" method="get" action="/commerce">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-5"><label class="form-label" for="status">Estado</label><select class="form-select" name="status" id="status"><option value="">Todos los estados</option>{{#each statuses}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></div>
+      <div class="col-md-5"><label class="form-label" for="date">Fecha del pedido</label><input class="form-control" id="date" name="date" type="date" value="{{date}}"></div>
+      <div class="col-md-2"><button type="submit" class="btn ac-btn w-100">Filtrar</button></div>
+    </div>
+    {{#if filtered}}<a class="d-inline-block mt-3" href="/commerce">Limpiar filtros</a>{{/if}}
+  </form>
+  {{> order-list}}
 </section>

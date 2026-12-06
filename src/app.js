@@ -56,6 +56,8 @@ export function createApp({ config, logger, sessionStore, isReady, accountMailer
     'admin-navigation',
     'commerce-navigation',
     'client-navigation',
+    'order-list',
+    'order-detail',
   ]) {
     hbs.registerPartial(
       name,

@@ -26,7 +26,9 @@ export function commerceView(req, title, data = {}) {
     navigation: navigation.map((item) => ({
       ...item,
       current:
-        path === item.href || (item.href !== '/commerce' && path.startsWith(item.href + '/')),
+        path === item.href ||
+        (item.href === '/commerce' && path.startsWith('/commerce/orders/')) ||
+        (item.href !== '/commerce' && path.startsWith(item.href + '/')),
     })),
     csrfToken: getCsrfToken(req),
   };

@@ -1,0 +1,117 @@
+import mongoose from 'mongoose';
+import { Binary } from 'mongodb';
+import { Order } from './order.model.js';
+import { isClientResourceId } from '../client/marketplace.query.js';
+import { formatPrice } from '../commerce/price.js';
+import { ORDER_PAGE_SIZE, encodeOrderCursor, formatOrderDate, statusLabel } from './order-history.query.js';
+
+/** @typedef {'client' | 'commerce'} OrderAudience */
+/** @typedef {ReturnType<import('./order-history.query.js').parseOrderHistoryQuery>} HistoryQuery */
+
+/** @param {OrderAudience} audience @param {string} actorId */
+function owner(audience, actorId) {
+  const id = new mongoose.Types.ObjectId(actorId);
+  return audience === 'client' ? { clientId: id } : { commerceId: id };
+}
+
+/** @param {OrderAudience} audience */
+function paths(audience) {
+  return { base: '/' + audience + '/orders', list: audience === 'client' ? '/client/orders' : '/commerce' };
+}
+
+/** @typedef {{_id: mongoose.Types.ObjectId, commerceName: string, status: import('./order.constants.js').OrderStatus, createdAt: Date, totalCents: number, itemCount: number}} Summary */
+
+/** @param {Summary} row @param {OrderAudience} audience */
+function summary(row, audience) {
+  const id = String(row._id);
+  const href = paths(audience).base + '/' + id;
+  return {
+    id,
+    href,
+    logoUrl: href + '/logo',
+    commerceName: row.commerceName,
+    status: row.status,
+    statusLabel: statusLabel(row.status),
+    date: formatOrderDate(row.createdAt),
+    timestamp: row.createdAt.toISOString(),
+    total: formatPrice(row.totalCents),
+    itemCount: row.itemCount,
+  };
+}
+
+const summaryProjection = { commerceName: 1, status: 1, createdAt: 1, totalCents: 1, itemCount: 1 };
+
+export class OrderHistoryService {
+  /** @param {OrderAudience} audience @param {string} actorId @param {HistoryQuery} query */
+  static async list(audience, actorId, query) {
+    const filter = {
+      ...owner(audience, actorId),
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.dateRange ? { createdAt: query.dateRange } : {}),
+      ...(query.cursor ? { $or: [
+        { createdAt: { $lt: query.cursor.date } },
+        { createdAt: query.cursor.date, _id: { $lt: new mongoose.Types.ObjectId(query.cursor.id) } },
+      ] } : {}),
+    };
+    const all = await Order.find(filter).select(summaryProjection).sort({ createdAt: -1, _id: -1 }).limit(ORDER_PAGE_SIZE + 1).lean().exec();
+    const page = all.slice(0, ORDER_PAGE_SIZE);
+    const last = page.at(-1);
+    const params = new URLSearchParams();
+    if (query.status) params.set('status', query.status);
+    if (query.date) params.set('date', query.date);
+    if (last) params.set('cursor', encodeOrderCursor(last.createdAt, String(last._id)));
+    return {
+      rows: page.map((row) => summary(row, audience)),
+      nextUrl: all.length > ORDER_PAGE_SIZE && last ? paths(audience).list + '?' + params.toString() : null,
+      statuses: query.statuses,
+      date: query.date,
+      filtered: Boolean(query.status || query.date),
+    };
+  }
+
+  /** @param {OrderAudience} audience @param {string} actorId @param {unknown} orderId */
+  static async detail(audience, actorId, orderId) {
+    if (!isClientResourceId(orderId)) return null;
+    // Proyección de servidor: no transfiere binarios ni dirección al proceso SSR.
+    /** @type {(Summary & {subtotalCents: number, itbisBasisPoints: number, itbisAmountCents: number, lines: {productId: mongoose.Types.ObjectId, name: string, priceCents: number}[]})[]} */
+    const rows = await Order.aggregate([
+      { $match: { ...owner(audience, actorId), _id: new mongoose.Types.ObjectId(orderId) } },
+      { $project: { ...summaryProjection, subtotalCents: 1, itbisBasisPoints: 1, itbisAmountCents: 1, 'lines.productId': 1, 'lines.name': 1, 'lines.priceCents': 1 } },
+    ]).exec();
+    const row = rows[0];
+    if (!row) return null;
+    const head = summary(row, audience);
+    return {
+      ...head,
+      backUrl: paths(audience).list,
+      subtotal: formatPrice(row.subtotalCents),
+      itbis: row.itbisBasisPoints / 100,
+      tax: formatPrice(row.itbisAmountCents),
+      pendingAssignment: audience === 'commerce' && row.status === 'pending',
+      lines: row.lines.map((line) => ({
+        name: line.name,
+        price: formatPrice(line.priceCents),
+        imageUrl: head.href + '/products/' + line.productId + '/image',
+      })),
+    };
+  }
+
+  /** @param {OrderAudience} audience @param {string} actorId @param {unknown} orderId @param {unknown} [productId] */
+  static async image(audience, actorId, orderId, productId) {
+    if (!isClientResourceId(orderId) || (productId !== undefined && !isClientResourceId(productId))) return null;
+    const projection = productId === undefined
+      ? { image: '$commerceLogo' }
+      : { image: { $arrayElemAt: [{ $map: {
+          input: { $filter: { input: '$lines', as: 'line', cond: { $eq: ['$$line.productId', new mongoose.Types.ObjectId(String(productId))] } } },
+          as: 'line', in: '$$line.image',
+        } }, 0] } };
+    /** @type {{image?: Binary | Buffer}[]} */
+    const rows = await Order.aggregate([
+      { $match: { ...owner(audience, actorId), _id: new mongoose.Types.ObjectId(orderId) } },
+      { $project: { _id: 0, ...projection } },
+    ]).exec();
+    const image = rows[0]?.image;
+    if (Buffer.isBuffer(image)) return image;
+    return image instanceof Binary ? Buffer.from(image.value()) : null;
+  }
+}
