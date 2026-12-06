@@ -1,5 +1,6 @@
 import { matchedData, validationResult } from 'express-validator';
 import { getCurrentUser } from '../auth/auth.middleware.js';
+import { setAccountNotice, takeAccountNotice } from '../auth/auth.session.js';
 import { getDirectory } from './admin.constants.js';
 import { AdminConflict, AdminService, isUserId } from './admin.service.js';
 import { AdminMetricsService } from './admin-metrics.service.js';
@@ -40,7 +41,10 @@ function renderForm(req, res, data, status = 200) {
     .status(status)
     .render(
       'admin/administrator-form',
-      adminView(req, data.editing ? 'Editar administrador' : 'Nuevo administrador', data),
+      adminView(req, data.editing ? 'Editar administrador' : 'Nuevo administrador', {
+        ...data,
+        suffix: directorySuffix(directoryFilters(req.query)),
+      }),
     );
 }
 
@@ -82,6 +86,7 @@ export class AdminController {
         administrators,
         commerce,
         deliveries,
+        accountNotice: takeAccountNotice(req, base),
         nextCursor: result.nextCursor,
         filters,
         suffix,
@@ -157,7 +162,10 @@ export class AdminController {
       }
       throw error;
     }
-    res.redirect(303, '/admin/administrators');
+    const base = '/admin/administrators';
+    const suffix = directorySuffix(directoryFilters(req.query));
+    setAccountNotice(req, base, editing ? 'Administrador actualizado.' : 'Administrador creado.');
+    res.redirect(303, base + suffix);
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -176,6 +184,9 @@ export class AdminController {
         key: req.params.directory,
         name: user.name,
         desired: String(!user.active),
+        deactivating: user.active,
+        directoryLabel: directory.label,
+        accountEmail: user.email,
         actionLabel: user.active ? 'Inactivar' : 'Activar',
         suffix: directorySuffix(directoryFilters(req.query)),
       }),
@@ -194,7 +205,18 @@ export class AdminController {
       return errorPage(res, 404, 'La cuenta no existe.');
     const { active } = matchedData(req, { locations: ['body'] });
     try {
-      await AdminService.setActive(actor(res), directory.role, id, active === 'true');
+      const changed = await AdminService.setActive(
+        actor(res),
+        directory.role,
+        id,
+        active === 'true',
+      );
+      const message = changed
+        ? active === 'true'
+          ? 'Cuenta activada.'
+          : 'Cuenta inactivada.'
+        : 'La cuenta ya tenía el estado solicitado.';
+      setAccountNotice(req, '/admin/' + req.params.directory, message);
     } catch (error) {
       if (!(error instanceof AdminConflict)) throw error;
       return errorPage(res, 409, error.message);

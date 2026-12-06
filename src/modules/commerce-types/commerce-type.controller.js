@@ -1,5 +1,7 @@
 import { matchedData, validationResult } from 'express-validator';
 import { adminView } from '../admin/admin.presenter.js';
+import { setAccountNotice, takeAccountNotice } from '../auth/auth.session.js';
+import { typeNavigation } from './commerce-type.query.js';
 import { IMAGE_CONTENT_TYPE, InvalidImageError } from '../../infrastructure/storage/image.js';
 import { CommerceTypeConflict, CommerceTypeService } from './commerce-type.service.js';
 
@@ -29,15 +31,29 @@ function renderForm(req, res, data, status = 200) {
     .status(status)
     .render(
       'admin/commerce-type-form',
-      adminView(req, data.editing ? 'Editar tipo de comercio' : 'Nuevo tipo de comercio', data),
+      adminView(req, data.editing ? 'Editar tipo de comercio' : 'Nuevo tipo de comercio', {
+        ...data,
+        ...typeNavigation(req.query),
+      }),
     );
 }
 
 export class CommerceTypeController {
   /** @param {import('express').Request} req @param {import('express').Response} res */
   static async list(req, res) {
-    const result = await CommerceTypeService.list(req.query.cursor);
-    res.render('admin/commerce-types', adminView(req, 'Tipos de comercio', result));
+    const navigation = typeNavigation(req.query);
+    const result = await CommerceTypeService.list(navigation.cursor, navigation.q);
+    res.render(
+      'admin/commerce-types',
+      adminView(req, 'Tipos de comercio', {
+        ...result,
+        ...navigation,
+        nextUrl: result.nextCursor
+          ? typeNavigation({ q: navigation.q, cursor: result.nextCursor }).backUrl
+          : null,
+        accountNotice: takeAccountNotice(req, BASE_PATH),
+      }),
+    );
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -90,7 +106,12 @@ export class CommerceTypeController {
       throw error;
     }
 
-    res.redirect(303, BASE_PATH);
+    setAccountNotice(
+      req,
+      BASE_PATH,
+      editing ? 'Tipo de comercio actualizado.' : 'Tipo de comercio creado.',
+    );
+    res.redirect(303, typeNavigation(req.query).backUrl);
   }
 
   /** @param {import('express').Request} req @param {import('express').Response} res */
@@ -111,7 +132,12 @@ export class CommerceTypeController {
     const commerceCount = await CommerceTypeService.countCommerces(id);
     res.render(
       'admin/commerce-type-delete',
-      adminView(req, 'Eliminar tipo de comercio', { id, name: type.name, commerceCount }),
+      adminView(req, 'Eliminar tipo de comercio', {
+        id,
+        name: type.name,
+        commerceCount,
+        ...typeNavigation(req.query),
+      }),
     );
   }
 
@@ -133,6 +159,7 @@ export class CommerceTypeController {
         .render('shared/error', { title: 'Eliminación no disponible', message: error.message });
       return;
     }
-    res.redirect(303, BASE_PATH);
+    setAccountNotice(req, BASE_PATH, 'Tipo de comercio y sus dependencias eliminados.');
+    res.redirect(303, typeNavigation(req.query).backUrl);
   }
 }
