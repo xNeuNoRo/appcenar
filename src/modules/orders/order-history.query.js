@@ -63,7 +63,14 @@ export function decodeOrderCursor(value) {
   return { date, id };
 }
 
-/** @param {{status?: unknown, date?: unknown, cursor?: unknown}} query */
+/**
+ * @typedef {{status: import('./order.constants.js').OrderStatus | '', date: string, dateRange: ReturnType<typeof orderDateRange> | null, cursor: ReturnType<typeof decodeOrderCursor> | null, statuses: {value: string, label: string, selected: boolean}[]}} HistoryFilters
+ */
+
+/**
+ * @param {{status?: unknown, date?: unknown, cursor?: unknown}} query
+ * @returns {HistoryFilters}
+ */
 export function parseOrderHistoryQuery(query) {
   const rawStatus = optionalText(query.status);
   const status = Object.values(ORDER_STATUS).find((value) => value === rawStatus) ?? '';
