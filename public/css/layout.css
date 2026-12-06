@@ -157,3 +157,26 @@
     height: 3.5rem;
   }
 }
+
+.ac-order-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
+  gap: 1rem;
+  align-items: start;
+}
+
+.ac-order-summary {
+  min-width: 0;
+  position: sticky;
+  top: 1rem;
+}
+
+@media (max-width: 767.98px) {
+  .ac-order-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ac-order-summary {
+    position: static;
+  }
+}

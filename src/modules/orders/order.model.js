@@ -1,0 +1,49 @@
+import mongoose from 'mongoose';
+
+export const ORDER_STATUS = Object.freeze({
+  PENDING: 'pending',
+  IN_PROGRESS: 'in_progress',
+  COMPLETED: 'completed',
+});
+
+const lineSchema = new mongoose.Schema(
+  {
+    productId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    name: { type: String, required: true },
+    priceCents: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
+    image: { type: Buffer, required: true },
+  },
+  { _id: false },
+);
+
+const addressSchema = new mongoose.Schema(
+  {
+    addressId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    name: { type: String, required: true },
+    description: { type: String, required: true },
+  },
+  { _id: false },
+);
+
+const schema = new mongoose.Schema(
+  {
+    clientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
+    commerceId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
+    commerceName: { type: String, required: true },
+    commerceLogo: { type: Buffer, select: false },
+    address: { type: addressSchema, required: true, select: false },
+    lines: { type: [lineSchema], required: true, select: false },
+    itemCount: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
+    subtotalCents: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
+    itbisBasisPoints: { type: Number, required: true, min: 0, max: 10000, validate: Number.isInteger },
+    taxCents: { type: Number, required: true, min: 0, validate: Number.isSafeInteger },
+    totalCents: { type: Number, required: true, min: 1, validate: Number.isSafeInteger },
+    status: { type: String, enum: Object.values(ORDER_STATUS), required: true, default: ORDER_STATUS.PENDING },
+  },
+  { timestamps: true },
+);
+
+schema.index({ clientId: 1, createdAt: -1, _id: -1 });
+schema.index({ commerceId: 1, status: 1, createdAt: -1, _id: -1 });
+
+export const Order = mongoose.model('Order', schema);

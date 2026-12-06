@@ -126,8 +126,12 @@ El perfil permite editar correo, teléfono, horario y logo opcional. Los product
 
 ## Marketplace del cliente
 
-Los tipos se leen de MongoDB. El listado de comercios activos muestra el total del tipo y la cantidad filtrada por nombre; la búsqueda literal está limitada a 160 caracteres y se pagina por ID. Las imágenes se sirven mediante rutas autenticadas de cliente, con proyecciones explícitas y comprobación de comercio activo. Los favoritos son idempotentes y tienen índice único por cliente y comercio; su creación y la cascada administrativa se coordinan mediante la revisión del comercio. El carrito y el checkout se incorporan en ORDER-01.
+Los tipos se leen de MongoDB. El listado de comercios activos muestra el total del tipo y la cantidad filtrada por nombre; la búsqueda literal está limitada a 160 caracteres y se pagina por ID. Las imágenes se sirven mediante rutas autenticadas de cliente, con proyecciones explícitas y comprobación de comercio activo. Los favoritos son idempotentes y tienen índice único por cliente y comercio; su creación y la cascada administrativa se coordinan mediante la revisión del comercio. El carrito y el checkout están disponibles desde el catálogo del cliente.
 
 ## Cuenta del cliente
 
 El perfil permite cambiar nombre, apellido, teléfono y foto opcional, sin alterar credenciales. Las direcciones contienen nombre y descripción y se consultan y modifican por propietario. El borrado requiere confirmación y CSRF; los futuros pedidos conservarán una copia histórica de la dirección. Los favoritos se listan por propietario, sin imágenes binarias en la consulta; un comercio suspendido conserva su favorito y puede quitarse, pero no permite acceder al catálogo ni al logo. Al eliminar físicamente un comercio se mantiene la cascada ya implementada.
+
+## Carrito y pedidos
+
+El carrito persistente es único por cliente, admite un comercio y una unidad por producto (hasta 30 líneas para mantener acotado el documento histórico con imágenes). Para cambiar de comercio debe vaciarse explícitamente. El checkout recalcula precios e ITBIS, compara la cotización presentada y exige una dirección propia. Una transacción crea un pedido pendiente con snapshots de dirección, comercio, productos e importes y consume el carrito. El ID del carrito se convierte en ID del pedido para que un reenvío no duplique la operación. El borrado administrativo elimina carritos asociados, conserva pedidos completados y se rechaza si hay pedidos pendientes o en proceso. Los estados y el historial serán expuestos en los incrementos siguientes.

@@ -4,6 +4,8 @@
     <img class="ac-market-logo" src="/client/commerces/{{commerce.id}}/logo" alt="" width="64" height="64">
     <div class="min-w-0"><p class="ac-kicker mb-1">Catálogo</p><h1 class="h2 text-break mb-1">{{commerce.name}}</h1>{{#if commerce.openingTime}}<p class="ac-muted mb-0">{{commerce.openingTime}} – {{commerce.closingTime}}</p>{{/if}}</div>
   </header>
+  <div class="ac-order-layout">
+  <div class="min-w-0">
   {{#if categories}}
     {{#each categories}}
       <section class="mb-4" aria-labelledby="category-{{id}}">
@@ -16,7 +18,13 @@
               <h3 class="h5 text-break mb-0">{{name}}</h3>
               <p class="ac-muted text-break mb-0">{{description}}</p>
               <strong>RD$ {{price}}</strong>
-              <button class="btn ac-btn w-100" type="button" disabled>Agregar al carrito (próximamente)</button>
+              {{#if selected}}<span class="ac-chip">Agregado al carrito</span>{{else}}
+                <form method="post" action="/client/commerces/{{../../commerce.id}}/cart/add">
+                  <input type="hidden" name="_csrf" value="{{../../csrfToken}}">
+                  <input type="hidden" name="productId" value="{{id}}">
+                  <button class="btn ac-btn w-100" type="submit" {{#if ../../cart.otherCommerce}}disabled{{/if}}>Agregar al carrito</button>
+                </form>
+              {{/if}}
             </article>
           {{/each}}
         </div>
@@ -25,4 +33,30 @@
   {{else}}
     {{> empty heading="No hay productos" message="Este comercio todavía no tiene productos disponibles."}}
   {{/if}}
+  </div>
+  <aside class="ac-card ac-order-summary" aria-label="Mi pedido">
+    <h2 class="h4">Mi pedido</h2>
+    {{#if cart.otherCommerce}}
+      <p class="ac-muted">Tienes un carrito de otro comercio.</p>
+      <a class="btn btn-outline-secondary w-100 mb-2" href="/client/commerces/{{cart.otherCommerce}}">Ver carrito anterior</a>
+      <form method="post" action="/client/commerces/{{commerce.id}}/cart/clear">
+        <input type="hidden" name="_csrf" value="{{csrfToken}}">
+        <button class="btn btn-outline-danger w-100" type="submit">Vaciar carrito anterior</button>
+      </form>
+    {{else}}
+      {{#each cart.rows}}
+        <div class="d-flex align-items-start justify-content-between gap-2 border-bottom py-2">
+          <div class="text-break"><strong>{{name}}</strong>{{#if price}}<p class="mb-0">RD$ {{price}}</p>{{else}}<p class="ac-muted mb-0">Retira este producto</p>{{/if}}</div>
+          <form method="post" action="/client/commerces/{{../commerce.id}}/cart/remove">
+            <input type="hidden" name="_csrf" value="{{../csrfToken}}">
+            <input type="hidden" name="productId" value="{{id}}">
+            <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Quitar {{name}}">Quitar</button>
+          </form>
+        </div>
+      {{else}}<p class="ac-muted">Agrega productos para comenzar.</p>{{/each}}
+      <div class="d-flex justify-content-between gap-2 my-3"><strong>Subtotal</strong><strong>RD$ {{cart.subtotal}}</strong></div>
+      {{#if cart.ready}}<a class="btn ac-btn w-100" href="/client/commerces/{{commerce.id}}/checkout">Continuar</a>{{else}}<button class="btn ac-btn w-100" disabled>Continuar</button>{{/if}}
+    {{/if}}
+  </aside>
+  </div>
 </section>

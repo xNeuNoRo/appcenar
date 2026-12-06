@@ -26,6 +26,7 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, trim: true, maxlength: 32 },
     image: { type: Buffer, select: false },
     // Coordina las mutaciones del catálogo con la eliminación del comercio.
+    orderRevision: { type: Number, default: 0, select: false },
     catalogRevision: { type: Number, default: 0, select: false },
     commerceType: { type: mongoose.Schema.Types.ObjectId, ref: 'CommerceType', index: true },
     openingTime: { type: String, match: /^(?:[01]\d|2[0-3]):[0-5]\d$/ },

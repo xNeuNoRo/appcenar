@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuthentication, requireRole, requireCsrf } from '../auth/auth.middleware.js';
 import { USER_ROLE } from '../users/user.constants.js';
+import { OrderController } from '../orders/order.controller.js';
 import { ClientController } from './client.controller.js';
 import { ClientAccountController } from './client-account.controller.js';
 import { uploadSingleImage } from '../../infrastructure/storage/upload.middleware.js';
@@ -51,6 +52,11 @@ router.get('/types/:typeId', ClientController.commerces);
 router.get('/types/:typeId/icon', ClientController.typeIcon);
 router.post('/types/:typeId/commerces/:id/favorite', requireCsrf, ClientController.favorite);
 router.get('/commerces/:id', ClientController.catalog);
+router.post('/commerces/:id/cart/add', requireCsrf, OrderController.add);
+router.post('/commerces/:id/cart/remove', requireCsrf, OrderController.remove);
+router.post('/commerces/:id/cart/clear', requireCsrf, OrderController.clear);
+router.get('/commerces/:id/checkout', OrderController.checkout);
+router.post('/commerces/:id/checkout', requireCsrf, OrderController.place);
 router.get('/commerces/:id/logo', ClientController.logo);
 router.get('/commerces/:id/products/:productId/image', ClientController.productImage);
 
