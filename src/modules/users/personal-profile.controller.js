@@ -28,12 +28,10 @@ function render(req, res, data, status = 200) {
 
 /** @param {import('express').Response} res */
 function missing(res) {
-  res
-    .status(404)
-    .render('shared/error', {
-      title: 'Cuenta no encontrada',
-      message: 'Tu cuenta no está disponible.',
-    });
+  res.status(404).render('shared/error', {
+    title: 'Cuenta no encontrada',
+    message: 'Tu cuenta no está disponible.',
+  });
 }
 
 export class PersonalProfileController {
