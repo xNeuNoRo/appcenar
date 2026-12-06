@@ -22,7 +22,7 @@ docker compose up -d --wait
 npm run dev
 ```
 
-Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios protegidos son /client, /commerce, /delivery y /admin. El espacio administrativo incluye los directorios de usuarios, mantenimiento de administradores, tipos de comercio y configuración del ITBIS. El espacio de comercio permite editar el perfil y mantener categorías y productos propios. Los pedidos y el catálogo del cliente se incorporarán en los siguientes incrementos. Las referencias visuales están en /ui (solo development/QA). Consulta [el sistema visual](docs/design.md).
+Abre http://localhost:3000. La pantalla inicial es el login. Los cuatro espacios protegidos son /client, /commerce, /delivery y /admin. El espacio administrativo incluye los directorios de usuarios, mantenimiento de administradores, tipos de comercio y configuración del ITBIS. El espacio de comercio permite editar el perfil y mantener categorías y productos propios. El cliente puede descubrir tipos de comercio, buscar comercios activos, marcar favoritos y consultar sus catálogos. Los pedidos y la gestión de favoritos se incorporarán en los siguientes incrementos. Las referencias visuales están en /ui (solo development/QA). Consulta [el sistema visual](docs/design.md).
 
 | Comando | Función |
 | --- | --- |
@@ -123,3 +123,7 @@ La aplicación aún está en construcción incremental; el deployment y la certi
 ## Catálogo del comercio
 
 El perfil permite editar correo, teléfono, horario y logo opcional. Los productos guardan precios enteros en centavos (RD$ 0.01 a RD$ 9,999,999.99) e imágenes WebP. Las consultas y mutaciones se restringen al comercio autenticado. Eliminar una categoría elimina sus productos en la misma transacción, previa confirmación. Las escrituras de catálogo se coordinan con la eliminación del comercio mediante una revisión interna del usuario; los listados paginados excluyen imágenes binarias y resuelven conteos y nombres de categoría por lote. El módulo de pedidos deberá conservar los datos históricos de las líneas.
+
+## Marketplace del cliente
+
+Los tipos se leen de MongoDB. El listado de comercios activos muestra el total del tipo y la cantidad filtrada por nombre; la búsqueda literal está limitada a 160 caracteres y se pagina por ID. Las imágenes se sirven mediante rutas autenticadas de cliente, con proyecciones explícitas y comprobación de comercio activo. Los favoritos son idempotentes y tienen índice único por cliente y comercio; su creación y la cascada administrativa se coordinan mediante la revisión del comercio. La gestión de favoritos corresponde al siguiente incremento; el carrito y el checkout se incorporan en ORDER-01.

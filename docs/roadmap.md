@@ -14,7 +14,7 @@ El alcance académico se conserva en [requirements.md](requirements.md). Cada in
 | ADMIN-01 | Administrador inicial, usuarios, estados e ITBIS | Integrado |
 | ADMIN-02 | Tipos de comercio, iconos y eliminación en cascada | Integrado |
 | COM-01 | Perfil del comercio, categorías y productos | Integrado |
-| CLIENT-01 | Marketplace, búsqueda y catálogo | Pendiente |
+| CLIENT-01 | Marketplace, búsqueda y catálogo | Integrado |
 | CLIENT-02 | Perfil, direcciones y favoritos | Pendiente |
 | ORDER-01 | Carrito, checkout, ITBIS y pedido | Pendiente |
 | ORDER-02 | Historial, detalles, estados y autorización | Pendiente |

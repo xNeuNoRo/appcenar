@@ -7,7 +7,6 @@ import { USER_ROLE } from '../users/user.constants.js';
 const router = Router();
 
 // Consultas protegidas por rol.
-router.get('/client', requireAuthentication, requireRole(USER_ROLE.CLIENT), HomeController.index);
 router.get(
   '/delivery',
   requireAuthentication,
