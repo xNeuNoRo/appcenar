@@ -171,28 +171,10 @@
   min-width: 0;
 }
 
-.ac-admin-directory-table td:first-child {
-  min-width: 10rem;
-}
-
 .ac-admin-directory-table .ac-admin-email {
   min-width: 12rem;
   max-width: 19rem;
   overflow-wrap: anywhere;
-}
-
-.ac-admin-row-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ac-space-2);
-  min-width: 6rem;
-}
-
-.ac-admin-row-actions .btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--ac-hit);
-  white-space: nowrap;
 }
 
 @media (max-width: 767.98px) {

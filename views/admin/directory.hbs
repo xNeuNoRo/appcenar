@@ -14,7 +14,8 @@
   <div class="ac-admin-section-heading"><div><h2 class="h5 mb-1">{{#if filtered}}Resultados{{else}}Cuentas registradas{{/if}}</h2><p class="small ac-muted mb-0" role="status">{{rows.length}} cuentas en esta página</p></div></div>
   {{#if rows}}
     <div class="ac-card p-0 overflow-hidden">
-      <div class="table-responsive ac-table-scroll" role="region" aria-label="Tabla de {{title}}" tabindex="0">
+      <p class="ac-table-hint" id="table-hint">Desliza la tabla horizontalmente para consultar todas las columnas y acciones.</p>
+      <div class="table-responsive ac-table-scroll" role="region" aria-label="Tabla de {{title}}" tabindex="0" aria-describedby="table-hint">
         <table class="table align-middle mb-0 ac-admin-table ac-admin-directory-table">
           <caption class="visually-hidden">{{title}}</caption>
           <thead><tr>
@@ -30,11 +31,11 @@
                   {{#if ../commerce}}<img class="ac-directory-logo" src="/admin/commerces/{{id}}/logo" alt="" width="40" height="40" loading="lazy">{{/if}}
                   <strong class="text-break">{{name}} {{lastName}}</strong>{{#if self}} <span class="ac-muted small">(Tú)</span>{{/if}}
                 </td>
-                {{#if ../administrators}}<td>{{username}}</td><td>{{nationalId}}</td>{{else}}<td>{{phone}}</td><td class="text-nowrap" data-order-count>{{orderCount}}</td>{{/if}}
-                {{#if ../commerce}}<td>{{openingTime}} – {{closingTime}}</td>{{/if}}
+                {{#if ../administrators}}<td>{{username}}</td><td class="ac-table-nowrap">{{nationalId}}</td>{{else}}<td class="ac-table-nowrap">{{phone}}</td><td class="text-nowrap" data-order-count>{{orderCount}}</td>{{/if}}
+                {{#if ../commerce}}<td class="ac-table-nowrap">{{openingTime}} – {{closingTime}}</td>{{/if}}
                 <td class="ac-admin-email">{{email}}</td>
                 <td>{{#if active}}{{> status-pill tone="active" label=stateLabel}}{{else}}{{> status-pill tone="inactive" label=stateLabel}}{{/if}}</td>
-                <td>{{#unless self}}<div class="ac-admin-row-actions">
+                <td>{{#unless self}}<div class="ac-table-actions">
                   {{#if ../administrators}}<a href="/admin/administrators/{{id}}/edit{{../suffix}}" class="btn btn-sm btn-outline-secondary">Editar</a>{{/if}}
                   <a href="/admin/{{../key}}/{{id}}/state{{../suffix}}" class="btn btn-sm {{#if active}}btn-outline-danger{{else}}btn-outline-success{{/if}}">{{actionLabel}}</a>
                 </div>{{else}}<span class="ac-muted">—</span>{{/unless}}</td>

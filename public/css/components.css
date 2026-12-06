@@ -110,6 +110,12 @@
   color: var(--ac-ink);
 }
 
+/* Conserva el indicador nativo de Bootstrap en los selectores. */
+.ac-field .form-select {
+  background: var(--ac-surface) var(--bs-form-select-bg-img) right 0.75rem center / 16px 12px no-repeat;
+  padding-inline-end: 2.5rem;
+}
+
 .ac-field .form-control:focus,
 .ac-field .form-select:focus {
   border-color: var(--ac-brand);
@@ -143,7 +149,51 @@
 }
 
 .ac-admin-table td {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  vertical-align: middle;
+}
+
+.ac-admin-table td:first-child {
+  min-width: 12rem;
+}
+
+.ac-admin-table .ac-table-nowrap {
+  white-space: nowrap;
+}
+
+.ac-admin-table .ac-status {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.ac-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+  min-width: max-content;
+}
+
+.ac-table-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ac-hit);
+  white-space: nowrap;
+}
+
+.ac-table-hint {
+  display: none;
+}
+
+@media (max-width: 1199.98px) {
+  .ac-table-hint {
+    display: block;
+    padding: var(--ac-space-2) var(--ac-space-4);
+    margin: 0;
+    color: var(--ac-muted);
+    font-size: var(--ac-text-xs);
+    border-bottom: 1px solid var(--ac-border);
+  }
 }
 
 .ac-order-line {
@@ -259,7 +309,8 @@
   background: var(--ac-neutral-bg);
   color: var(--ac-neutral-ink);
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  white-space: nowrap;
 }
 
 .ac-status::before {

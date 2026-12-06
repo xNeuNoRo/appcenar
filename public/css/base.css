@@ -18,6 +18,7 @@ h3 {
   font-weight: 760;
   letter-spacing: -0.035em;
   line-height: 1.16;
+  overflow-wrap: anywhere;
 }
 
 h1 {
@@ -48,12 +49,6 @@ h3 {
 .min-w-0,
 fieldset {
   min-width: 0;
-}
-
-h1,
-h2,
-h3 {
-  overflow-wrap: anywhere;
 }
 
 .ac-muted {

@@ -360,14 +360,6 @@
 }
 
 /* Mantenimientos de catálogo: tablas compactas y edición con contexto visual. */
-.ac-catalog-table td {
-  vertical-align: middle;
-}
-
-.ac-catalog-table td:first-child {
-  min-width: 12rem;
-}
-
 .ac-catalog-table-item {
   display: flex;
   align-items: center;

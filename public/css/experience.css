@@ -110,9 +110,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    position: sticky;
-    top: 0.5rem;
-    z-index: 5;
+    position: static;
     gap: 0.5rem;
     padding: 0.75rem;
     background: var(--ac-surface);
@@ -127,7 +125,7 @@
   }
 
   #cart-summary {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: 1rem;
   }
 
   .ac-order-progress li {

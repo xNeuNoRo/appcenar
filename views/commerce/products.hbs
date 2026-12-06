@@ -12,13 +12,14 @@
   </form>
   <div class="ac-operations-list-heading"><h2 class="h5 mb-1">{{#if filtered}}Resultados{{else}}Productos registrados{{/if}}</h2><p class="small ac-muted mb-0" role="status">{{rows.length}} productos en esta página</p></div>
   {{#if rows}}
-    <div class="ac-card p-0 overflow-hidden"><div class="table-responsive ac-table-scroll" role="region" aria-label="Tabla de Productos" tabindex="0">
+    <div class="ac-card p-0 overflow-hidden"><p class="ac-table-hint" id="table-hint">Desliza la tabla horizontalmente para consultar todas las columnas y acciones.</p>
+      <div class="table-responsive ac-table-scroll" role="region" aria-label="Tabla de Productos" tabindex="0" aria-describedby="table-hint">
       <table class="table align-middle mb-0 ac-admin-table ac-catalog-table">
           <caption class="visually-hidden">Productos</caption>
         <thead><tr><th scope="col">Producto</th><th scope="col">Categoría</th><th scope="col">Precio</th><th scope="col">Acciones</th></tr></thead>
         <tbody>{{#each rows}}<tr>
           <td><div class="ac-catalog-table-item"><img src="/commerce/products/{{id}}/image" alt="" width="56" height="56" loading="lazy"><div><strong class="text-break">{{name}}</strong><p class="small ac-muted mb-0 text-break">{{description}}</p></div></div></td><td><span class="ac-catalog-tag">{{categoryName}}</span></td><td class="text-nowrap">RD$ {{price}}</td>
-          <td><div class="d-flex flex-wrap gap-2"><a class="btn btn-sm btn-outline-secondary" href="/commerce/products/{{id}}/edit{{../suffix}}">Editar</a><a class="btn btn-sm btn-outline-danger" href="/commerce/products/{{id}}/delete{{../suffix}}">Eliminar</a></div></td>
+          <td><div class="ac-table-actions"><a class="btn btn-sm btn-outline-secondary" href="/commerce/products/{{id}}/edit{{../suffix}}">Editar</a><a class="btn btn-sm btn-outline-danger" href="/commerce/products/{{id}}/delete{{../suffix}}">Eliminar</a></div></td>
         </tr>{{/each}}</tbody>
       </table>
     </div></div>
